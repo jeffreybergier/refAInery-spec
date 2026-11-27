@@ -62,6 +62,25 @@ the trace check. A passing trace check means the links resolve; it does **not**
 mean that any test ran. Until you rerun successfully, `out/` holds the last
 successfully generated reports.
 
+## Show coverage on GitHub pull requests
+
+The **Requirements traceability / Reverse traceability** check shows a coverage
+summary on its check-run page and attaches a `trace-coverage` artifact with the
+full `coverage.json`. It does not post a PR comment, upload the generated HTML,
+or enforce a minimum percentage.
+
+- **Spec PRs** check the proposed spec against FLOOR's public default branch.
+- **FLOOR PRs** check the proposed code against the spec's public default branch.
+  After publishing the spec, set the FLOOR repository Actions variable
+  `REFAINERY_SPEC_REPOSITORY` to its `owner/repo` name. The FLOOR check is skipped
+  until that variable is set.
+
+Both workflows use GitHub's built-in read-only token for their own checkout and
+read the other public repo anonymously. A private cross-repo checkout would
+need separate read access and is not wired into these workflows. Publish both
+repos' matching trace changes before making the checks required; the hosted
+checks can only see commits available on GitHub.
+
 ## Run the software test
 
 Using the locally built `refainery-app:local` image, run from the FLOOR

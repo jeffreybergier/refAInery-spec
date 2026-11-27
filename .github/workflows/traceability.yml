@@ -1,0 +1,33 @@
+name: Requirements traceability
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  traceability:
+    name: Reverse traceability
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch FLOOR's public default branch
+        run: git clone --depth 1 https://github.com/jeffreybergier/refAInery.git ../FLOOR
+      - name: Check traceability
+        env:
+          CONTAINER_ENGINE: docker
+        run: |
+          docker build -f Containerfile -t refainery-spec:pilot .
+          ./check --checkout "FLOOR=$GITHUB_WORKSPACE/../FLOOR"
+      - name: Show coverage on the check run
+        run: python3 summarize_coverage.py out/coverage.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: trace-coverage
+          path: out/coverage.json
+          if-no-files-found: error
