@@ -1,8 +1,8 @@
 # refAInery specification
 
 A one-chain StrictDoc pilot for viewer-only submission. This repo sits beside
-`refAInery/`, the current checkout for FLOOR (the factory floor). `requirements/viewer-only.sdoc` holds the
-three pilot records:
+`refAInery/`, the current checkout for FLOOR (the factory floor).
+`requirements/viewer-only.sdoc` holds the three pilot records:
 
 | ID | What it traces |
 | --- | --- |
@@ -19,21 +19,48 @@ podman build -f Containerfile -t refainery-spec:pilot .
 ./check
 ```
 
-For Docker, use `docker build` in the first command and
-`CONTAINER_ENGINE=docker ./check` in the second. To use a different FLOOR
-checkout, pass its path as the first argument to `./check`.
+The launcher uses Python 3 and Git on the host. For Docker, use `docker build`
+in the first command and `CONTAINER_ENGINE=docker ./check` in the second.
 
-The check runs StrictDoc offline. It mounts just the requirements, checker and
-two FLOOR files read-only, and writes the HTML report to
-`out/html/index.html`. Open the pilot document's traceability view to follow the
-requirement links; the implementation and test links open annotated source
-pages. The report includes the two source files, so keep it local unless you
-intend to share them.
+`components.json` defines the stable component IDs, default checkout locations,
+production roots, file extensions and test files to trace. By default `./check`
+scans **all configured components** and fails if a checkout is missing. For an
+explicitly scoped run or an alternate checkout:
 
-The check fails if a pilot record, typed parent edge or inline source marker is
-missing. A successful trace check means the links resolve; it does **not** mean
-that any test ran. Treat the HTML as the last generated report, not as proof
-that a later failing check passed.
+```sh
+./check --component FLOOR
+./check --checkout FLOOR=/path/to/checkout
+```
+
+The launcher copies only in-scope Git-tracked files and the listed test files
+into a temporary snapshot. It uses their working-tree contents, excluding
+untracked files. The container runs offline with read-only inputs and publishes:
+
+- `out/html/index.html`: StrictDoc requirements and clickable source traces.
+  It includes source excerpts or files, so review before sharing it.
+- `out/coverage.json`: per-component and per-file counts, linked requirement IDs,
+  and linked and unmapped line ranges (inclusive, one-based). It records the
+  run scope, each checkout's HEAD, dirty state and a digest of the scanned files.
+
+## Read the reverse coverage baseline
+
+FLOOR currently counts tracked `.ts`, `.js`, `.css` and `.html` files under
+`source/`, including `source/public/`. Tests and `.md` documentation are
+excluded from the denominator. One eligible line is a nonblank physical line
+other than a standalone StrictDoc marker comment; ordinary comments count.
+This is a source-line estimate, not a count of executable statements.
+
+A line is linked only when StrictDoc resolves an inline `Implementation`
+marker to a software requirement: `scope=line` covers the following line,
+and `scope=range_start` through `scope=range_end` covers the lines between them.
+Overlapping markers count a line once. Files without any markers remain in the
+denominator. There is no aggregate percentage across components and no minimum
+coverage threshold.
+
+A missing pilot record, typed parent edge or in-scope source marker still fails
+the trace check. A passing trace check means the links resolve; it does **not**
+mean that any test ran. Until you rerun successfully, `out/` holds the last
+successfully generated reports.
 
 ## Run the software test
 

@@ -1,0 +1,8 @@
+{
+  "FLOOR": {
+    "checkout": "../refAInery",
+    "production_roots": ["source"],
+    "extensions": [".ts", ".js", ".css", ".html"],
+    "test_files": ["tests/web-requests.test.mjs"]
+  }
+}
