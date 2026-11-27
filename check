@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+spec=$(cd -- "$(dirname -- "$0")" && pwd -P)
+component=$(cd -- "${1:-$spec/../refAInery}" && pwd -P)
+engine=${CONTAINER_ENGINE:-podman}
+image=refainery-spec:pilot
+
+mkdir -p "$spec/out"
+user_args=()
+if [[ ${engine##*/} == docker ]]; then
+  user_args=(--user "$(id -u):$(id -g)")
+fi
+exec "$engine" run --rm --network none "${user_args[@]}" \
+  --mount "type=bind,src=$spec/requirements,dst=/spec/requirements,ro" \
+  --mount "type=bind,src=$spec/check_trace.py,dst=/spec/check_trace.py,ro" \
+  --mount "type=bind,src=$component/source/server.ts,dst=/component/source/server.ts,ro" \
+  --mount "type=bind,src=$component/tests/web-requests.test.mjs,dst=/component/tests/web-requests.test.mjs,ro" \
+  --mount "type=bind,src=$spec/out,dst=/out" \
+  "$image"

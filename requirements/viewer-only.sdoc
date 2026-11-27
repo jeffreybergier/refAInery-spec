@@ -1,0 +1,75 @@
+[DOCUMENT]
+TITLE: refAInery viewer-only pilot
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-001
+TITLE: Viewer-only mode cannot start runs
+STATEMENT: When refAInery operates in viewer-only mode, it shall not start a new run in response to a submission request.
+COMMENT: System verification is deferred. The software test below exercises the HTTP server, not the assembled application.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-APP-001
+TITLE: Reject submissions when disabled
+STATEMENT: When submission is disabled, the HTTP server shall respond to an otherwise valid POST /api/requests with HTTP 503 without calling the dispatcher to submit the request.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-001
+  ROLE: Refines
+
+[SOFTWARE_TEST]
+UID: RF-SWT-APP-001
+TITLE: Software test for disabled submissions
+STATEMENT: Start the HTTP server with a disabled dispatcher and submit a valid request. Assert that the server returns HTTP 503 and does not call the dispatcher to submit the request.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-APP-001
+  ROLE: Verifies
