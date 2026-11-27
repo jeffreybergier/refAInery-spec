@@ -38,9 +38,18 @@ untracked files. The container runs offline with read-only inputs and publishes:
 
 - `out/html/index.html`: StrictDoc requirements and clickable source traces.
   It includes source excerpts or files, so review before sharing it.
-- `out/coverage.json`: per-component and per-file counts, linked requirement IDs,
-  and linked and unmapped line ranges (inclusive, one-based). It records the
-  run scope, each checkout's HEAD, dirty state and a digest of the scanned files.
+- `out/coverage.json`: per-requirement trace links, per-component and per-file
+  counts, and linked and unmapped line ranges (inclusive, one-based). It records
+  the run scope, each checkout's HEAD, dirty state and a digest of the scanned files.
+
+## Read forward coverage
+
+The denominator is all requirements in the spec, grouped by type. The software
+counts show how many software requirements link to production code and how many
+link to a verifying software test with a source marker. Only scanned components
+can contribute source links. The system counts separately track software
+refinements and declared system-test links. None of these counts measures test
+execution or results.
 
 ## Read the reverse coverage baseline
 
@@ -64,8 +73,8 @@ successfully generated reports.
 
 ## Show coverage on GitHub pull requests
 
-The **Requirements traceability / Reverse traceability** check shows a coverage
-summary on its check-run page and attaches a `trace-coverage` artifact with the
+The **Requirements traceability / Reverse traceability** check shows forward
+and reverse coverage on its check-run page and attaches a `trace-coverage` artifact with the
 full `coverage.json`. It does not post a PR comment, upload the generated HTML,
 or enforce a minimum percentage.
 

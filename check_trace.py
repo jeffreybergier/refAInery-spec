@@ -1,4 +1,4 @@
-"""Check the pilot and measure reverse coverage from StrictDoc's source index."""
+"""Check the pilot and report coverage in both directions using StrictDoc."""
 
 import json
 from pathlib import Path
@@ -110,6 +110,66 @@ def file_coverage(index, path, text):
     }
 
 
+def forward_coverage(index, components):
+    implementation_files = {}
+    test_files = {}
+    for key, component in components.items():
+        for path, coverage in component["files"].items():
+            for uid in coverage["requirements"]:
+                implementation_files.setdefault(uid, []).append(f"{key}/{path}")
+        for path in component["test_files"]:
+            relative = f"{key}/{path}"
+            coverage = index.get_coverage_info_weak(relative)
+            for marker in coverage.markers if coverage is not None else ():
+                if marker.is_begin() and not marker.is_forward() and marker.role == "Test":
+                    for uid in marker.reqs:
+                        test_files.setdefault(uid, set()).add(relative)
+
+    def children(node, kind, role):
+        return sorted({
+            child.reserved_uid for child, edge in index.get_child_relations_with_roles(node)
+            if child.node_type == kind and child.reserved_uid and edge == role
+        })
+
+    software = {}
+    system = {}
+    for document in index.document_tree.document_list:
+        for node, _ in index.get_document_iterator(document).all_content():
+            kind = getattr(node, "node_type", None)
+            if kind not in ("SOFTWARE_REQUIREMENT", "SYSTEM_REQUIREMENT"):
+                continue
+            uid = node.reserved_uid
+            if kind == "SYSTEM_REQUIREMENT":
+                system[uid] = {
+                    "software_refinements": children(node, "SOFTWARE_REQUIREMENT", "Refines"),
+                    "system_tests": children(node, "SYSTEM_TEST", "Verifies"),
+                }
+            else:
+                software[uid] = {
+                    "implementation_files": sorted(implementation_files.get(uid, [])),
+                    "software_tests": {
+                        test: sorted(test_files.get(test, ()))
+                        for test in children(node, "SOFTWARE_TEST", "Verifies")
+                    },
+                }
+
+    rows = {
+        "software_implementation": (software, lambda row: row["implementation_files"]),
+        "software_test": (software, lambda row: any(row["software_tests"].values())),
+        "system_refinement": (system, lambda row: row["software_refinements"]),
+        "system_test": (system, lambda row: row["system_tests"]),
+    }
+    return {
+        "counts": {
+            name: {"linked": sum(bool(has_link(row)) for row in requirements.values()),
+                   "total": len(requirements)}
+            for name, (requirements, has_link) in rows.items()
+        },
+        "software_requirements": dict(sorted(software.items())),
+        "system_requirements": dict(sorted(system.items())),
+    }
+
+
 def write_coverage(index, inventory):
     print(f"Coverage scope: {inventory['scope']} ({', '.join(inventory['components'])})")
     for key, component in inventory["components"].items():
@@ -128,6 +188,9 @@ def write_coverage(index, inventory):
         summary = f"{percent:.3f}%" if percent is not None else "n/a"
         print(f"{key}: {linked}/{total} lines linked ({summary}); {unmapped_files} files with no links.")
     inventory["metric"] = "Nonblank physical lines, excluding standalone StrictDoc marker comments."
+    inventory["forward"] = forward_coverage(index, inventory["components"])
+    for name, counts in inventory["forward"]["counts"].items():
+        print(f"Forward {name}: {counts['linked']}/{counts['total']} requirements linked.")
     (Path(OUTPUT) / "coverage.json").write_text(json.dumps(inventory, indent=2) + "\n")
 
 

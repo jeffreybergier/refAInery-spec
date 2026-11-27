@@ -1,4 +1,4 @@
-"""Render the reverse traceability report as a GitHub Actions job summary."""
+"""Render both traceability directions as a GitHub Actions job summary."""
 
 import argparse
 import json
@@ -8,9 +8,28 @@ from pathlib import Path
 def markdown(report):
     scope = {"all_configured": "all configured components", "selected": "selected components"}
     lines = [
-        "## Reverse requirements coverage",
+        "## Forward requirements coverage",
         "",
-        f"Scope: {scope[report['scope']]}. This measures code-to-requirement links, not test execution.",
+        f"Source scope: {scope[report['scope']]}. Totals include all requirements in the spec.",
+        "These counts show links, not whether any test passed.",
+        "",
+        "| Trace | Requirements linked | Coverage |",
+        "| --- | ---: | ---: |",
+    ]
+    for key, label in (
+        ("software_implementation", "Software requirements → implementation"),
+        ("software_test", "Software requirements → software test source"),
+        ("system_refinement", "System requirements → software refinements"),
+        ("system_test", "System requirements → declared system tests"),
+    ):
+        counts = report["forward"]["counts"][key]
+        linked, total = counts["linked"], counts["total"]
+        rate = f"{linked / total:.1%}" if total else "n/a"
+        lines.append(f"| {label} | {linked:,}/{total:,} | {rate} |")
+
+    lines += [
+        "",
+        "## Reverse requirements coverage",
         "",
         "| Component | Linked lines | Eligible lines | Linked | Unmapped files | Scanned HEAD |",
         "| --- | ---: | ---: | ---: | ---: | --- |",
@@ -23,7 +42,7 @@ def markdown(report):
             f"| {key} | {component['linked_lines']:,} | {component['eligible_lines']:,} | "
             f"{rate} | {component['unmapped_files']:,} | `{component['head'][:12]}`{dirty} |"
         )
-    lines += ["", "Download the `trace-coverage` artifact for per-file counts and unmapped ranges."]
+    lines += ["", "Download `trace-coverage` for per-requirement links, per-file counts, and unmapped ranges."]
     return "\n".join(lines)
 
 
