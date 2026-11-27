@@ -57,7 +57,7 @@ STATEMENT: When refAInery operates in viewer-only mode, it shall not start a new
 COMMENT: System verification is deferred. The software test below exercises the HTTP server, not the assembled application.
 
 [SOFTWARE_REQUIREMENT]
-UID: RF-SW-APP-001
+UID: RF-SW-FLOOR-001
 TITLE: Reject submissions when disabled
 STATEMENT: When submission is disabled, the HTTP server shall respond to an otherwise valid POST /api/requests with HTTP 503 without calling the dispatcher to submit the request.
 RELATIONS:
@@ -66,10 +66,10 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_TEST]
-UID: RF-SWT-APP-001
+UID: RF-SWT-FLOOR-001
 TITLE: Software test for disabled submissions
 STATEMENT: Start the HTTP server with a disabled dispatcher and submit a valid request. Assert that the server returns HTTP 503 and does not call the dispatcher to submit the request.
 RELATIONS:
 - TYPE: Parent
-  VALUE: RF-SW-APP-001
+  VALUE: RF-SW-FLOOR-001
   ROLE: Verifies

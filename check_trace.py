@@ -10,8 +10,8 @@ from strictdoc.helpers.parallelizer import NullParallelizer
 DOCS = "/spec/requirements"
 OUTPUT = "/out"
 SYSTEM = "RF-SYS-001"
-SOFTWARE = "RF-SW-APP-001"
-TEST = "RF-SWT-APP-001"
+SOFTWARE = "RF-SW-FLOOR-001"
+TEST = "RF-SWT-FLOOR-001"
 
 
 def require(condition, message):
