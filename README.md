@@ -92,16 +92,19 @@ checks can only see commits available on GitHub.
 
 ## Run the software test
 
-Using the locally built `refainery-app:local` image, run from the FLOOR
-checkout:
+From the FLOOR checkout, with Node 22.19 or newer and its dependencies
+installed (`npm ci`):
 
 ```sh
-podman run --rm --network none \
-  -v "$PWD/source:/app/source:ro" -v "$PWD/tests:/app/tests:ro" \
-  refainery-app:local node --test tests/web-requests.test.mjs
+npm test                                  # the whole suite
+node --test tests/web-requests.test.mjs   # only the traced test
 ```
 
 This exercises the server with disposable fixtures and does not boot the
-full Compose service or use SDK archives, credentials or live storage. Look for
-`RF-SWT-FLOOR-001` in the test results. System verification, test-evidence import,
-conflict rules and requirements backfill are intentionally deferred.
+coordinator or use credentials and live storage. Look for
+`RF-SWT-FLOOR-001` in the test results. The earlier
+`podman run --rm --network none ... refainery-app:local` recipe is retired:
+the app now runs natively under user systemd units, so there is no app image to
+build, and the tests import `schemas/` and packages that image predates.
+System verification, test-evidence import, conflict rules and requirements
+backfill are intentionally deferred.
