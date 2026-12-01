@@ -475,3 +475,351 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-039
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-052
+TITLE: Expose the follow-up composer only on a resumable latest view
+STATEMENT: The detail page shall hide the composer for a pinned tip or when the server reports no follow-up capability. It shall disable Send for blank input or an outstanding send or response, submit the literal draft only, retain it on error, and clear it on success only if it still matches the sent text. It shall place the composer at the live end in either order.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-014
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-053
+TITLE: Display usage beside its source cards
+STATEMENT: The detail page shall group a projected usage item with any visible non-usage cards from the same source line, preserve the server's leading or trailing placement, and render usage alone if no cards share its source. It shall label token totals, reported or estimated cost, and elapsed time when supplied; detailed metrics shall be expandable when headline metrics are also present.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-054
+TITLE: Render typed detail cards with saved source references
+STATEMENT: The detail page shall display projected cards in their given order, with their title, kind, source line and supplied context; a source timestamp shall appear on the card or its enclosing usage group. It shall render plain text literally, use the server-rendered HTML field for prose, and use a data URL for a projected image attachment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-055
+TITLE: Mark opened session detail read and update its receipt display
+STATEMENT: The detail page shall mark an unread session read on first successful open or explicit refresh, and offer a Mark read action when the displayed state is unread. It shall coalesce outstanding marks and update the visible receipt after success, not merely when the mark starts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-056
+TITLE: Expose branch and transcript controls in shareable URLs
+STATEMENT: The detail page shall populate the branch chooser from returned tips, offer Follow latest, and hide the chooser when no alternate selection is available. It shall restore valid branch, tier, order, error and usage selections from the URL and replace the URL when a selection changes, omitting defaults.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-057
+TITLE: Pin load-more requests and ignore superseded page loads
+STATEMENT: The detail page shall send Load more requests using the displayed page tip and next offset. It shall append the results, hide Load more at the end, and move focus from a focused Load more button to the first new card when focus has not moved elsewhere. Starting a replacement page load shall abort the earlier request and ignore its response.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-058
+TITLE: Reconcile live detail without discarding compatible history
+STATEMENT: The detail page shall request live updates with its current filter scope and cursor. It shall replace the timeline on reset and otherwise apply deltas without replacing already displayed cards. In ascending order it shall show a separate live tail while older pages remain unloaded and merge the tail when the final older page loads. It shall drain additional delta batches returned by the server.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-059
+TITLE: Preserve reading position on live detail updates
+STATEMENT: The detail page shall follow new entries when the reader is at the live edge with no text selected. Otherwise it shall offer a New messages action and, when prepending above the viewport, compensate for the old edge's displacement. Activating the action shall focus and scroll to the live edge.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-060
+TITLE: Connect live browser streams only while the page is available
+STATEMENT: The browser stream adapter shall close its stream and stop fallback polling while the page is hidden, frozen or away. When visible again it shall open a new stream, ignoring events from retired streams; while visible without a baseline it shall invoke the HTTP fallback every five seconds.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-034
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-061
+TITLE: Filter and render session rows without losing focus unnecessarily
+STATEMENT: The session list shall filter by case-insensitive title or directory substring and intersect this search with the managed and unread filters. It shall link each visible row to its own session detail, reuse unchanged rows, and when replacing the focused row restore focus to the corresponding control, row link, or search field as available.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-062
+TITLE: Reconcile list snapshots and updates by session key
+STATEMENT: The list page shall apply event stream upserts and removals by key, sort visible candidates newest first with a key tie-breaker, and treat a snapshot as the complete set. It shall ignore an HTTP list refresh whose request started before a newer stream snapshot or patch was received.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-063
+TITLE: Offer per-session and bulk read actions in the list
+STATEMENT: The list page shall display an unread indicator and a Mark read control only on unread rows. It shall expose Mark all read whenever any listed session is unread, including sessions filtered out of view, and refresh via HTTP after a successful mark if the live stream is not ready.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-064
+TITLE: Show active goals independently of session rows
+STATEMENT: The home page shall render each active goal using the supplied title, state, root and priority, even when its root session is absent. When the session list includes that goal's managed root session, the row shall link to it. A stale HTTP refresh shall not replace a newer queue event.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-005
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-065
+TITLE: Submit cancellation from the active goal row
+STATEMENT: The active goal UI shall send a cancellation for the row's request ID, disable its control while pending or when the coordinator reports cancellation requested, and show success or error feedback before refreshing the queue.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-066
+TITLE: Preserve the retry key when web acknowledgment is unconfirmed
+STATEMENT: Before sending a goal, the web form shall store its payload and retry key in session storage when available. An unchanged retry shall use that key, including after reloading the page; changing any intake field shall allocate a new key. The form shall prevent another send while waiting and clear the saved retry only after a successful response.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-067
+TITLE: Track an accepted web goal until its Pi session is available
+STATEMENT: After a successful HTTP submission the form shall close and show acceptance without claiming a transcript exists. It shall track the accepted ID, offer the matching root session link when available, and show a settled request's status if it leaves the active list without a saved root session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-068
+TITLE: Decode bounded Pi RPC records and keep child diagnostics private
+STATEMENT: The Pi RPC adapter shall decode UTF-8 across chunk boundaries and split stdout records only on LF. Invalid JSON, an unframed object or a record exceeding 64 Mi code units shall fail the connection and reject outstanding work. Child stderr shall be drained without forwarding its contents.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-069
+TITLE: Match Pi command responses by ID and bound acknowledgment waits
+STATEMENT: The Pi RPC adapter shall send LF-terminated JSON commands with distinct request IDs, resolve or reject only the matching pending command from a response, and remove each pending command on success, failure or timeout. The default command response deadline shall be 20 seconds; a caller may override it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-070
+TITLE: Wait for Pi to settle a started prompt
+STATEMENT: The Pi RPC adapter shall reject overlapping prompts on one worker, require a command acknowledgment with disposition started, then wait for agent_settled and propagate its aborted flag. Pipe or process failure shall reject the pending prompt instead of reporting settlement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-008
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-071
+TITLE: Decline interactive Pi UI requests from headless workers
+STATEMENT: When a headless Pi worker requests select, confirm, input, or editor interaction, the RPC adapter shall return a cancelled UI response with the same request ID rather than waiting for a user.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-043
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-072
+TITLE: Shut down worker execution and dispose of its temporary resources
+STATEMENT: On cancellation the RPC adapter shall try to clear the worker queue and abort active work; if either command fails it shall force close. Closing shall end stdin and escalate to process-group termination signals if the worker does not exit. The host conversation shall release its seat, close the worker control server and remove its temporary directory when closed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-006
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-073
+TITLE: Verify the native worker session, model and tool loadout before use
+STATEMENT: The host adapter shall start Pi in the goal workspace with the selected provider, model, session ID and tool grants. It shall accept readiness only for the expected session ID and tool set; it shall then check the RPC session path is absolute and the model identity and context window match before exposing the worker. It shall disable Pi automatic retries for that worker.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-074
+TITLE: Supply configured lifecycle context to the active agent
+STATEMENT: The host conversation shall consume one staged lifecycle input at phase start. For the first phase only it shall include configured first-reply guidance and tools. It shall inject saved child result data on return to a parent and include each configured lifecycle tool's result or failure in the lifecycle message.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-075
+TITLE: Use a configured reminder for a clean nonterminal response
+STATEMENT: When a phase ends with a normal assistant stop without a pending terminal action, the host conversation shall send the configured final-answer reminder if present. It shall not send it after an acknowledged terminal action, an aborted RPC prompt, or a saved assistant error, abort, or length stop.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-076
+TITLE: Resolve provider capacity and agent models during startup
+STATEMENT: Host discovery shall reject malformed policy and unsupported Pi versions, query models from Pi without opening a persisted discovery session, and use the configured default model or Pi's selected model. It shall default each discovered provider to one seat unless overridden. It shall reject bindings not backed by a text-capable model with a positive context window and retain model identity, context window, reasoning flag, supported inputs and a valid output limit without copying credentials or transport configuration.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-008
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-077
+TITLE: Version assets by their exact bytes and revalidate stale URLs
+STATEMENT: The asset responder shall compute SHA-256 from asset bytes and insert that version in local page references. It shall send immutable caching only on an exact version match, require revalidation otherwise, and return an empty 304 response for a matching ETag. Page and JSON responses shall retain no-store.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-040
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-078
+TITLE: Keep browser content within a narrow viewport
+STATEMENT: Session rows, metadata, filters and transcript cards shall wrap or shrink to fit the narrow session fixture. Wide detail prose shall scroll within its own container; the textarea shall shrink while its Send button stays beside it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-079
+TITLE: Resolve HTTP resources through explicit route definitions
+STATEMENT: The server shall resolve static pages and assets only from the route table or the validated session-detail route. It shall reject unsupported methods with 405 and unknown paths with 404 rather than deriving file-system paths from user input. HEAD on served resources shall omit the body.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-042
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-080
+TITLE: Preserve receipts during migration and prune missing sessions
+STATEMENT: The receipt store shall import legacy receipts without overwriting receipts already in the coordinator database. It shall remove the legacy file only after a successful transaction. When the session list is reconciled, the store shall remove receipts for session keys no longer present.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-081
+TITLE: Bound worker control exchanges and reject malformed frames
+STATEMENT: The worker control transport shall exchange one LF-terminated JSON frame per local socket connection. It shall reject malformed input and frames exceeding 2 MiB before passing them to the request handler, and close a connection after 60 seconds of inactivity. Handler failure shall return an unsuccessful envelope without exception details.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-082
+TITLE: Bind worker phase and tool requests to an initialized active conversation
+STATEMENT: The host adapter shall keep each worker socket and its session, grant, and instruction inputs in a private temporary directory. It shall not handle a phase or tool request before completing the worker's ready handshake and creating the bound conversation. It shall dispatch only a structurally valid tool request from an active, nonaborted conversation with healthy coordinator state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-024
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-083
+TITLE: Resolve and validate agent definition inheritance before intake
+STATEMENT: The agent loader shall require an explicit parent for definitions other than the base, reject invalid or cyclic references, and require the authored ID to match the referenced definition. For instructions, grants and lifecycle fields, omission shall inherit, explicit values shall replace, and an authored SUPER placeholder shall compose the resolved parent once. It shall deduplicate composed grants without deduplicating lifecycle tool calls and record each resolved source reference and content hash.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-084
+TITLE: Reject inconsistent root, grant and delegation configurations
+STATEMENT: The agent loader shall reject a concrete agent without its own name, unsupported lifecycle tools or undeclared model tools. It shall reject delegation to unlisted agents and a mismatch between the spawn grant and a nonempty child allowlist. It shall reject an unlisted default root and an explicit root allowlist that omits the default or contains an unlisted or ineligible agent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines

@@ -6,7 +6,8 @@ checkout for FLOOR (the factory floor).
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures
-functional and non-functional requirements inferred from FLOOR at `333d579`.
+functional and non-functional requirements inferred from FLOOR, starting at
+`333d579` and extended during the reverse trace review.
 Each record has a `VERIFICATION` field with a fixture, action, and pass/fail
 checks, and an `EVIDENCE` field pointing to relevant FLOOR tests or identifying a
 missing test. Test paths are relative to the FLOOR checkout. A component test
@@ -92,7 +93,10 @@ marker to a software requirement: `scope=line` covers the following line,
 and `scope=range_start` through `scope=range_end` covers the lines between them.
 Overlapping markers count a line once. Files without any markers remain in the
 denominator. There is no aggregate percentage across components and no minimum
-coverage threshold.
+coverage threshold. Use the unmapped ranges to find behavior that needs a
+requirement, or implementation blocks that should link to an existing one.
+Leave lines unmapped when a candidate requirement does not actually govern
+that code; the metric is not a reason to attach whole-file links.
 
 A missing pilot record, typed parent edge or in-scope source marker still fails
 the trace check. A passing trace check means the links resolve; it does **not**

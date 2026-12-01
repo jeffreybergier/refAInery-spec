@@ -327,3 +327,35 @@ CATEGORY: Functional
 STATEMENT: During an active workflow phase, 20 consecutive model rounds with tool calls and no non-whitespace model text shall trigger the configured loop-check message. Model text shall reset the count, and injecting the loop check shall reset it for the next streak.
 VERIFICATION: Script 19 tool-only replies and assert no loop-check message, insert a reply containing text, and then script 20 more tool-only replies. Assert the next model context includes one loop check with the configured text. Continue for another full streak and assert exactly one more injection.
 EVIDENCE: Component — tests/tool-only-rounds.test.mjs exercises counter rules; source/extensions/host-pi.ts injects the message. Add a provider-observed test of actual delivery.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-040
+TITLE: Revalidate browser assets when their contents change
+CATEGORY: Non-functional (cache correctness)
+STATEMENT: Browser pages shall reference local application assets by content-derived versions. Only assets requested with a matching version may be served with immutable caching; HTML and application data shall not be stored by caches.
+VERIFICATION: Fetch the page and a referenced asset, compare the version with its content hash, then fetch an unversioned and a mismatched version and assert neither is immutable. Send a matching validator and assert a 304. Check that HTML and JSON responses carry no-store.
+EVIDENCE: Server scenario — tests/asset-cache.test.mjs checks hash pinning, immutable caching and revalidation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-041
+TITLE: Keep the session viewer usable on a narrow viewport
+CATEGORY: Non-functional (usability)
+STATEMENT: At a 375 CSS pixel viewport, the session list and session detail shall fit without horizontal document scrolling when displaying the session fixture. On detail, the follow-up textarea and Send button shall remain adjacent on one row; wide transcript content may scroll inside its own container.
+VERIFICATION: Open both pages at width 375 with a long session title, working directory and transcript line, and assert document.scrollWidth does not exceed viewport width. In a session with follow-ups enabled, compare the textarea and button bounds and assert both fit side by side on the same row.
+EVIDENCE: Browser scenario — tests/browser-sessions.mjs checks narrow list/detail layout and follow-up control alignment; wide saved content should remain in the verification fixture.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-042
+TITLE: Serve only the defined browser routes and assets
+CATEGORY: Non-functional (content isolation)
+STATEMENT: HTTP requests outside the defined page, asset and API routes shall not expose application files, prior dashboards or fixture data.
+VERIFICATION: Fetch both supported pages and their assets; then request unknown paths, retired dashboard paths and encoded paths resolving outside the public routes. Assert the expected 404 responses and that none contains a sentinel from a private fixture file.
+EVIDENCE: Server scenario — tests/server.test.mjs checks allowed and retired routes, unknown paths and traversal.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-043
+TITLE: Run managed Pi workers without interactive dialogs
+CATEGORY: Non-functional (unattended operation)
+STATEMENT: A managed Pi worker's select, confirm, input, and editor requests shall receive a cancelled response without requiring a desktop user to answer. This does not restrict interactive Pi sessions opened outside the coordinator.
+VERIFICATION: Run a fixture worker that emits one request for each interaction type while a goal is active. Assert the worker receives cancelled responses with matching IDs and continues without any user intervention.
+EVIDENCE: Gap — source/backend/pi-rpc.ts implements cancellation; add an RPC fixture that asserts these four responses.
