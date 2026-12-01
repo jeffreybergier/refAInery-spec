@@ -1,8 +1,28 @@
 # refAInery specification
 
-A one-chain StrictDoc pilot for viewer-only submission. This repo sits beside
-`refAInery-floor/`, the current checkout for FLOOR (the factory floor).
-`requirements/viewer-only.sdoc` holds the three pilot records:
+The StrictDoc specification sits beside `refAInery-floor/`, the current
+checkout for FLOOR (the factory floor).
+
+## FLOOR system requirements
+
+[`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures
+functional and non-functional requirements inferred from FLOOR at `333d579`.
+Each record has a `VERIFICATION` field with a fixture, action, and pass/fail
+checks, and an `EVIDENCE` field pointing to relevant FLOOR tests or identifying a
+missing test. Test paths are relative to the FLOOR checkout. A component test
+can support a requirement without verifying the assembled system. The evidence
+notes are not StrictDoc trace links or test results.
+
+Use temporary state, synthetic Pi transcripts, and a loopback model fixture to
+run the scenarios. The draft does not specify latency, throughput, or uptime
+objectives: those need an agreed workload and measurable targets. The capacity
+ceilings and timeout semantics already enforced by FLOOR are included.
+
+## Viewer-only traceability pilot
+
+`requirements/viewer-only.sdoc` retains the three pilot records unchanged. The
+disabled HTTP dispatcher is a traceability example, not a supported operating
+mode of the native service, which accepts submissions after successful startup.
 
 | ID | What it traces |
 | --- | --- |
@@ -106,5 +126,6 @@ coordinator or use credentials and live storage. Look for
 `podman run --rm --network none ... refainery-app:local` recipe is retired:
 the app now runs natively under user systemd units, so there is no app image to
 build, and the tests import `schemas/` and packages that image predates.
-System verification, test-evidence import, conflict rules and requirements
-backfill are intentionally deferred.
+The FLOOR draft lists proposed system-verification scenarios. Adding formal
+software refinements and system-test links for those records, importing test
+results, and defining conflict rules remain separate work.
