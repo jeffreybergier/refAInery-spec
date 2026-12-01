@@ -1,0 +1,477 @@
+[DOCUMENT]
+TITLE: refAInery FLOOR software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-002
+TITLE: Return HTTP intake acknowledgment
+STATEMENT: For a valid submission, POST /api/requests shall pass the goal, selected root, priority, and optional retry key to the dispatcher and return HTTP 202 with the dispatcher's acceptance, including a nullable run ID. It shall not wait for provider admission.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-003
+TITLE: Route CLI intake through the shared dispatcher
+STATEMENT: The submission CLI shall send a submit frame to the local control socket rather than launch execution. The socket handler shall pass goal, root, priority and key to the shared dispatcher with source cli. The CLI shall report success only for a parsed acknowledgment with a valid request ID and a valid or null run ID.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-004
+TITLE: Store intake fields unchanged
+STATEMENT: When inserting a new queued request, the coordinator store shall save the accepted goal text without trimming it, together with the selected root, priority, source and supplied retry key. The dispatcher shall label intake without an explicit source as web.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-005
+TITLE: Share root eligibility between catalog and intake
+STATEMENT: The catalog endpoint shall expose the explicit root allowlist when configured, or agents granted both get_goal and update_goal otherwise. The web chooser shall populate options from that catalog. The dispatcher shall resolve an omitted root from the catalog default and reject an unresolved or excluded root before inserting a request, including submissions via the control socket.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-006
+TITLE: Resolve retries against the stored source and key
+STATEMENT: For a supplied retry key, the coordinator store shall look up the pair of source and key. It shall return the existing record when stored goal, root and priority equal the submitted values, and report a conflict when any differs, without inserting a record in either case. The dispatcher shall map the conflict to HTTP 409 for web intake.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-007
+TITLE: Filter and summarize HTTP request status
+STATEMENT: The coordinator store shall select queued, starting and running records for the active list. The server shall project list entries and per-request detail through the same summary, using a trimmed, whitespace-collapsed title of at most 180 UTF-16 code units and omitting the full prompt field and workflow checkpoints.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-008
+TITLE: Cancel queued work and release executing capacity
+STATEMENT: A cancellation of a queued request shall update it to cancelled so it cannot be claimed. Cancellation of an active task shall signal that task's abort controller; the workflow runner shall abort its workers and release its execution slot, and an interrupted checkpoint with cancellation requested shall settle the request as cancelled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-009
+TITLE: Order eligible phases within a provider pool
+STATEMENT: The scheduler shall grant free seats to waiters in user-interactive, user-initiated, then background order, breaking ties by waiter sequence. When a suspended parent reacquires a seat, the scheduler shall create a new waiter sequence while retaining the request priority.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-010
+TITLE: Limit admission independently by provider
+STATEMENT: The scheduler shall select the pool by provider and compute free seats from its held leases and configured limit, treating zero as uncapped. It shall fill only free seats without revoking existing leases.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-011
+TITLE: Hold a seat for the full prompted phase
+STATEMENT: The host conversation shall acquire a seat before prompting Pi and hold it across the Pi RPC prompt, including its tool calls and compaction, until the phase returns or fails. The phase shall release the seat on either path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-012
+TITLE: Arm the prompt timer only after admission
+STATEMENT: After seat acquisition, the host conversation shall arm a timer only when the configured timeout in milliseconds is positive. Expiry shall trigger abort, and phase cleanup shall clear the timer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-013
+TITLE: Run each agent in its own conversation and resume the parent
+STATEMENT: The workflow shall mark the delegating parent waiting. The runner shall keep that conversation open, create a separate Pi conversation for the child in the same workspace, and resume the original parent with a spawnFinished lifecycle input containing the child's saved result.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-014
+TITLE: Apply the run's agent tool configuration
+STATEMENT: The runner shall snapshot agent configuration for the run. At session startup the worker extension shall set active model tools from the selected agent's configured tool list.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-015
+TITLE: Authorize workflow actions before accepting a child
+STATEMENT: For a new model tool action the workflow handler shall require the bound session, active agent and configured tool grant. For spawn_agent it shall additionally reject a kind outside the agent's allowlist before allocating a child instance.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-016
+TITLE: Block mixed batches containing a terminal call
+STATEMENT: When the current assistant tool-call batch contains spawn_agent or update_goal and is not a single-call batch, the Pi extension shall block the tool calls in that batch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-017
+TITLE: Yield only for acknowledged terminal actions
+STATEMENT: The worker extension shall end prompting for the phase on a successful spawn_agent or update_goal action and prevent another provider call in that phase. The coordinator shall require a pending action and a matching tool result to settle; a prose-only reply shall not suffice.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-018
+TITLE: Validate reports and settle only from the root outcome
+STATEMENT: The workflow handler shall reject update_goal unless it contains an allowed outcome (complete, failed, or blocked) and a nonblank report. It shall preserve the report verbatim. Settlement shall reactivate a child's parent or, for a root result, map the outcome to completed, failed, or blocked in coordinator state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-013
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-019
+TITLE: Resolve follow-up targets from native session metadata
+STATEMENT: For a follow-up, the session index shall resolve the file and working directory from the selected native session, reject managed or unreadable sessions and unsafe working-directory values, and not accept a client-supplied file or working directory.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-014
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-020
+TITLE: Run ordinary follow-ups in place with one active send per key
+STATEMENT: The follow-up service shall reserve the session key before starting Pi and return 409 for another active send on the same key. It shall invoke Pi with the resolved session file and working directory, send the literal follow-up on stdin, and release the reservation when the process closes or target resolution fails.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-014
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-021
+TITLE: List native sessions independently from request rows
+STATEMENT: The session index shall derive list rows only from valid native Pi session files under its configured root. The HTTP session list shall return those rows; queued coordinator requests shall be returned separately by the active-request interface, not synthesized as transcript rows.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-022
+TITLE: Read and select native branches without writing session files
+STATEMENT: The detail reader shall open native transcripts read-only, default to the latest saved record when a tip is not supplied, and walk parent links from the selected tip for branched sessions. It shall reject an unknown explicit tip without altering the file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-023
+TITLE: Project cumulative transcript tiers and saved failures
+STATEMENT: The transcript projector shall include goal and report at tier 1, add conversation at tier 2, activity at tier 3 and thinking at tier 4. The errors option shall also include saved failure cards below their normal tier without including unrelated activity.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-032
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-024
+TITLE: Emit usage once at the correct tier and group edge
+STATEMENT: The transcript projector shall emit at most one usage card from an eligible usage-bearing record, starting at the least detailed tier that shows the response unless the usage override applies. It shall append the usage card to the source group in ascending order and prepend it in descending order.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-025
+TITLE: Page ordered, projected source groups without splitting them
+STATEMENT: For offset paging the transcript projector shall visit records in the requested order and apply tier and override projection before counting visible entries. The page boundary shall not split the visible cards of a source record.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-026
+TITLE: Derive unread status from the receipt and current revision
+STATEMENT: The HTTP session projection shall expose a session as unread when no receipt exists or the saved receipt revision differs from the indexed transcript revision, without exposing the revision itself in the session view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-027
+TITLE: Persist selected or bulk read receipts outside the index
+STATEMENT: The read endpoints shall record the current revision of the selected session or each currently listed session. The native coordinator shall supply receipt storage in its durable state database rather than the disposable session index.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-028
+TITLE: Publish current live state then scoped changes
+STATEMENT: The event service shall give a new list connection a current session and request snapshot, then send session upserts/removals and queue changes. For a detail connection it shall send initial availability and subsequent invalidations only when the selected session's tracked state changes. A reconnect shall be a new connection with a current baseline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-029
+TITLE: Validate live cursors before returning transcript deltas
+STATEMENT: The session index shall return deltas only when the cursor scope, saved prefix hash, and earlier tip are compatible with the selected branch. It shall return a reset otherwise, and for a multi-batch catch-up advance the cursor to the last processed source boundary.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-030
+TITLE: Commit intake before returning acceptance
+STATEMENT: The coordinator store shall commit insertion of a new queued record before returning it to the dispatcher. The dispatcher shall construct an acceptance only after the store returns a record successfully.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-021
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-031
+TITLE: Commit cancel intent before signalling the active task
+STATEMENT: The dispatcher shall commit cancellation through the coordinator store before signalling abort. A failed cancellation write shall not produce a successful cancellation response. Recovery of a claimed record with the cancel flag set shall retain the cancelled outcome.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-022
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-032
+TITLE: Recover claimed records without readmitting them
+STATEMENT: On startup, the state store shall mark starting and running requests interrupted or cancelled according to committed cancel intent and interrupt running run rows. After listeners are ready the dispatcher shall launch only records still queued.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-023
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-033
+TITLE: Load the durable tool result from the bound Pi file
+STATEMENT: At workflow yield, the host shall read the native transcript using the bound session ID and workspace and require a successful sync. It shall not use a message from an incomplete file or one with a mismatched session header or workspace.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-024
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-034
+TITLE: Match the persisted tool result to the receipt
+STATEMENT: The workflow handler shall persist terminal intent and its receipt before returning success to Pi. Settlement shall require a non-error tool result with the pending call ID, receipt tool name and matching details before changing the active agent or finalizing the assignment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-024
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-035
+TITLE: Claim exclusive coordinator state ownership
+STATEMENT: The state store shall obtain an exclusive owner claim before opening the database as coordinator, refuse a claim held by a live owner, and allow a dead owner's stale claim to be removed and reclaimed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-025
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-036
+TITLE: Fail closed after a coordinator transaction error
+STATEMENT: After a queue or workflow transaction error the store shall attempt rollback, mark itself degraded and notify the dispatcher. The dispatcher shall disable intake, stop scheduler admission and abort active tasks. The failed transaction shall propagate as an error rather than an acknowledgment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-026
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-037
+TITLE: Interrupt the failed run without stopping other jobs
+STATEMENT: On a Pi execution failure with healthy coordinator state, the runner shall interrupt its own workflow and clean up its conversations without deleting saved native history. The dispatcher shall release that request's slot and not halt admission for other jobs because of the worker error alone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-038
+TITLE: Apply the configured IPv4 HTTP bind
+STATEMENT: The native entry point shall listen on 127.0.0.1 when no bind is configured, accept 0.0.0.0 as the explicit network bind, and reject other bind addresses. Session reads and permitted submission and cancellation shall not require user authentication on either bind.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-028
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-039
+TITLE: Gate workflow POST dispatch by request headers
+STATEMENT: Before dispatching a goal, cancellation, or follow-up POST, the server shall return 403 for a disallowed Host, mismatched Origin, missing or incorrect submission header, or a nonempty fetch-site header other than same-origin. After the header guard passes, a content type other than application/json shall return 415 without dispatch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-029
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-040
+TITLE: Protect the local control socket path
+STATEMENT: Before listening on the default control path, the launcher shall require a service-user-owned directory with no group or other access and refuse to replace a non-socket entry. It shall set the listening socket to mode 0600 before reporting it ready.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-030
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-041
+TITLE: Create each request workspace without adopting an existing path
+STATEMENT: The workflow runner shall derive its workspace from the workspace root and request ID and pass that workspace to all of the run's Pi conversations. The allocator shall create the request directory exclusively and fail when a directory or symlink is already present at that path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-031
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-042
+TITLE: Serialize projected transcript parts instead of raw records
+STATEMENT: The detail API shall serialize only cards selected by the projector. It shall omit unselected text, tool activity and thinking even when mixed with visible parts, and replace a goal-only detail title derived from conversational text with the session's saved name or the untitled fallback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-032
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-043
+TITLE: Disable executable and remote markup in transcript Markdown
+STATEMENT: The transcript Markdown renderer shall disable raw HTML and replace inline images with inert text. It shall strip link destinations other than HTTP(S); permitted links shall open only on user navigation in a separate tab without an opener or referrer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-044
+TITLE: Apply a restrictive browser content policy
+STATEMENT: The HTTP server shall send a content security policy that denies unlisted resources by default, does not allow inline or remote script execution, and allows images only from the same origin or data URLs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-045
+TITLE: Tear down background monitoring when there are no live clients
+STATEMENT: When the last event stream disconnects, the event service shall close the file watcher and clear reconciliation, retry and heartbeat timers. It shall not schedule scans with no clients and shall discard a scan result from an earlier viewer generation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-034
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-046
+TITLE: Cap open session event streams
+STATEMENT: The live event service shall return HTTP 503 when 64 client streams are already registered and shall remove closed streams from the count.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-035
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-047
+TITLE: Cap outstanding web follow-ups
+STATEMENT: For a session without an in-flight follow-up, the follow-up service shall return HTTP 503 when four follow-up reservations already exist. It shall reserve a slot before resolving the target and release it if target resolution or startup fails before a child is created, or when the child process closes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-035
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-048
+TITLE: Rebuild disposable session metadata from native files
+STATEMENT: The index shall initialize an empty metadata cache when none exists; refresh shall rebuild rows and stable keys from the native session root and paths. Transcript detail shall read native records rather than a durable cache copy of transcript content.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-049
+TITLE: Preflight configuration before opening listeners
+STATEMENT: The native entry point shall await successful coordinator startup, including agent and runtime configuration load, before opening HTTP and CLI listeners or resuming the queue. Startup failure shall produce a diagnostic on standard error and a nonzero exit status.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-050
+TITLE: Apply the same goal-text boundary to both intake paths
+STATEMENT: The common intake store shall reject any goal that is not a string, trims to empty, or is longer than 65,536 UTF-16 code units. Valid text shall be passed through unmodified. The HTTP handler shall reject invalid goal text with HTTP 400.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-038
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-051
+TITLE: Count tool-only rounds and inject the configured progress check
+STATEMENT: The worker extension shall count qualifying assistant turns with tool calls and no non-whitespace model text, reset on model text, and inject the configured loop-check message when the count reaches 20 during active work. The counter shall reset after injection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-039
+  ROLE: Refines

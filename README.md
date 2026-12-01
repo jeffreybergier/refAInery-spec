@@ -13,6 +13,14 @@ missing test. Test paths are relative to the FLOOR checkout. A component test
 can support a requirement without verifying the assembled system. The evidence
 notes are not StrictDoc trace links or test results.
 
+[`requirements/floor-software.sdoc`](requirements/floor-software.sdoc) breaks
+those behaviors into software obligations. Typed `Refines` links connect each
+software requirement to its system parent or parents. In FLOOR, inline
+`Implementation` markers connect each obligation to the relevant lines or
+blocks; open the generated HTML to follow the links or inspect `coverage.json`
+for the per-requirement inventory. The new implementation links do not imply
+that the requirements have been verified.
+
 Use temporary state, synthetic Pi transcripts, and a loopback model fixture to
 run the scenarios. The draft does not specify latency, throughput, or uptime
 objectives: those need an agreed workload and measurable targets. The capacity
@@ -71,7 +79,7 @@ can contribute source links. The system counts separately track software
 refinements and declared system-test links. None of these counts measures test
 execution or results.
 
-## Read the reverse coverage baseline
+## Read reverse coverage
 
 FLOOR currently counts tracked `.ts`, `.js`, `.css` and `.html` files under
 `source/`, including `source/public/`. Tests and `.md` documentation are
@@ -106,9 +114,11 @@ or enforce a minimum percentage.
 
 Both workflows use GitHub's built-in read-only token for their own checkout and
 read the other public repo anonymously. A private cross-repo checkout would
-need separate read access and is not wired into these workflows. Publish both
-repos' matching trace changes before making the checks required; the hosted
-checks can only see commits available on GitHub.
+need separate read access and is not wired into these workflows. When adding
+new IDs and their markers together, publish the spec IDs first: the spec check
+can report zero implementation links for those IDs against older FLOOR code,
+but new FLOOR markers need the IDs to exist in the spec's default branch.
+Review full coverage after both repositories have the matching changes.
 
 ## Run the software test
 
@@ -127,5 +137,5 @@ coordinator or use credentials and live storage. Look for
 the app now runs natively under user systemd units, so there is no app image to
 build, and the tests import `schemas/` and packages that image predates.
 The FLOOR draft lists proposed system-verification scenarios. Adding formal
-software refinements and system-test links for those records, importing test
-results, and defining conflict rules remain separate work.
+software-test and system-test links beyond the pilot, importing test results,
+and defining conflict rules remain separate work.

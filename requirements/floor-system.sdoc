@@ -76,7 +76,7 @@ EVIDENCE: Component — tests/scheduler.test.mjs checks exact admission order in
 UID: RF-SYS-008
 TITLE: Enforce capacity per provider without preemption
 CATEGORY: Non-functional (resource use)
-STATEMENT: For coordinator-managed workflow phases, simultaneous active phases for a provider shall not exceed its configured seat count. A phase shall retain its seat during model calls, tools, and compaction; another provider's free capacity shall not be blocked by a full pool.
+STATEMENT: For coordinator-managed workflow phases, simultaneous active phases for a provider with a positive seat limit shall not exceed that limit; a limit of zero shall mean uncapped. A phase shall retain its seat during model calls, tools, and compaction; another provider's free capacity shall not be blocked by a full pool.
 VERIFICATION: Configure providers A and B with one seat each. Hold A during a tool call and then during compaction; submit an urgent A request and a B request. Assert B can start and the second A phase cannot start or displace the first until its phase ends.
 EVIDENCE: Partial — tests/scheduler.test.mjs covers pool isolation and non-preemption; tests/host-pi.mjs covers queueing at capacity. Tool and compaction cases need integration verification. Ordinary session follow-ups use a separate limit.
 
@@ -148,7 +148,7 @@ EVIDENCE: Partial — tests/pi-session-index.test.mjs and tests/browser-sessions
 UID: RF-SYS-017
 TITLE: Filter transcript tiers before grouping and paging
 CATEGORY: Functional
-STATEMENT: Session detail shall offer cumulative tiers for goal/report, conversation, activity, and thinking, with independent overrides for saved failures and usage. The system shall filter and order before pagination, keeping visible entries from the same source record together. Usage shall appear at most once per model response, at the highest tier of that response unless the usage override is enabled, trailing its group in ascending order and leading it in descending order.
+STATEMENT: Session detail shall offer cumulative tiers for goal/report, conversation, activity, and thinking, with independent overrides for saved failures and usage. The system shall filter and order before pagination, keeping visible entries from the same source record together. Usage shall appear at most once per model response, starting at the least detailed tier that shows the response unless the usage override is enabled, trailing its group in ascending order and leading it in descending order.
 VERIFICATION: Seed a mixed response with distinct text, tool, thinking, and usage, plus an error and enough entries for several pages. For each tier, order, and override combination, compare concatenated pages to the expected groups and check usage count and position at page boundaries.
 EVIDENCE: Partial — tests/pi-session-index.test.mjs and tests/browser-sessions.mjs cover tier, usage, override, and pagination scenarios, not the full cross-product.
 
@@ -244,7 +244,7 @@ EVIDENCE: Host scenario and server scenario — tests/host-pi.mjs checks both bi
 UID: RF-SYS-029
 TITLE: Reject disallowed browser workflow mutations
 CATEGORY: Non-functional (HTTP request integrity)
-STATEMENT: Goal submission, cancellation, and web follow-up shall reject POSTs unless Host is allowed, Origin matches Host, the explicit submission header is present, and any supplied fetch-site value is same-origin. For requests passing those checks, non-JSON content types shall be rejected.
+STATEMENT: Goal submission, cancellation, and web follow-up shall reject POSTs unless Host is allowed, Origin matches Host, the explicit submission header is present, and any nonempty fetch-site value is same-origin. For requests passing those checks, non-JSON content types shall be rejected.
 VERIFICATION: On each of the three endpoints, vary Host, Origin, submission header, and fetch-site independently from a valid request and assert 403 without dispatch. Use an invalid content type with otherwise valid headers and assert 415 without dispatch.
 EVIDENCE: Partial — tests/web-requests.test.mjs and tests/host-pi.mjs exercise origin and header cases; add the same negative matrix across all three routes. This is not authentication for network clients.
 
