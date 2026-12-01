@@ -22,6 +22,12 @@ blocks; open the generated HTML to follow the links or inspect `coverage.json`
 for the per-requirement inventory. The new implementation links do not imply
 that the requirements have been verified.
 
+[`requirements/floor-verification.sdoc`](requirements/floor-verification.sdoc)
+contains the formal `Verifies` links for selected software and system
+requirements. Each declared test has a `Test` marker beside its executable
+assertions in FLOOR. Remaining evidence notes may still be partial or lack a
+formal test record.
+
 Use temporary state, synthetic Pi transcripts, and a loopback model fixture to
 run the scenarios. The draft does not specify latency, throughput, or uptime
 objectives: those need an agreed workload and measurable targets. The capacity
@@ -77,8 +83,9 @@ The denominator is all requirements in the spec, grouped by type. The software
 counts show how many software requirements link to production code and how many
 link to a verifying software test with a source marker. Only scanned components
 can contribute source links. The system counts separately track software
-refinements and declared system-test links. None of these counts measures test
-execution or results.
+refinements, declared system-test links, and links backed by a source marker
+in the scanned test files. None of these counts measures test execution or
+results.
 
 ## Read reverse coverage
 
@@ -124,22 +131,19 @@ can report zero implementation links for those IDs against older FLOOR code,
 but new FLOOR markers need the IDs to exist in the spec's default branch.
 Review full coverage after both repositories have the matching changes.
 
-## Run the software test
+## Run the linked tests
 
 From the FLOOR checkout, with Node 22.19 or newer and its dependencies
 installed (`npm ci`):
 
 ```sh
-npm test                                  # the whole suite
-node --test tests/web-requests.test.mjs   # only the traced test
+npm test                                 # component and HTTP tests, including the pilot
+npm run test:host                        # native Pi 1.7.x and a loopback model fixture
+node --test tests/web-requests.test.mjs   # pilot and other HTTP intake cases
 ```
 
-This exercises the server with disposable fixtures and does not boot the
-coordinator or use credentials and live storage. Look for
-`RF-SWT-FLOOR-001` in the test results. The earlier
-`podman run --rm --network none ... refainery-app:local` recipe is retired:
-the app now runs natively under user systemd units, so there is no app image to
-build, and the tests import `schemas/` and packages that image predates.
-The FLOOR draft lists proposed system-verification scenarios. Adding formal
-software-test and system-test links beyond the pilot, importing test results,
-and defining conflict rules remain separate work.
+The host suite uses temporary state, a temporary Pi profile, and a fake
+loopback provider. Its durability tests kill only fixture processes and
+inject faults only into fixture databases. They do not use live credentials,
+providers, state, or the running service. `./check` exports traceability; it
+does not run tests or import their results.

@@ -3,6 +3,14 @@
     "checkout": "../refAInery-floor",
     "production_roots": ["source"],
     "extensions": [".ts", ".js", ".css", ".html"],
-    "test_files": ["tests/web-requests.test.mjs"]
+    "test_files": [
+      "tests/asset-cache.test.mjs",
+      "tests/coordinator-state.test.mjs",
+      "tests/host-pi.mjs",
+      "tests/pi-session-index.test.mjs",
+      "tests/scheduler.test.mjs",
+      "tests/session-live.test.mjs",
+      "tests/web-requests.test.mjs"
+    ]
   }
 }

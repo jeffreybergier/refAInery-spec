@@ -1,0 +1,217 @@
+[DOCUMENT]
+TITLE: refAInery FLOOR verification
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-002
+TITLE: Compare keyed retries and conflicts through shared intake
+STATEMENT: Hold the only provider seat. Post a keyed web goal twice, vary text, selectable root and priority independently, then submit the original payload over local control. Assert the unchanged retry returns the original acceptance, the ID stays the same after restart, each change returns 409, and the store contains exactly the original web row and a separate CLI row under the key.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-003
+TITLE: Verify priority and FIFO for waiting execution slots
+STATEMENT: Hold a provider seat, enqueue mixed priorities and a parent reacquiring a seat, then release in sequence and assert the exact order including tie-breaking between waiters of equal priority.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-009
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-004
+TITLE: Verify queue recovery and no readmission of claimed work
+STATEMENT: Recover a store containing queued, starting, running and cancellation-pending records after its writer is killed. Assert only the queued record remains claimable and the claimed records retain their expected terminal states. In a native restart scenario, assert the fake provider receives the queued goal and not the interrupted goal.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-032
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-005
+TITLE: Kill a worker without disturbing other requests
+STATEMENT: Kill the test Pi worker after its first tool event is saved. Assert interrupted status, retrieve the saved event through HTTP and complete a new request with the same coordinator.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-037
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-006
+TITLE: Compare all cumulative transcript tiers and error projection
+STATEMENT: Fetch the same saved transcript at each detail tier, including mixed records and a saved failure. Compare the expected card kinds and payloads, then enable the failure override at the lowest tier and assert failure cards appear without unrelated hidden content.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-023
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-007
+TITLE: Verify usage tier eligibility and placement
+STATEMENT: Give conversation, tool, thinking, background and other saved responses distinct usage amounts. Assert their presence at the expected tier, exactly one card per fixture source, correct leading or trailing placement on mixed records, and usage-only projection when the override reveals a source outside the selected tier.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-024
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-008
+TITLE: Check filter and order before source-group page boundaries
+STATEMENT: Page through transcripts in both orders with filtered-out activity and with a mixed usage group at a page boundary. Assert visible offsets, no duplicate source lines across pages, correct order and that the usage group stays together.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-025
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-009
+TITLE: Check raw detail payload for excluded transcript fields
+STATEMENT: Fetch lower detail tiers and independently enable failure and usage overrides on mixed saved records. Search the response body for sentinels in excluded prompt, tool and thinking content; assert they are absent and the goal-only detail does not leak a conversational list title.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-042
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-010
+TITLE: Check intake acceptance at the SQLite durability boundary
+STATEMENT: For HTTP and separately for the submission CLI, hold provider capacity and kill the coordinator as soon as the new queued request is acknowledged. Restart and assert that the same request ID and exact input are durable and that the acknowledged goal completes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-030
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-011
+TITLE: Observe committed cancellation at abort and reject failed cancellation writes
+STATEMENT: Read the cancellation flag from a separate SQLite connection at the dispatcher's first abort during cancellation. Kill the test coordinator there and assert restarted intake retains cancelled state without replay. With a trigger that rejects the cancellation write, assert a 503 and no committed cancellation flag.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-031
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-012
+TITLE: Inject queue and checkpoint write faults
+STATEMENT: Reject an intake insert, a cancellation update, and a workflow checkpoint update in separate temporary SQLite databases. Assert failed operations do not receive success, the committed checkpoint is unchanged, the coordinator halts and drains active work, later submissions are rejected, and waiting work does not reach the provider.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-036
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-013
+TITLE: Check ordered catch-up and incompatible cursor reset
+STATEMENT: Append enough records to require multiple deltas and assert ordered, nonduplicated continuation. Reuse the cursor after a branch switch and transcript replacement and assert reset rather than appending an incompatible tail.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-029
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-014
+TITLE: Check projected Markdown HTML and inert resource references
+STATEMENT: Project a saved transcript containing script markup, a remote image, an application-relative link and an HTTP link. Assert script markup is escaped, there is no image or application link destination, and the HTTP link opens in a separate tab with noopener and noreferrer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-043
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-015
+TITLE: Check exact asset versions and cache directives
+STATEMENT: Hash the decoded bytes served for each versioned asset and compare them to the HTML reference and cache validator. Assert immutable on a match, revalidation for wrong and absent versions, an empty 304 on a matching validator, and no-store for the HTML and status API.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-077
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-001
+TITLE: Recover acknowledged web and CLI submissions after a hard stop
+STATEMENT: In two native runs, hold the only loopback provider seat and submit through HTTP or the CLI. After the acknowledgment, kill the coordinator without shutdown. Restart with the same state and compare the recovered ID, exact goal, root, priority, source and key; assert the recovered goal completes without replay of the previously running goal.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-021
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-002
+TITLE: Recover cancellation recorded before active execution aborts
+STATEMENT: Cancel a running native request over HTTP. At the first abort, use an independent reader to observe committed cancellation and kill the coordinator without signalling the worker. Restart and assert the request is cancelled and never reaches the provider again while new work still runs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-022
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-003
+TITLE: Halt the native coordinator on a durable-state fault
+STATEMENT: With active and waiting work, use SQLite triggers to fail intake, cancellation, and workflow transactions separately. Assert no successful acknowledgment of a failed write, halted status, rejection of subsequent intake, closure of active provider connections and no provider start for the waiter. Inspect the committed checkpoint and Pi tool results for absence of a successful workflow receipt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-026
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-004
+TITLE: Recover from a Pi worker crash without losing its saved transcript
+STATEMENT: Kill a native Pi worker during inference after it has saved a tool event. Assert the request is interrupted, the saved event is readable through the session API and a new goal reaches completion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-027
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-005
+TITLE: Serve only matching assets with immutable caching
+STATEMENT: Follow versioned local assets from both browser pages, verify exact byte hashes, and compare missing and mismatched versions. Check 304 revalidation and verify HTML and application JSON are not cacheable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-040
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-006
+TITLE: Keep one request identity per source and retry key across restart
+STATEMENT: While a fake provider seat is occupied, submit the same keyed web goal twice and compare acknowledgments. Restart with the same state, retry unchanged and confirm the original ID. Vary goal, root, and priority independently and assert rejection. Reuse the key via local CLI control and confirm exactly one row per intake source.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-004
+  ROLE: Verifies

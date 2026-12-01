@@ -46,7 +46,7 @@ TITLE: Deduplicate retries by intake source and key
 CATEGORY: Functional
 STATEMENT: Within one intake source, the same supplied retry key and identical goal text, root, and priority shall return the original request ID without creating another request. Reuse with any of those fields changed shall fail. The same key in a different intake source shall not conflict.
 VERIFICATION: Submit a keyed goal, restart with the same state, and retry unchanged. Assert the same request ID, then vary text, root, and priority independently and assert explicit rejection. Reuse the key via the other interface and assert a separate request ID. Count accepted records.
-EVIDENCE: Component — tests/coordinator-state.test.mjs covers persisted identity and source scope; tests/web-requests.test.mjs covers HTTP conflict mapping. Add the assembled retry matrix.
+EVIDENCE: System scenario RF-SYST-006 — tests/host-pi.mjs exercises the assembled retry matrix, including restart and separate HTTP and CLI-control identities.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-005
@@ -70,7 +70,7 @@ TITLE: Admit waiting phases by priority then FIFO
 CATEGORY: Functional
 STATEMENT: When a provider seat becomes free, the coordinator shall admit waiting workflow phases in user-interactive, user-initiated, then background order, using arrival order within a priority. A parent resuming after delegation shall rejoin admission at its request's priority.
 VERIFICATION: Hold one seat, enqueue mixed priorities including at least two equal-priority waiters and a resuming parent, release one phase at a time, and compare the observed starts with the priority and arrival sequence.
-EVIDENCE: Component — tests/scheduler.test.mjs checks exact admission order including a resumed parent; add the provider-observed integration case.
+EVIDENCE: Software verification RF-SWT-FLOOR-003 checks exact admission order including a resumed parent in tests/scheduler.test.mjs. A provider-observed integration case remains open.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-008
@@ -150,7 +150,7 @@ TITLE: Filter transcript tiers before grouping and paging
 CATEGORY: Functional
 STATEMENT: Session detail shall offer cumulative tiers for goal/report, conversation, activity, and thinking, with independent overrides for saved failures and usage. The system shall filter and order before pagination, keeping visible entries from the same source record together. Usage shall appear at most once per model response, starting at the least detailed tier that shows the response unless the usage override is enabled, trailing its group in ascending order and leading it in descending order.
 VERIFICATION: Seed a mixed response with distinct text, tool, thinking, and usage, plus an error and enough entries for several pages. For each tier, order, and override combination, compare concatenated pages to the expected groups and check usage count and position at page boundaries.
-EVIDENCE: Partial — tests/pi-session-index.test.mjs and tests/browser-sessions.mjs cover tier, usage, override, and pagination scenarios, not the full cross-product.
+EVIDENCE: Software verifications RF-SWT-FLOOR-006 through RF-SWT-FLOOR-008 cover individual tier, usage and paging contracts. The combined tier/order/override cross-product remains open.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-018
@@ -174,7 +174,7 @@ TITLE: Catch up a live detail view without mixing branches
 CATEGORY: Functional
 STATEMENT: A valid live transcript cursor shall yield ordered batches of later saved entries. A cursor whose branch has switched or whose transcript was rewritten shall request a reset rather than append an incompatible tail.
 VERIFICATION: Take a cursor, append enough entries for several batches, and concatenate batches; assert exact order and no duplicates. Reuse the cursor after a branch switch and after replacing the transcript; assert a reset in each case.
-EVIDENCE: Server scenario — tests/session-live.test.mjs covers batched catch-up and both cursor invalidation cases.
+EVIDENCE: Software verification RF-SWT-FLOOR-013 covers server batched catch-up and both cursor invalidation cases.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-021
@@ -182,7 +182,7 @@ TITLE: Persist intake before acknowledging it
 CATEGORY: Non-functional (durability)
 STATEMENT: The coordinator shall commit accepted intake before acknowledging success through either interface.
 VERIFICATION: Keep the provider seat occupied, accept a goal, and terminate the coordinator immediately after its success response without graceful shutdown. Reopen the same state and assert the acknowledged request ID and exact input are present. Run separately for web and CLI.
-EVIDENCE: Partial — tests/coordinator-state.test.mjs covers reopen and tests/host-pi.mjs covers graceful restart; add abrupt coordinator termination after acknowledgment.
+EVIDENCE: System scenario RF-SYST-001 — tests/host-pi.mjs kills the coordinator after acknowledgment in separate HTTP and CLI cases and checks exact recovery from the same state.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-022
@@ -190,7 +190,7 @@ TITLE: Persist cancellation before aborting execution
 CATEGORY: Non-functional (durability)
 STATEMENT: Before signalling abort to an executing worker, the coordinator shall commit cancellation intent. If the coordinator stops before the abort finishes, recovery shall retain the cancellation and not rerun the request.
 VERIFICATION: Intercept the first worker abort signal and use a separate reader to assert the cancellation flag is already committed. Terminate the coordinator at that boundary, restart, and assert cancelled state and no replay of the original goal.
-EVIDENCE: Partial — tests/host-pi.mjs exercises cancellation and restart but does not verify commit-before-abort or restart at that boundary. The ordering is in source/backend/web-dispatch.ts.
+EVIDENCE: System scenario RF-SYST-002 — tests/host-pi.mjs observes cancellation on a separate read-only connection at abort, kills the coordinator at that boundary, and verifies no replay after restart.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-023
@@ -198,7 +198,7 @@ TITLE: Recover unclaimed work without replaying claimed work
 CATEGORY: Non-functional (recoverability)
 STATEMENT: At startup the coordinator shall make still-queued requests eligible for execution. Requests left starting or running shall be marked interrupted, or cancelled if a cancellation was committed, and shall not be run again automatically.
 VERIFICATION: Prepare queued, starting, running, and cancellation-pending claimed records with distinct goals. Restart and assert only the queued goal reaches the provider, and each claimed record has the expected recovered state.
-EVIDENCE: Host scenario and component — tests/host-pi.mjs observes running versus queued recovery; tests/coordinator-state.test.mjs checks starting and running recovery. Add a full startup matrix including cancellation-pending work.
+EVIDENCE: Software verification RF-SWT-FLOOR-004 combines the store's abrupt-stop state matrix (including starting and cancellation-pending claims) and native queue recovery. A single assembled startup scenario with that full matrix remains open.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-024
@@ -222,7 +222,7 @@ TITLE: Halt coordination after a queue or workflow transaction failure
 CATEGORY: Non-functional (failure containment)
 STATEMENT: A failed coordinator queue or workflow transaction shall halt new intake and phase admission, abort active workflow execution, and not acknowledge the failed write as successful.
 VERIFICATION: While one run is held and another is queued, inject a write failure into a coordinator transaction. Assert the triggering write is not acknowledged, the active provider request closes, queued work does not start, and subsequent valid submissions are rejected with the service reporting halted.
-EVIDENCE: Gap — transaction failure handling is in source/backend/coordinator-state.ts and the halt path is in source/backend/web-dispatch.ts; add write-fault integration coverage.
+EVIDENCE: System scenario RF-SYST-003 — tests/host-pi.mjs injects intake, cancellation and workflow write faults in temporary SQLite state and checks halted status, aborted execution, unchanged committed state, and no new admission.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-027
@@ -230,7 +230,7 @@ TITLE: Contain a Pi worker crash to its own request
 CATEGORY: Non-functional (failure containment)
 STATEMENT: If an executing Pi worker dies after saving native entries, the request shall become interrupted, its saved transcript shall remain readable, and the coordinator shall continue to process other requests.
 VERIFICATION: Kill a fixture Pi worker during an inference after it has saved a tool event. Assert interrupted state, retrieve the saved event through session detail, and submit another goal that reaches completion.
-EVIDENCE: Host scenario — tests/host-pi.mjs exercises worker termination, saved transcript visibility, and a later successful job.
+EVIDENCE: System scenario RF-SYST-004 — tests/host-pi.mjs exercises worker termination, saved transcript visibility, and a later successful job.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-028
@@ -270,7 +270,7 @@ TITLE: Exclude hidden transcript content from HTTP payloads
 CATEGORY: Non-functional (data minimization)
 STATEMENT: The session detail API shall omit unselected content from its response, including hidden parts of records that also contain visible content. Enabling a usage or failure override shall not expose unrelated hidden content.
 VERIFICATION: Give each part of a mixed saved record a unique sentinel, request a lower tier with the overrides on and off, and search the raw JSON response. Assert expected visible parts are present and excluded sentinels are absent even when usage or an error is included.
-EVIDENCE: Server scenario — tests/pi-session-index.test.mjs checks mixed-record redaction and the usage override; tests/browser-sessions.mjs also inspects filtered HTTP response text.
+EVIDENCE: Software verification RF-SWT-FLOOR-009 checks raw HTTP payloads for mixed-record redaction under independent error and usage overrides. tests/browser-sessions.mjs also inspects filtered response text.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-033
@@ -334,7 +334,7 @@ TITLE: Revalidate browser assets when their contents change
 CATEGORY: Non-functional (cache correctness)
 STATEMENT: Browser pages shall reference local application assets by content-derived versions. Only assets requested with a matching version may be served with immutable caching; HTML and application data shall not be stored by caches.
 VERIFICATION: Fetch the page and a referenced asset, compare the version with its content hash, then fetch an unversioned and a mismatched version and assert neither is immutable. Send a matching validator and assert a 304. Check that HTML and JSON responses carry no-store.
-EVIDENCE: Server scenario — tests/asset-cache.test.mjs checks hash pinning, immutable caching and revalidation.
+EVIDENCE: System scenario RF-SYST-005 — tests/asset-cache.test.mjs compares served bytes with page versions and checks immutable caching, revalidation, and no-store for pages and application data.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-041

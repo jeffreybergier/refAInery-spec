@@ -140,9 +140,11 @@ def forward_coverage(index, components):
                 continue
             uid = node.reserved_uid
             if kind == "SYSTEM_REQUIREMENT":
+                verifying_system_tests = children(node, "SYSTEM_TEST", "Verifies")
                 system[uid] = {
                     "software_refinements": children(node, "SOFTWARE_REQUIREMENT", "Refines"),
-                    "system_tests": children(node, "SYSTEM_TEST", "Verifies"),
+                    "system_tests": verifying_system_tests,
+                    "system_test_files": {test: sorted(test_files.get(test, ())) for test in verifying_system_tests},
                 }
             else:
                 software[uid] = {
@@ -158,6 +160,7 @@ def forward_coverage(index, components):
         "software_test": (software, lambda row: any(row["software_tests"].values())),
         "system_refinement": (system, lambda row: row["software_refinements"]),
         "system_test": (system, lambda row: row["system_tests"]),
+        "system_test_source": (system, lambda row: any(row["system_test_files"].values())),
     }
     return {
         "counts": {

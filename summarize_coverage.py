@@ -21,8 +21,11 @@ def markdown(report):
         ("software_test", "Software requirements → software test source"),
         ("system_refinement", "System requirements → software refinements"),
         ("system_test", "System requirements → declared system tests"),
+        ("system_test_source", "System requirements → system test source"),
     ):
-        counts = report["forward"]["counts"][key]
+        counts = report["forward"]["counts"].get(key)
+        if counts is None:  # Older artifacts did not include system test source.
+            continue
         linked, total = counts["linked"], counts["total"]
         rate = f"{linked / total:.1%}" if total else "n/a"
         lines.append(f"| {label} | {linked:,}/{total:,} | {rate} |")
