@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Fetch FLOOR's public default branch
-        run: git clone --depth 1 https://github.com/jeffreybergier/refAInery.git ../FLOOR
+        run: git clone --depth 1 https://github.com/jeffreybergier/refAInery-floor.git ../FLOOR
       - name: Check traceability
         env:
           CONTAINER_ENGINE: docker

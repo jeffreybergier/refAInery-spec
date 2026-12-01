@@ -1,7 +1,7 @@
 # refAInery specification
 
 A one-chain StrictDoc pilot for viewer-only submission. This repo sits beside
-`refAInery/`, the current checkout for FLOOR (the factory floor).
+`refAInery-floor/`, the current checkout for FLOOR (the factory floor).
 `requirements/viewer-only.sdoc` holds the three pilot records:
 
 | ID | What it traces |
