@@ -630,6 +630,30 @@ RELATIONS:
   VALUE: RF-SW-FLOOR-084
   ROLE: Verifies
 
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-068
+TITLE: Admit staged children only after the parent tool round releases capacity
+STATEMENT: Run two spawn calls and a gated Bash tool in a native parent round. Assert the parent remains running and both children stay staged while Bash is held. On release, verify both children overlap if two seats are free, or a child is held without starting a Pi session if another goal holds a seat. Complete the second child first and assert the parent resumes once, with both saved reports and no intervening inference. In a separate run, cancel the held Bash round and verify no child gets a provider call.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-013
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-017
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-019
+TITLE: Yield a complete mixed spawn round and join its children
+STATEMENT: Run a real Pi parent against a two-seat loopback provider and issue two spawns alongside a gated shell command. Observe no child activity during the command, two concurrent children with spare seats, a queued child with a contending goal, and a single parent wakeup carrying both reports. In a separate run, cancel the round before releasing the command and assert neither child launches.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Verifies
+
 [SYSTEM_TEST]
 UID: RF-SYST-001
 TITLE: Recover acknowledged web and CLI submissions after a hard stop

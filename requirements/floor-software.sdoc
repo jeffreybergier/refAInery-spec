@@ -122,7 +122,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-013
 TITLE: Run each agent in its own conversation and resume the parent
-STATEMENT: The workflow shall mark the delegating parent waiting. The runner shall keep that conversation open, create a separate Pi conversation for the child in the same workspace, and resume the original parent with a spawnFinished lifecycle input containing the child's saved result.
+STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same workspace, and resume the original parent once with a spawnFinished lifecycle input containing all saved results from that round.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -148,8 +148,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-016
-TITLE: Block mixed batches containing a terminal call
-STATEMENT: When the current assistant tool-call batch contains spawn_agent or update_goal and is not a single-call batch, the Pi extension shall block the tool calls in that batch.
+TITLE: Block mixed batches containing a goal submission
+STATEMENT: When the current assistant tool-call batch contains update_goal and is not a single-call batch, the Pi extension shall block the tool calls in that batch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -158,7 +158,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-017
 TITLE: Yield only for acknowledged terminal actions
-STATEMENT: The worker extension shall end prompting for the phase on a successful spawn_agent or update_goal action and prevent another provider call in that phase. The coordinator shall require a pending action and a matching tool result to settle; a prose-only reply shall not suffice.
+STATEMENT: On a successful update_goal, or at the end of a tool round with successful spawn_agent calls, the worker extension shall end prompting for the phase and prevent another provider call in that phase. The coordinator shall require pending intent and matching tool results to settle; a prose-only reply shall not suffice.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -317,7 +317,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-034
 TITLE: Match the persisted tool result to the receipt
-STATEMENT: The workflow handler shall persist terminal intent and its receipt before returning success to Pi. Settlement shall require a non-error tool result with the pending call ID, receipt tool name and matching details before changing the active agent or finalizing the assignment.
+STATEMENT: The workflow handler shall persist each spawn or submission intent and its receipt before returning success to Pi. Settlement shall require exactly one non-error tool result from the settled round with each pending call ID, receipt tool name and matching details. The coordinator shall not promote any staged child when any pending receipt is missing or mismatched.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-024

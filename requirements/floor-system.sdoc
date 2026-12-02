@@ -92,9 +92,9 @@ EVIDENCE: Gap — tests/runtime-config.test.mjs verifies accepted timeout config
 UID: RF-SYS-010
 TITLE: Delegate in separate native sessions and return to the parent
 CATEGORY: Functional
-STATEMENT: When an allowed delegation is acknowledged, the coordinator shall suspend the parent, execute the child in a separate native Pi session in the same request workspace, and deliver the child's outcome and report to the parent's original session before the parent continues.
-VERIFICATION: Script parent spawn, child completion with a distinctive report, and parent completion. Assert the provider call order, distinct session IDs, matching working directories, and the exact report in the resumed parent's context and history.
-EVIDENCE: System scenario RF-SYST-007 and software verifications RF-SWT-FLOOR-025 and RF-SWT-FLOOR-062 — tests/host-pi.mjs exercises delegation, context, same-session return, the exact report in the resumed parent, and the first-phase guidance and lifecycle tool result embedded in the parent's provider calls. Add an explicit comparison of the two native working directories.
+STATEMENT: After an acknowledged delegation round, the coordinator shall suspend the parent without holding a provider seat, queue the children through the shared provider scheduler, execute admitted children in separate native Pi sessions in the same request workspace, and deliver their outcomes and reports together to the parent's original session before the parent continues.
+VERIFICATION: Script single-child and multi-child delegations. Confirm the same parent resumes with the exact reports and its history. Exercise spare and contended capacity and assert a queued child has no Pi session until admitted.
+EVIDENCE: System scenario RF-SYST-007 and software verifications RF-SWT-FLOOR-025 and RF-SWT-FLOOR-062 — tests/host-pi.mjs exercises delegation, context, same-session return, the exact report in the resumed parent, and the first-phase guidance and lifecycle tool result embedded in the parent's provider calls. RF-SYST-019 additionally verifies grouped results, provider contention, and the shared workspace using a sentinel written during the parent round.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-011
@@ -106,11 +106,11 @@ EVIDENCE: System scenario RF-SYST-008 and software verifications RF-SWT-FLOOR-02
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-012
-TITLE: Require a standalone structured terminal action
+TITLE: Require acknowledged tool results to yield or finish a phase
 CATEGORY: Functional
-STATEMENT: Free-form text shall not settle a workflow assignment. A model response that mixes spawn_agent or update_goal with another tool call shall not execute the batch. After a standalone terminal action is durably acknowledged, the same phase shall not request another inference before yielding.
+STATEMENT: Free-form text shall not settle a workflow assignment. A model response mixing update_goal with another tool call shall not execute the batch. Successful spawn_agent calls shall stage children without dispatch. Only after the entire tool round and durable acknowledgment of the pending results shall the parent yield and the children become runnable, with no intervening provider call by the parent. A cancelled round shall not launch staged children.
 VERIFICATION: Return a terminal call paired with a sentinel-writing tool and assert no sentinel or state transition. Return prose and assert no terminal outcome. Then return a valid standalone action and compare the call sequence to show that the next inference belongs to the child or resumed parent, or that the root phase ended.
-EVIDENCE: Host scenario RF-SYST-009 — tests/host-pi.mjs covers mixed update_goal, prose, and standalone spawn and completion; software verifications RF-SWT-FLOOR-028, RF-SWT-FLOOR-029, and RF-SWT-FLOOR-063 and tests/extension-workflow.test.mjs add component checks, with RF-SWT-FLOOR-063 pinning the configured final-answer reminder after a clean prose response. Add a mixed spawn batch to complete the negative matrix.
+EVIDENCE: Host scenario RF-SYST-009 — tests/host-pi.mjs covers mixed update_goal, prose, and standalone spawn and completion; software verifications RF-SWT-FLOOR-028, RF-SWT-FLOOR-029, and RF-SWT-FLOOR-063 and tests/extension-workflow.test.mjs add component checks, with RF-SWT-FLOOR-063 pinning the configured final-answer reminder after a clean prose response. RF-SYST-019 verifies that staged children cannot dispatch during a mixed round, and that cancelling the round prevents dispatch.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-013
