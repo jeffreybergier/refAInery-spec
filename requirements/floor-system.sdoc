@@ -38,7 +38,7 @@ TITLE: Reject ineligible root agents
 CATEGORY: Functional
 STATEMENT: The web root chooser shall list only roots eligible under the coordinator's configuration. Neither intake interface shall accept a goal addressed to an ineligible root.
 VERIFICATION: Configure an explicit root allowlist with one eligible and one excluded agent. Assert only the eligible agent is offered; submit the excluded ID through both interfaces and assert rejection, no queue entry, and no provider request.
-EVIDENCE: Partial — tests/web-requests.test.mjs verifies catalog filtering and HTTP rejection; add CLI rejection against the assembled coordinator.
+EVIDENCE: Partial — tests/web-requests.test.mjs verifies catalog filtering and HTTP rejection, and software verification RF-SWT-FLOOR-067 checks loader rejection of broken root and delegation configuration; add CLI rejection against the assembled coordinator.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-004
@@ -94,7 +94,7 @@ TITLE: Delegate in separate native sessions and return to the parent
 CATEGORY: Functional
 STATEMENT: When an allowed delegation is acknowledged, the coordinator shall suspend the parent, execute the child in a separate native Pi session in the same request workspace, and deliver the child's outcome and report to the parent's original session before the parent continues.
 VERIFICATION: Script parent spawn, child completion with a distinctive report, and parent completion. Assert the provider call order, distinct session IDs, matching working directories, and the exact report in the resumed parent's context and history.
-EVIDENCE: Partial — tests/host-pi.mjs exercises delegation, context, and same-session return; add an explicit comparison of the two native working directories and full report payload.
+EVIDENCE: System scenario RF-SYST-007 and software verifications RF-SWT-FLOOR-025 and RF-SWT-FLOOR-062 — tests/host-pi.mjs exercises delegation, context, same-session return, the exact report in the resumed parent, and the first-phase guidance and lifecycle tool result embedded in the parent's provider calls. Add an explicit comparison of the two native working directories.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-011
@@ -102,7 +102,7 @@ TITLE: Enforce agent tool and delegation grants
 CATEGORY: Non-functional (access control)
 STATEMENT: The coordinator shall use the run's configured tool grants and allowed child kinds. It shall not expose an ungranted model tool or dispatch a child outside the caller's allowlist. These grants do not restrict the operating-system permissions of granted host tools.
 VERIFICATION: Run a root and child with different grants. Inspect the provider tool lists, attempt a disallowed spawn and an ungranted shell call, and assert neither a child session nor a shell sentinel file is created by the rejected calls.
-EVIDENCE: Partial — tests/agent-tree.test.mjs and tests/extension-workflow.test.mjs check grants and disallowed kinds; tests/host-pi.mjs checks per-agent provider tool lists. Add both rejection paths through the assembled runtime.
+EVIDENCE: System scenario RF-SYST-008 and software verifications RF-SWT-FLOOR-026, RF-SWT-FLOOR-027, RF-SWT-FLOOR-062, RF-SWT-FLOOR-066, and RF-SWT-FLOOR-067 — tests/agent-tree.test.mjs, tests/extension-workflow.test.mjs, and tests/host-pi.mjs check grants, disallowed kinds, and per-agent provider tool lists, while RF-SWT-FLOOR-066 and RF-SWT-FLOOR-067 cover composed inheritance and loader rejection of inconsistent root, grant and delegation configuration. Add both rejection paths through the assembled runtime.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-012
@@ -110,7 +110,7 @@ TITLE: Require a standalone structured terminal action
 CATEGORY: Functional
 STATEMENT: Free-form text shall not settle a workflow assignment. A model response that mixes spawn_agent or update_goal with another tool call shall not execute the batch. After a standalone terminal action is durably acknowledged, the same phase shall not request another inference before yielding.
 VERIFICATION: Return a terminal call paired with a sentinel-writing tool and assert no sentinel or state transition. Return prose and assert no terminal outcome. Then return a valid standalone action and compare the call sequence to show that the next inference belongs to the child or resumed parent, or that the root phase ended.
-EVIDENCE: Host scenario — tests/host-pi.mjs covers mixed update_goal, prose, and standalone spawn and completion; tests/extension-workflow.test.mjs adds component checks. Add a mixed spawn batch to complete the negative matrix.
+EVIDENCE: Host scenario RF-SYST-009 — tests/host-pi.mjs covers mixed update_goal, prose, and standalone spawn and completion; software verifications RF-SWT-FLOOR-028, RF-SWT-FLOOR-029, and RF-SWT-FLOOR-063 and tests/extension-workflow.test.mjs add component checks, with RF-SWT-FLOOR-063 pinning the configured final-answer reminder after a clean prose response. Add a mixed spawn batch to complete the negative matrix.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-013
@@ -126,7 +126,7 @@ TITLE: Resume ordinary Pi sessions without creating a workflow
 CATEGORY: Functional
 STATEMENT: A web follow-up to an ordinary Pi session shall continue its existing transcript in its saved working directory. A second web follow-up for that session while one is active shall return a conflict. The follow-up API shall reject coordinator-managed sessions.
 VERIFICATION: Seed an ordinary Pi session and a managed session. Send a literal multiline follow-up to the ordinary one, hold the provider response, and assert the second send conflicts. Release it and assert original context, exact input, execution in the original directory, and the same session key. Assert follow-up to the managed session returns 409.
-EVIDENCE: Host scenario — tests/host-pi.mjs covers ordinary continuation, concurrent rejection, working directory, and managed-session rejection.
+EVIDENCE: Host scenario RF-SYST-010 — tests/host-pi.mjs covers ordinary continuation, concurrent rejection, working directory, and managed-session rejection; software verifications RF-SWT-FLOOR-031 and RF-SWT-FLOOR-032 check target resolution and one active send per session.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-015
@@ -158,7 +158,7 @@ TITLE: Persist read receipts by saved transcript revision
 CATEGORY: Functional
 STATEMENT: A saved session shall be unread until its current revision is marked read. The system shall support marking one session or all listed sessions read. Read receipts shall survive restart and cache rebuild, and a later saved revision shall become unread.
 VERIFICATION: Mark one of two fixtures read, then mark all, checking the list after each action. Restart with the session cache removed and receipt storage intact, then append a native entry to one transcript. Assert only the changed session becomes unread.
-EVIDENCE: Partial — tests/session-read-state.test.mjs covers persisted receipts, cache rebuild, and appends; tests/browser-sessions.mjs covers the mark-all action. Add the combined restart scenario.
+EVIDENCE: System scenario RF-SYST-011 and software verifications RF-SWT-FLOOR-035, RF-SWT-FLOOR-036, and RF-SWT-FLOOR-065 — tests/session-read-state.test.mjs covers persisted receipts, cache rebuild, appends, and the legacy receipt migration with pruning; tests/browser-sessions.mjs covers the mark-all action. Add the combined restart scenario.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-019
@@ -238,7 +238,7 @@ TITLE: Start local by default and expose network access only by explicit bind
 CATEGORY: Non-functional (deployment boundary)
 STATEMENT: Without a bind override, HTTP shall listen on IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel without login, subject to the HTTP request checks.
 VERIFICATION: Start without a bind override; assert loopback connects and a non-loopback address cannot connect. Restart with the network bind; from the non-loopback address, list sessions, submit a goal, and cancel it without credentials.
-EVIDENCE: Host scenario and server scenario — tests/host-pi.mjs checks both binds and non-loopback access; tests/web-requests.test.mjs checks unauthenticated network read, submit, and cancel.
+EVIDENCE: System scenario RF-SYST-012 — tests/host-pi.mjs checks both binds and non-loopback access; tests/web-requests.test.mjs checks unauthenticated network read, submit, and cancel; software verification RF-SWT-FLOOR-041 checks startup rejection of other bind values.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-029
@@ -254,7 +254,7 @@ TITLE: Keep local coordinator control private
 CATEGORY: Non-functional (access control)
 STATEMENT: Local CLI control shall use a Unix socket owned by the service user, with mode 0600, in a directory owned by that user and inaccessible to group and other users. Startup shall refuse an unsafe control directory or a non-socket at the control path.
 VERIFICATION: Start with a fresh temporary control directory, inspect owner and permission bits, and make one CLI request. Restart separately with a group-accessible directory and a regular file at the socket path; assert startup fails and the file is not replaced.
-EVIDENCE: Gap — tests/cli-intake.test.mjs exercises CLI framing, not permission setup and refusal; see source/backend/web-dispatch.ts.
+EVIDENCE: System scenario RF-SYST-013 and software verification RF-SWT-FLOOR-043 cover the private control directory, the 0600 socket mode and refusal of a non-socket control path. tests/cli-intake.test.mjs exercises CLI framing.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-031
@@ -262,7 +262,7 @@ TITLE: Prevent reuse of another request's workspace
 CATEGORY: Non-functional (data separation)
 STATEMENT: Each admitted request shall receive a separate workspace shared by the agents in that request. The coordinator shall not adopt a directory or symlink already present at the allocation path.
 VERIFICATION: Admit two requests and compare the native working directories. In a separate fixture, precreate a directory and then a symlink at a target allocation path; assert allocation fails without touching sentinel contents in either target.
-EVIDENCE: Partial — tests/workspace.test.mjs covers distinct allocation and collisions; add native workflow assertions for separate requests and shared child working directories. Workspace separation is not OS sandboxing.
+EVIDENCE: System scenario RF-SYST-014 and software verification RF-SWT-FLOOR-044 — tests/workspace.test.mjs covers distinct allocation and collisions, and tests/host-pi.mjs shows a worker running in workspace/<request-id>. Workspace separation is not OS sandboxing.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-032
@@ -278,7 +278,7 @@ TITLE: Render saved transcript content without executing it
 CATEGORY: Non-functional (browser isolation)
 STATEMENT: Presenting saved transcript content shall not execute scripts from that content or load remote resources referenced by it.
 VERIFICATION: Open a fixture transcript in a browser with saved script markup and a remote resource reference. Assert no script marker changes and no request reaches the resource origin, while nearby legitimate transcript text renders.
-EVIDENCE: Browser scenario — tests/browser-sessions.mjs uses synthetic hostile transcript content and checks execution and external requests; tests/server.test.mjs checks response policy headers.
+EVIDENCE: Browser scenario — tests/browser-sessions.mjs uses synthetic hostile transcript content and checks execution and external requests; tests/server.test.mjs checks response policy headers, and software verification RF-SWT-FLOOR-045 checks the content policy that denies unlisted sources.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-034
@@ -286,7 +286,7 @@ TITLE: Stop background session monitoring without viewers
 CATEGORY: Non-functional (resource use)
 STATEMENT: After the last live viewer disconnects, the server shall stop background session watching and schedule no additional reconciliation until a viewer reconnects. A scan already in flight may finish.
 VERIFICATION: Instrument background session scans and connect a viewer. Disconnect all viewers, wait for in-flight work to finish, mutate the fixture directory and advance the monitoring clock; assert no additional scans. Reconnect and assert a fresh scan sees the changed sessions.
-EVIDENCE: Server scenario — tests/session-live.test.mjs checks scan activity with and without viewers; tests/browser-sessions.mjs checks hidden viewer behavior.
+EVIDENCE: Server scenario — tests/session-live.test.mjs checks scan activity with and without viewers, and software verification RF-SWT-FLOOR-057 checks timer teardown, the no-client scan ban, and the stale-generation discard; tests/browser-sessions.mjs checks hidden viewer behavior.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-035
@@ -294,7 +294,7 @@ TITLE: Bound simultaneous live streams and web follow-ups
 CATEGORY: Non-functional (resource use)
 STATEMENT: One server process shall allow at most 64 simultaneous session event streams and four simultaneous web follow-up processes. Additional requests over either limit shall receive HTTP 503 rather than starting more work.
 VERIFICATION: Hold 64 streams open and four ordinary-session follow-ups in progress, using distinct sessions for the follow-ups. Assert the next request of each kind receives 503. Release an existing stream and a follow-up, then assert a new request of each kind can be admitted.
-EVIDENCE: Gap — limits are enforced in source/backend/session-live.ts and source/backend/session-followup.ts; add saturation and recovery tests.
+EVIDENCE: System scenario RF-SYST-015 and software verifications RF-SWT-FLOOR-046 and RF-SWT-FLOOR-047 cover the 64-stream and four-follow-up ceilings with slot release in source/backend/session-live.ts and source/backend/session-followup.ts.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-036
@@ -302,7 +302,7 @@ TITLE: Rebuild the session list from native Pi history
 CATEGORY: Non-functional (recoverability)
 STATEMENT: Removing the disposable session index shall not remove native transcripts or durable read receipts. With a fresh index the system shall reconstruct the same session identities and detail from unchanged Pi history.
 VERIFICATION: Record a session list, transcript response, native file hash, and read state. Shut down, remove the cache but keep Pi and coordinator state, and restart. Compare session keys, detail content, file hash, and read state with the baseline.
-EVIDENCE: Partial — tests/session-read-state.test.mjs covers cache rebuild and read receipts; tests/pi-session-index.test.mjs covers native indexing. Add the full before/after comparison.
+EVIDENCE: System scenario RF-SYST-016 and software verifications RF-SWT-FLOOR-036 and RF-SWT-FLOOR-058 — tests/session-read-state.test.mjs covers cache rebuild and read receipts; tests/pi-session-index.test.mjs covers native indexing, stable keys, and detail read from native records, and RF-SWT-FLOOR-058 covers rebuilding rows and keys from an absent cache. Add the full before/after comparison.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-037
@@ -310,7 +310,7 @@ TITLE: Reject invalid startup configuration before opening intake
 CATEGORY: Non-functional (operability)
 STATEMENT: An invalid runtime configuration or agent catalog shall prevent intake from opening and produce a diagnostic instead of silently substituting defaults or starting jobs.
 VERIFICATION: Start with a malformed runtime file, then with invalid catalog inheritance, keeping a valid queued request in fixture state. In both cases assert nonzero exit, a diagnostic identifying the invalid input, no HTTP or CLI listener, and no provider request.
-EVIDENCE: Partial — tests/runtime-config.test.mjs and tests/inheritance.test.mjs exercise validation and selected startup failures; add explicit assertions for both listeners and the queued request.
+EVIDENCE: Partial — tests/runtime-config.test.mjs and tests/inheritance.test.mjs exercise validation and selected startup failures, and software verifications RF-SWT-FLOOR-059, RF-SWT-FLOOR-066, and RF-SWT-FLOOR-067 cover startup failure before any listener and loader rejection of invalid inheritance, roots, and delegation; add explicit assertions for both listeners and the queued request.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-038
@@ -318,7 +318,7 @@ TITLE: Validate goal text at both intake interfaces
 CATEGORY: Functional
 STATEMENT: Both intake interfaces shall reject missing, non-string, or whitespace-only goals and goals longer than 65,536 UTF-16 code units. A nonblank goal at that length shall be eligible for intake when all other fields are valid.
 VERIFICATION: Through HTTP and the local control protocol, submit missing, numeric, and whitespace-only goals and ASCII and supplementary-Unicode strings at and above the boundary. Assert only valid boundary-sized goals receive request IDs, retain exact text, and create queue entries.
-EVIDENCE: Partial — tests/web-requests.test.mjs covers basic HTTP validation; source/backend/storage.ts defines the shared text boundary. Add the cross-interface boundary matrix.
+EVIDENCE: Partial — tests/web-requests.test.mjs covers basic HTTP validation and software verification RF-SWT-FLOOR-060 checks the goal-text boundary rejections and byte-identical pass-through at the HTTP interface; source/backend/storage.ts defines the shared text boundary. Add the cross-interface boundary matrix.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-039
@@ -326,7 +326,7 @@ TITLE: Prompt for a progress check after consecutive tool-only rounds
 CATEGORY: Functional
 STATEMENT: During an active workflow phase, 20 consecutive model rounds with tool calls and no non-whitespace model text shall trigger the configured loop-check message. Model text shall reset the count, and injecting the loop check shall reset it for the next streak.
 VERIFICATION: Script 19 tool-only replies and assert no loop-check message, insert a reply containing text, and then script 20 more tool-only replies. Assert the next model context includes one loop check with the configured text. Continue for another full streak and assert exactly one more injection.
-EVIDENCE: Component — tests/tool-only-rounds.test.mjs exercises counter rules; source/extensions/host-pi.ts injects the message. Add a provider-observed test of actual delivery.
+EVIDENCE: Component — tests/tool-only-rounds.test.mjs exercises counter rules and software verification RF-SWT-FLOOR-061 pins the interval-20 streak, the reset on model text, and the post-injection reset; source/extensions/host-pi.ts injects the message. Add a provider-observed test of actual delivery.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-040
@@ -350,7 +350,7 @@ TITLE: Serve only the defined browser routes and assets
 CATEGORY: Non-functional (content isolation)
 STATEMENT: HTTP requests outside the defined page, asset and API routes shall not expose application files, prior dashboards or fixture data.
 VERIFICATION: Fetch both supported pages and their assets; then request unknown paths, retired dashboard paths and encoded paths resolving outside the public routes. Assert the expected 404 responses and that none contains a sentinel from a private fixture file.
-EVIDENCE: Server scenario — tests/server.test.mjs checks allowed and retired routes, unknown paths and traversal.
+EVIDENCE: Server scenario RF-SYST-018 — tests/server.test.mjs checks allowed and retired routes, unknown paths, traversal, and method and HEAD handling; software verifications RF-SWT-FLOOR-045 and RF-SWT-FLOOR-064 cover the content policy sent with those pages and route-table-only resolution with 404, 405 and bodiless HEAD responses.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-043

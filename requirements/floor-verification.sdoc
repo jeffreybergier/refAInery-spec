@@ -162,6 +162,474 @@ RELATIONS:
   VALUE: RF-SW-FLOOR-077
   ROLE: Verifies
 
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-016
+TITLE: Check submission acknowledgment and forwarded intake fields
+STATEMENT: With a stubbed dispatcher, post a valid goal and compare the 202 body with the dispatcher's acceptance, including a null run ID, and confirm the recorded submit call carries the exact prompt and the selected root. Then report provider capacity as busy and assert a further submission still returns 202 queued without waiting for admission while the recorded call holds the goal, root, priority and retry key.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-017
+TITLE: Verify CLI frames intake and accepts only valid acknowledgments
+STATEMENT: Run the submission CLI against a stubbed control request path and assert the submit frame carries the goal, root, priority and retry key, that success is reported only for a parsed acknowledgment with a valid request ID and a valid or null run ID, and that empty, truncated and rejected responses all exit nonzero. Confirm on the assembled coordinator that a control-socket submission stores source cli while the same retry key submitted over HTTP stores a separate web row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-018
+TITLE: Compare stored intake fields after an abrupt stop
+STATEMENT: Submit a goal with outer whitespace, an embedded newline and supplementary characters over HTTP and, separately, through the submission CLI, kill the coordinator immediately after the acknowledgment, and restart on the same state. Compare the recovered record field by field with the submitted values for the untrimmed goal, root, priority and retry key, and assert the HTTP row is labeled web while the CLI row is labeled cli.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-004
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-019
+TITLE: Check catalog eligibility drives intake root resolution
+STATEMENT: Read the agent catalog with the default configuration and with an explicit root allowlist and assert the offered identities are exactly the allowlist entries or, otherwise, the agents granted both get_goal and update_goal, including inherited eligibility and loss of eligibility when an agent replaces its tool list. Submit an excluded root, a stale default root and an omitted root, asserting 400 with no queued request for the first two and resolution to the catalog default for the last.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-020
+TITLE: Compare list and detail projections for active requests
+STATEMENT: Seed requests in queued, starting and running state, one settled request, and a goal whose unique suffix extends beyond 180 UTF-16 code units. Assert the active selection excludes the settled record, that a list entry and the matching per-request detail are identical through the same summary with a 180-unit title, and that neither response carries the full prompt field, the retry key value or a workflow checkpoint.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-007
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-021
+TITLE: Cancel queued work and free the executing seat
+STATEMENT: Cancel a queued record and assert it cannot be claimed and stays cancelled after reopening the same state. Then hold the only provider seat with one waiter queued, cancel the running request over HTTP, and assert the provider connection closes, the request settles cancelled, and the waiter acquires the released seat and completes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-008
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-022
+TITLE: Check per-provider pools, uncapped seats and non-preemption
+STATEMENT: Hold one lease on a one-seat provider while a higher-priority waiter blocks, and hold two concurrent leases on a provider configured with a zero limit. Assert each pool computes its free seats from its own held leases and limit, that the zero-limit pool admits without a ceiling, and that no held lease is revoked while another waiter queues.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-010
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-023
+TITLE: Hold the provider seat for a whole prompted phase
+STATEMENT: Drive a host conversation phase against a one-seat provider with a scripted Pi RPC that reports scheduler state while the prompt is in flight. Assert the seat is already acquired when the provider prompt starts, that a competing session for the same provider is not admitted while the phase's tool calls run, and that the seat is released once the phase returns and also when the prompt fails.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-011
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-024
+TITLE: Arm the prompt deadline only after admission and clear it on cleanup
+STATEMENT: With a controllable clock, start a phase whose provider seat is held by another session and advance the clock past the configured deadline before admission, asserting no abort is issued. After the seat frees and the provider prompt begins, assert the deadline fires and aborts the phase, that returning from a phase clears the timer so a later clock advance does not interrupt it, and that a zero timeout never arms a timer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-025
+TITLE: Resume the delegating parent with the child's saved report
+STATEMENT: Run a native delegation in which a parent spawns a child that returns a distinctive report. Assert exactly two native session files, one tagged to each agent, and that the parent conversation stays open. Assert the parent's next provider call carries the configured spawn-finished guidance, the child's verbatim saved report and the parent's earlier tool history, and that the run completes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-013
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-026
+TITLE: Check per-agent tool loadouts reach the provider
+STATEMENT: Run a parent and a child configured with different tool lists and compare the tool definitions presented on each agent's provider calls. Assert the parent's calls carry exactly its configured grant set and the child's calls exactly its reduced set, and that both conversations run in the request's workspace.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-014
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-027
+TITLE: Reject unauthorized actions and disallowed child kinds before allocation
+STATEMENT: Send workflow actions with an unbound session, from an inactive agent, for an ungranted tool, and for a spawn kind outside the agent's allowlist. Assert each rejection names the failing check, that the agent count never grows for a rejected spawn, that replaying the same call identifier returns the stored result, and that reusing a call identifier with different arguments is refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-015
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-028
+TITLE: Block a mixed batch containing a terminal call
+STATEMENT: Script one assistant response whose tool-call batch pairs a terminal goal submission with a shell command that would write a sentinel file. Assert the sentinel never appears on disk, that the blocked batch produces no state transition, and that the workflow continues to a later standalone terminal action.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-016
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-029
+TITLE: Terminate the phase only on an acknowledged terminal action
+STATEMENT: Compare the terminate flag returned for delegation, goal submission and read-only workflow calls and assert only the two terminal actions end prompting for the phase. Assert settlement without a pending action, or with a mismatched tool result, is refused, and that a native phase answering with free-form prose forces a further provider call instead of settling the assignment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-017
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-030
+TITLE: Check goal report validation and outcome settlement
+STATEMENT: Reject goal submissions whose outcome is outside complete, failed or blocked or whose report is blank, absent or not text, and assert a report with outer whitespace, a newline and supplementary characters is returned and stored verbatim. Assert settling a root result maps the outcome to completed, failed or blocked and clears the active agent, and that settling a child result completes the child and returns its parent to running with the saved report.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-018
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-031
+TITLE: Resolve follow-up targets from native metadata alone
+STATEMENT: Send a follow-up whose body carries a working directory or a session file of its own and assert 400 before any dispatch. Run a follow-up on an ordinary session and assert it resumes in the directory saved in that session's native header, and assert a coordinator-managed session is refused with 409.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-019
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-032
+TITLE: Serialize follow-up sends on one session key
+STATEMENT: Send a literal multiline follow-up beginning with an at-sign and assert the next provider turn receives that text unchanged in the session's saved directory. Assert the first send reports running and a second send on the same key returns 409 until the Pi child closes, that the reservation is released when the child exits, and that a follow-up whose target resolution fails reports failed and is admitted again afterwards.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-033
+TITLE: Keep queued requests out of the native session list
+STATEMENT: Serve the viewer from a session directory holding one ordinary and one managed native session while the coordinator store holds one queued request. Assert the session list returns exactly the two saved sessions, contains no row synthesized from the queue and never repeats the queued goal text, and that the active-request interface returns the queued request with its status.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-021
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-034
+TITLE: Select native branches read-only from the saved tip
+STATEMENT: Index a branched transcript and request detail with no tip, with an older tip, and with an unknown tip. Assert the default view is the latest saved record, that the older view walks parent links from the selected tip and contains only that branch, and that the unknown tip is rejected with 400 while the transcript file bytes remain byte-identical to the pre-call snapshot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-022
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-035
+TITLE: Derive unread state from receipts and later appends
+STATEMENT: List two sessions with no receipts and assert both are unread with no read time. Mark one read and assert only that session changes, append a record to the marked transcript and assert it becomes unread again, and assert the session view never exposes the revision value the receipt is compared against.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-026
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-036
+TITLE: Store read receipts in durable coordinator state
+STATEMENT: Mark one session read and then all listed sessions read, checking the list after each action. Show receipts written before the merge land beside the request and run tables in the coordinator state database, that the legacy receipt file is retired only after the copy completes, that reopening does not look for it, and that receipts survive removal of the disposable session index.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-027
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-037
+TITLE: Send a snapshot then scoped changes on one event stream
+STATEMENT: Open a list stream and assert the first frame is a snapshot of sessions and requests, followed by session upserts, removals and queue frames only after committed store changes. Open a detail stream and assert initial availability and invalidations only when the tracked state of that session changes, and assert a reconnect receives a fresh snapshot baseline instead of replayed events.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-028
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-038
+TITLE: Load only a complete and bound native tool result
+STATEMENT: Read the durable last message from a session file whose header matches the bound session and workspace, then repeat with a mismatched session identifier, a mismatched workspace, a symlinked transcript, and a file whose final record is truncated. Assert only the bound, complete case yields a result after the sync and that the other three are refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-033
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-039
+TITLE: Refuse settlement unless the durable result matches the receipt
+STATEMENT: Record a spawn action and read the committed checkpoint from a second connection to assert the pending intent and the tool receipt are durable before the action reports success. Then attempt settlement with no result, a non-tool result, a mismatched call identifier, an errored result, a mismatched tool name and mismatched details, asserting each is refused with the active agent unchanged and the child unable to start, and that the matching result settles the assignment exactly once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-034
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-040
+TITLE: Reclaim a dead owner's coordinator state claim
+STATEMENT: Open a state directory owned by a live coordinator and assert the second open fails with the ownership error, then plant a claim holding an unused process identifier and assert a new open reclaims it, rewrites the claim with its own identifier, and submits queued work. Assert the claim is a private process identifier file rather than a database and leaves no journal files behind.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-035
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-041
+TITLE: Reject unsupported HTTP bind configuration at startup
+STATEMENT: Start the native entry point with each of several non-loopback addresses, a hostname and an IPv6 literal and assert it exits nonzero with a diagnostic naming 127.0.0.1 and 0.0.0.0 as the only accepted binds, before reporting readiness. Assert 127.0.0.1 and 0.0.0.0 are not rejected by that check and that a malformed port value is rejected by the same startup validation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-038
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-042
+TITLE: Check the POST header guard before any workflow dispatch
+STATEMENT: With a recording dispatcher, vary Host, Origin, the submission header and the fetch-site header independently from a valid submission and assert every variant returns 403 with the recorded submissions unchanged. Then send an otherwise valid request with a non-JSON content type and assert 415 with no dispatch, and assert the cancellation route passes the same guard before cancelling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-039
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-043
+TITLE: Refuse unsafe control paths and listen privately
+STATEMENT: Listen on the local control path with a stub dispatcher and assert the entry is a socket with mode 0600 and that a submit frame round-trips to the stub acceptance. Assert listening again where a regular file exists is refused with the non-socket message and leaves the file untouched, and assert the default control path refuses a directory reachable by group or other users.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-040
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-044
+TITLE: Fail closed on pre-existing request workspace paths
+STATEMENT: Allocate workspaces for two request identifiers and assert each path is derived from the workspace root and that the directories are distinct and created. Assert allocating again where a directory already exists fails with an already-exists error and preserves its contents, and that a pre-existing symlink at the allocation path is likewise refused.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-041
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-045
+TITLE: Check the page content policy denies unlisted sources
+STATEMENT: Fetch both browser pages and read the content security policy header. Assert default-src denies everything, that the script source list allows only same-origin scripts with no inline or unsafe evaluation and no remote, data or blob scheme, and that images are allowed only from the same origin or as data URLs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-044
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-046
+TITLE: Reject event streams beyond the registered client limit
+STATEMENT: Register 64 session event streams against one event service and assert each is accepted, then connect a 65th and assert it is answered with 503 and no stream frames. End two registered clients and assert two new clients are then accepted, proving closed streams leave the count.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-046
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-047
+TITLE: Cap outstanding follow-up reservations at four
+STATEMENT: Hold four follow-up sends whose target resolution is gated and assert each keeps a reservation before resolution completes while a fifth send on another session returns 503 without starting work. Release resolution until the child processes close and assert the reservations are freed so a later send is admitted, and assert a send whose process cannot be spawned releases its reservation and reports the follow-up unavailable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-047
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-048
+TITLE: Decode Pi records across chunks and fail the connection on bad records
+STATEMENT: Drive the Pi RPC adapter with a scripted worker that writes a multi-byte response in two chunks split inside a character and assert the command resolves with the decoded text. Send a record containing a line-separator character inside a string and assert it does not split the record. Then send malformed text, an object without a type field, and a record beyond 64 Mi code units, asserting each fails the connection and rejects outstanding work, and assert a worker writing heavily to standard error neither surfaces that output nor disturbs the connection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-068
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-049
+TITLE: Settle Pi commands only from the matching response identifier
+STATEMENT: Send two commands at once to a scripted worker that answers them out of order and with a failure, asserting each promise settles only from its own identifier, that the failed response rejects, that the worker sees distinct identifiers on LF-terminated lines, and that an unsolicited response for an unknown identifier leaves the adapter healthy. Assert a command whose caller deadline expires rejects as timed out and that a later command still resolves, proving the pending entry was removed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-069
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-050
+TITLE: Settle a prompt only after Pi reports completion
+STATEMENT: Answer a prompt command with a disposition other than started and assert the prompt is rejected as not started. Answer with started and then emit a settled notice, asserting the prompt resolves with that aborted flag and that a settle without the flag resolves as not aborted. Start a second prompt while the first is unsettled and assert it is refused as concurrent, then kill the worker during a started prompt and assert the pending prompt rejects instead of reporting settlement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-070
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-051
+TITLE: Cancel interactive Pi requests on headless workers
+STATEMENT: Have a scripted worker emit select, confirm, input and editor requests and read the adapter's replies. Assert each reply is a user-interface response with the same request identifier and a cancelled outcome, and that the worker continues without waiting for interaction.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-071
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-052
+TITLE: Escalate worker shutdown from commands to process signals
+STATEMENT: With a scripted worker that accepts control commands, assert cancellation first clears the queue and then aborts the active work in that order. With a worker that never answers the queue-clearing command, assert the adapter force-closes and the worker exits on a termination signal. Assert closing ends standard input so a cooperative worker exits without a signal, and that a worker ignoring both standard input and the termination signal is killed only after the escalation timer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-072
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-053
+TITLE: Admit a worker only for the expected session, model and tools
+STATEMENT: Start a worker in the goal workspace through the host adapter with a scripted Pi that reports its arguments, state and ready loadout, and assert the adapter starts the selected provider, model, session identifier and tool grants, accepts readiness only for the expected session identifier and tool set, checks the reported session path is absolute and the model identity and context window match before exposing the conversation, and disables automatic retries for that worker. Repeat with a mismatched session identifier, a relative session path, a mismatched context window and a wrong ready tool set, asserting the conversation is refused and the failed startup cleans up its temporary directory.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-073
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-054
+TITLE: Freeze host capacity and model metadata at discovery
+STATEMENT: Run host discovery against a scripted Pi with a set of invalid policy documents and assert each is rejected as an invalid host policy while an absent policy falls back to defaults. Assert an unsupported Pi version is refused, that the model query runs offline without a persisted session, that the configured default model or otherwise the selected model is used, and that each discovered provider defaults to one seat unless the policy overrides it. Assert the frozen binding retains model identity, context window, reasoning flag, supported inputs and a positive output limit with no credential or transport fields, and reject bindings to an unknown model, an image-only model, or a model with a zero context window.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-076
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-055
+TITLE: Bound worker control frames before the handler runs
+STATEMENT: Exchange one request and response over a worker control socket and assert the handler sees exactly one frame per connection and that the reply arrives only once the frame is line-terminated. Write malformed text and then a frame larger than 2 MiB directly to the socket, asserting each connection is closed without the handler ever being called, and assert a handler exception returns an unsuccessful envelope that repeats none of the exception text.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-081
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-056
+TITLE: Dispatch worker requests only from an active conversation
+STATEMENT: Assert a newly constructed host conversation refuses phase and tool dispatch, that a conversation whose controller has been aborted and one whose coordinator requires recovery refuse as well, and that only an active, unaborted conversation with healthy state dispatches a structurally valid tool request. With a scripted worker, assert a tool request that arrives before the ready handshake is answered with an unsuccessful envelope rather than dispatched to a conversation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-082
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-057
+TITLE: Stop all background scans when the last viewer disconnects
+STATEMENT: With controllable timers, invalidate and mutate the queue against an event service with no connected clients and advance a full heartbeat interval, asserting no scan runs. Connect one viewer, let a scan complete, queue another scan and disconnect that viewer, and assert a fully idle service starts no further scan. Connect a returning client, release the earlier queued scan, and assert its stale-generation result is published to no one and only the next scheduled scan delivers a fresh snapshot to the returning viewer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-045
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-058
+TITLE: Rebuild session rows, keys and detail from native files
+STATEMENT: Index a native session fixture, delete its metadata cache file and list again, asserting the rows and titles are rebuilt from native records. Resolve a session key before replacing the backing file with different content, and assert the key keeps resolving to the replaced transcript while off-root files, symlinked sessions and symlinked directories stay out of the list and a deleted session's key answers 404. Assert detail pages reflect appended native records immediately and a read-tier fetch leaves the transcript file byte-identical.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-048
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-059
+TITLE: Abort startup on invalid agent configuration before any listener
+STATEMENT: Run the native entry point against fixture configurations whose agent definitions retain removed skill grants or name undeclared tools, with an unreachable Pi binary. Assert each attempt exits with status 1, writes a diagnostic naming the offending grant or tool to standard error, and never reports listening on standard output, so no intake interface opens after the configuration load fails.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-049
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-060
+TITLE: Reject malformed goal text at HTTP intake before dispatch
+STATEMENT: Post submissions to goal intake with a recording dispatcher. Assert bodies whose prompt is absent, non-string, empty, whitespace-only, one code unit beyond the 65,536-unit limit, or carrying an unexpected API key are each rejected with HTTP 400 with the recorded submissions unchanged, that a malformed JSON body is likewise refused, and that an accepted prompt with outer whitespace, an embedded newline and script markup reaches the dispatcher byte-identical.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-050
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-061
+TITLE: Count tool-only rounds to the configured interval and reset on text or injection
+STATEMENT: Assert the loop-check interval constant is exactly 20 and a nonblank loop-check message is configured. Drive the counter with nineteen assistant turns carrying tool calls beside whitespace-only or thinking content, assert the check is not due, that the twentieth qualifying round makes it due, and that reporting the injection clears it so nineteen further rounds re-arm it. Assert any non-whitespace model text, including text beside tool calls, restarts the streak, while harness-authored turns, empty and thinking-only replies, and turns saved with error, aborted or length stops neither advance nor reset it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-051
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-062
+TITLE: Embed lifecycle guidance, tool results and the child report in provider calls
+STATEMENT: Run a scripted host delegation in which a parent spawns a child that finishes with a distinctive report. Assert the first provider exchange carries the configured first-reply guidance together with the configured lifecycle tool's result, and that the parent's next exchange after the child settles carries the configured return-to-parent guidance, the child's verbatim saved report and the parent's own earlier tool history so the parent continues in its original session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-074
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-063
+TITLE: Send the final-answer reminder once for a clean prose response
+STATEMENT: In a scripted host run, answer the parent's phase with free-form prose at a normal stop and no pending terminal action, and assert the following provider call carries the configured final-answer reminder. Assert a subsequent valid standalone terminal action completes the run with no further provider call, proving the reminder is not sent again after an acknowledged terminal action.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-075
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-064
+TITLE: Resolve only routed paths and answer methods without a body
+STATEMENT: Request retired dashboard, preview and legacy asset paths, unknown paths, application files, raw and percent-encoded traversal, an incomplete escape and a protocol-relative path over raw HTTP, asserting every one is a 404 that exposes no application file, so resources resolve only through defined routes rather than user-derived paths. Assert a POST to the root page returns 405 with an Allow header listing GET and HEAD, and that a HEAD on a served page returns a positive content length with an empty body.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-079
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-065
+TITLE: Copy legacy receipts once and prune receipts for gone sessions
+STATEMENT: Seed a legacy receipt database beside a coordinator store holding a queued request, open the receipt store on the coordinator database, and assert the legacy row lands in the same database as the requests and runs tables with the queued request intact, that the legacy file is removed only after the completed copy, and that a second open records new receipts without looking for the retired file. Separately assert receipts track the latest revision per key across reopen and that pruning against the current key set removes exactly the receipts for absent keys.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-080
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-066
+TITLE: Compose, replace and reject inherited agent definitions
+STATEMENT: Resolve a chain of YAML agent definitions and assert omitted fields inherit while explicit strings, arrays and message members replace, that a SUPER placeholder composes the resolved parent's instructions, tools and allowlists in place exactly once and deduplicates permissions while repeating inherited lifecycle tool calls, and that each resolved source reference and content hash is recorded and changes only with content. Assert the authored identifier must match the file's definition, and that missing parents, cycles, references outside the configuration, retired messages, malformed or ungranted lifecycle tool lists, and malformed YAML, invalid schemas or superseded file formats are all rejected as configuration errors before intake.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-083
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-067
+TITLE: Reject broken root allowlists and delegation configuration at load
+STATEMENT: Load configurations whose root allowlist omits the default root, names an agent the catalog does not list, includes an agent without the update_goal grant, or is empty, asserting each error names the offending entry. Assert a nonempty child allowlist naming unlisted agents is rejected and that the same error reports allowlists requiring the spawn grant. Then run the native entry point against fixture configurations naming undeclared tools and assert startup exits nonzero with a diagnostic naming each undeclared tool before any interface reports listening.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-084
+  ROLE: Verifies
+
 [SYSTEM_TEST]
 UID: RF-SYST-001
 TITLE: Recover acknowledged web and CLI submissions after a hard stop
@@ -214,4 +682,112 @@ STATEMENT: While a fake provider seat is occupied, submit the same keyed web goa
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-007
+TITLE: Return to the parent session with the child's report
+STATEMENT: Run one native goal whose parent delegates to a child that finishes with a distinctive report. Assert the run produces two native Pi sessions, one per agent, that the parent is not re-run from scratch, and that the parent's next provider exchange contains the configured return-to-parent guidance, the child's exact saved report and the parent's own earlier history before the goal completes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-008
+TITLE: Refuse tools and children outside the run's grants
+STATEMENT: Run a root and a child configured with different tool grants and compare the tool lists presented on each agent's provider calls. Attempt a delegation to a kind outside the caller's allowlist and an action naming a tool the active agent was not granted, asserting both are rejected, that no child instance is allocated and no child session is created, and that the run's recorded agents are unchanged by the rejected calls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-009
+TITLE: Settle only on a standalone structured terminal action
+STATEMENT: In one native run, first return a batch pairing a terminal goal submission with a shell command that would leave a sentinel file and assert the sentinel is absent and no assignment settles. Then return free-form prose and assert the phase continues rather than finishing the request. Finally return a valid standalone terminal action and assert the acknowledged action, and not a further inference in that phase, advances the run to completion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-010
+TITLE: Resume an ordinary Pi session in place from a web follow-up
+STATEMENT: Seed an ordinary native session and a coordinator-managed session. Send a literal multiline follow-up to the ordinary session, assert it continues the same transcript in the directory saved in that session, that a second send while the first is active conflicts, and that the follow-up never enters the coordinator queue. Assert a follow-up addressed to the managed session is refused with 409.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-014
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-011
+TITLE: Keep read receipts ahead of later saved revisions
+STATEMENT: With two saved sessions, assert both are unread, mark one read over HTTP and then mark all listed sessions read, checking the list after each action. Reopen the receipt store and rebuild the disposable session index, then append a native record to one transcript and assert only that session turns unread again while the compared revision stays out of the session view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-012
+TITLE: Serve loopback by default and the network only by explicit bind
+STATEMENT: Start without a bind override and assert the service answers on loopback, reports local access after a restart, and stops answering a non-loopback address. Restart with the explicit network bind and, from a non-loopback address, list sessions, submit a goal and cancel it without credentials. Start the entry point with a hostname, an IPv6 literal or another address and assert startup fails with a diagnostic naming the two accepted binds.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-028
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-013
+TITLE: Keep the coordinator control socket private and refuse unsafe paths
+STATEMENT: Listen on the default control path and assert the listening entry is a socket with mode 0600 in a directory owned by the service user with no group or other access, then complete one submit request through that socket. Start the launcher separately with a group-accessible control directory and with a regular file at the control path, asserting startup fails in both cases and the file is not replaced.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-030
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-014
+TITLE: Give each request its own workspace and adopt nothing
+STATEMENT: Admit a native request and assert its Pi worker runs in the workspace root joined with that request identifier. Allocate workspaces directly for two further request identifiers and assert the directories are distinct and created, then precreate a directory and, separately, a symlink at an allocation path and assert allocation fails while the pre-existing contents are left untouched.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-031
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-015
+TITLE: Reject extra live streams and follow-ups beyond the ceilings
+STATEMENT: Register 64 session event streams against one event service and assert the next connection receives 503 without a snapshot, then close two streams and assert two new connections are admitted. Hold four gated follow-up reservations and assert a fifth returns 503 without starting a process, then let the held children close and assert a later follow-up is admitted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-035
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-016
+TITLE: Rebuild the session list and receipts from native history
+STATEMENT: Record the session list, a transcript response, the native file bytes and the read state for two sessions. Remove the disposable session index while keeping the native transcripts and the coordinator state, then list again and compare session keys, titles and detail against the recorded baseline, assert the transcript content still comes from the unchanged native file, and assert the recorded read state still applies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-017
+TITLE: Stop startup before intake on invalid configuration
+STATEMENT: Start the native entry point with invalid catalog inheritance and, separately, with a malformed runtime file. Assert each attempt exits nonzero with a diagnostic identifying the invalid input and never reports that it is listening, so neither the HTTP nor the local control interface opens and no queued work is admitted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-018
+TITLE: Serve only the routed pages, assets and detail keys
+STATEMENT: Fetch both supported pages and their assets, then request unknown paths, retired dashboard paths, raw and percent-encoded traversal outside the public routes, and application files. Assert every one of those is a 404 that leaks no private file contents, assert only a valid session key resolves to the detail page, and assert an unsupported method returns 405 with the allowed methods while a HEAD request returns metadata without a body.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-042
   ROLE: Verifies

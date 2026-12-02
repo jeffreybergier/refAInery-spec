@@ -4,13 +4,37 @@
     "production_roots": ["source"],
     "extensions": [".ts", ".js", ".css", ".html"],
     "test_files": [
+      "tests/admission-and-settlement.test.mjs",
+      "tests/agent-tree.test.mjs",
+      "tests/agent-yaml.test.mjs",
       "tests/asset-cache.test.mjs",
+      "tests/browser-sessions.mjs",
+      "tests/cli-intake.test.mjs",
+      "tests/control-surface.test.mjs",
       "tests/coordinator-state.test.mjs",
+      "tests/extension-workflow.test.mjs",
+      "tests/fake-pi.mjs",
+      "tests/followup-cap.test.mjs",
+      "tests/host-adapter.test.mjs",
+      "tests/host-conversation.test.mjs",
+      "tests/host-model-discovery.test.mjs",
       "tests/host-pi.mjs",
+      "tests/host-socket.test.mjs",
+      "tests/http-headers.test.mjs",
+      "tests/inheritance.test.mjs",
+      "tests/live-stream-cap.test.mjs",
+      "tests/pi-persistence.test.mjs",
+      "tests/pi-rpc.test.mjs",
       "tests/pi-session-index.test.mjs",
+      "tests/runtime-config.test.mjs",
       "tests/scheduler.test.mjs",
+      "tests/server.test.mjs",
       "tests/session-live.test.mjs",
-      "tests/web-requests.test.mjs"
+      "tests/session-markdown.test.mjs",
+      "tests/session-read-state.test.mjs",
+      "tests/tool-only-rounds.test.mjs",
+      "tests/web-requests.test.mjs",
+      "tests/workspace.test.mjs"
     ]
   }
 }
