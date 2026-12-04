@@ -183,3 +183,35 @@ CATEGORY: Non-functional (unattended operation)
 STATEMENT: A managed Pi worker's select, confirm, input, and editor requests shall receive a cancelled response without requiring a desktop user to answer. This does not restrict interactive Pi sessions opened outside the coordinator.
 VERIFICATION: Run a fixture worker that emits one request for each interaction type while a goal is active. Assert the worker receives cancelled responses with matching IDs and continues without any user intervention.
 EVIDENCE: Gap — source/backend/pi-rpc.ts implements cancellation; add an RPC fixture that asserts these four responses.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-055
+TITLE: Keep usage statistics for managed and unmanaged Pi sessions
+CATEGORY: Functional (statistics)
+STATEMENT: FLOOR shall maintain statistics for both managed and unmanaged Pi sessions and make them available through its internal interface to NOC. For each session FLOOR shall report first and last recorded activity and the elapsed span between them, assistant response count, tool-call request count, and recorded usage: uncached input, output, cache reads, cache writes, total tokens, reasoning tokens when available, and recorded cost when available. FLOOR shall not count a reasoning subtotal again when it is already included in output. It shall distinguish recorded zero from missing or partial usage and shall not label recorded tokens or estimated cost as confirmed billing. Counts and usage shall include each saved event once per session regardless of branch selection, repeated reads, or FLOOR restart.
+VERIFICATION: Use one managed and one unmanaged session with known timestamps, assistant responses, and tool-call requests, including a requested call that did not execute. Include shared branch ancestry, one response with reasoning included in output and recorded zero cost, and one without usage data. Assert the expected span and totals, that missing data is not represented as zero, and that selecting another branch or restarting FLOOR without changing the source does not change the session totals.
+EVIDENCE: Planned — existing transcript usage display does not verify persisted or reconstructed session statistics.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-056
+TITLE: Roll up managed run statistics and retain per-agent detail
+CATEGORY: Functional (statistics)
+STATEMENT: FLOOR shall associate managed agent sessions with their run and report the number of distinct agents started, each agent's start time and elapsed session span, and the per-agent response, tool-call, usage, and intervention counts. It shall report run-level totals for those counts and usage fields, preserving any partial-coverage indication, without including sessions belonging to other runs or counting a resumed agent as a new agent. Run wall-clock duration shall be measured from the first agent start to the run's terminal transition, or to the measurement time for an active run, not by summing agent spans. A run that has not started shall not have an execution duration.
+VERIFICATION: Run a fixture with a root, overlapping child agents, a resumed phase, and a terminal transition after the last transcript entry. Include a session from another run and an unmanaged session. Verify the distinct agent count, per-agent timing and metrics, exact run totals and wall-clock duration, and exclusion of unrelated sessions. Assert that a queued run with no started agent has no execution duration.
+EVIDENCE: Planned — no automated verification of the statistics rollup yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-057
+TITLE: Count managed harness interventions by kind
+CATEGORY: Functional (statistics)
+STATEMENT: FLOOR shall count managed harness interventions per agent and per run by kind, distinguishing final-report reminders, progress-check prompts, and rejected outcome submissions. A rejection due to a response reaching its output token limit shall be distinguishable from a reminder and from other rejection reasons when known. Counts shall use recorded event identity and type, not matches on prompt or transcript wording.
+VERIFICATION: In a managed run fixture, record a final-report reminder after an empty response, a progress-check prompt, and a rejected update_goal call caused by an output-token limit. Include an ordinary message containing the same reminder text. Assert a count of one for each recorded kind, accurate agent and run subtotals, and no count for the ordinary message.
+EVIDENCE: Planned — existing harness scenarios verify interventions, not their statistical attribution.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-058
+TITLE: Retain detailed statistics for unmanaged Pi sessions
+CATEGORY: Functional (statistics)
+STATEMENT: In addition to session totals, FLOOR shall retain response-level usage and provide usage breakdowns by recorded provider and model and tool-call counts by tool name for unmanaged Pi sessions, where those details are available. FLOOR shall not attribute usage to a provider or model that was not recorded or require unmanaged sessions to have managed run or agent identifiers.
+VERIFICATION: Use an unmanaged session that switches models and records named tool calls, with one response missing provider or model metadata. Verify response-level usage, provider and model subtotals, tool counts by name, explicit unknown attribution where metadata is missing, and that the breakdown reconciles to the session totals without a managed run record.
+EVIDENCE: Planned — no unmanaged statistics breakdown verification yet.

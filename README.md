@@ -46,6 +46,12 @@ missing test. Test paths are relative to the FLOOR checkout. A component test
 can support a requirement without verifying the assembled system. The evidence
 notes are not StrictDoc trace links or test results.
 
+Planned statistics requirements (`RF-SYS-055`–`058`) cover both managed and
+unmanaged Pi sessions. FLOOR owns session and managed-run aggregates, including
+per-agent harness counts. Unmanaged sessions also retain response-level usage
+and provider, model, and tool breakdowns where recorded. The current transcript
+usage display is not evidence that these aggregates are implemented.
+
 [`requirements/floor-software.sdoc`](requirements/floor-software.sdoc) breaks
 those behaviors into software obligations. Typed `Refines` links connect each
 software requirement to its system parent or parents, including NOC-allocated
