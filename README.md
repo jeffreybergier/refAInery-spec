@@ -34,6 +34,13 @@ reserves one system requirement each for **MESS** (private messaging), **REC**
 via GitHub Pages). These are scope placeholders, not implemented modules; the
 NOC rule for inter-module communication applies to all three.
 
+[`requirements/mess-system.sdoc`](requirements/mess-system.sdoc) expands the
+MESS placeholder (`RF-SYS-052`) into provider, content, synchronization,
+storage, privacy, and PIM requirements. The iMessage adapter uses `imsg`
+directly on the Mac, without a myMessages dependency. The LINE adapter choice
+(ENIL or another integration), cache budgets, and offline client writes are
+not fixed by this draft.
+
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures

@@ -1,0 +1,121 @@
+[DOCUMENT]
+TITLE: refAInery MESS system requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-059
+TITLE: Keep provider and account identities distinct
+CATEGORY: Functional (messaging)
+STATEMENT: MESS shall let the user browse conversations and history, start conversations where supported, and send and receive messages across multiple configured providers and accounts, including LINE and iMessage. It shall preserve the originating provider, account, conversation, participant, and message identities. Replies and reactions shall use the account and conversation associated with their target; a shared address or display name shall not merge provider conversations or redirect an operation.
+VERIFICATION: Configure LINE and iMessage fixtures and two accounts on one provider. Give them overlapping native IDs and participant names. Verify that conversations and history stay distinct and that a reply and a reaction reach only the selected account and target.
+EVIDENCE: Planned — no MESS integration verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-060
+TITLE: Expose availability and capabilities separately for each account
+CATEGORY: Interface (messaging)
+STATEMENT: MESS shall expose verified send and receive capabilities separately for each provider account, including conversation-specific restrictions where known. It shall distinguish an action that is unsupported or unverified from one that is temporarily unavailable or requires reauthorization. A provider outage or permission failure shall not disable unrelated accounts. MESS shall not silently change the provider, service, recipient, target message, or content type to make an action succeed.
+VERIFICATION: Connect one fixture that can receive but not send stickers and a second that supports both. Revoke the second fixture's authorization and verify the first stays usable and the reasons differ. Attempt an iMessage send for which only SMS fallback is available; assert that no SMS is sent without an explicit choice.
+EVIDENCE: Planned — no MESS integration verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-061
+TITLE: Send and receive core message content
+CATEGORY: Functional (messaging)
+STATEMENT: MESS shall represent text with Unicode emoji, images, stickers, and provider-specific inline emoji as distinct supported content forms and shall send and receive each form on accounts that support the operation. It shall preserve text and inline content order, and distinguish a known attachment or sticker from bytes that are available to display or download. Unsupported or unavailable content shall be represented explicitly rather than omitted or silently substituted.
+VERIFICATION: Round-trip multilingual text with multi-code-point emoji, mixed text and provider emoji, an image, and a sticker through a fixture advertising the relevant capabilities. Verify the content and its order. Repeat with a metadata-only image and an unavailable sticker and assert that both remain identifiable without pretending their bytes are available.
+EVIDENCE: Planned — ENIL and imsg inform the content model; neither verifies the MESS path.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-062
+TITLE: Synchronize reactions on their exact target
+CATEGORY: Functional (messaging)
+STATEMENT: MESS shall display incoming reactions on their target messages and preserve reactor identity and the provider's reaction value. Where supported, it shall add, change, and remove reactions on an explicitly identified message and message part where required. It shall reconcile the user's outbound action with its provider echo and shall not substitute a current, selected, or most recent message for an exact target.
+VERIFICATION: Use a fixture with multiple messages and a multipart target. Receive an addition, send a change, and replay its echo and a later removal. Verify that only the intended part changes, each echo has one effect, and a provider without reliable targeting receives no outbound reaction.
+EVIDENCE: Planned — no MESS reaction verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-063
+TITLE: Preserve outbound intent and avoid duplicate dispatch
+CATEGORY: Reliability (messaging)
+STATEMENT: For an outbound send or reaction that MESS accepts for dispatch, MESS shall record its operation identity and intent durably before acknowledging it. Repeating the same identity and content shall not dispatch the operation twice; conflicting content shall be rejected. MESS shall distinguish queued, provider-accepted, failed, and unknown outcomes, and shall report delivery or read state only when a provider reports it. After ambiguous dispatch MESS shall reconcile using reliable provider evidence or retain the unknown outcome; it shall not automatically resend by guessing from recipient, content, or time. Where a provider already owns the send queue, MESS shall track that operation without independently dispatching a second send.
+VERIFICATION: Drop the reply after a provider fixture accepts a send and restart MESS. Retry the same operation and verify no second dispatch, including when the provider cannot report the outcome. Verify conflicting data under the same identity is rejected and durable queue acceptance does not appear as delivery. Exercise a provider-owned queue and assert one submission.
+EVIDENCE: Planned — no MESS outbound-operation verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-064
+TITLE: Reconcile provider history and publish changes through NOC
+CATEGORY: Reliability (synchronization)
+STATEMENT: MESS shall backfill available history, ingest new events, and reconcile observable edits, retractions, and reaction changes after disconnects. It shall not advance a provider checkpoint past changes it has not durably recorded or treat absence from a partial history result as deletion. It shall report provider freshness and history coverage separately and shall not reuse a checkpoint against a replaced source when continuity cannot be established. MESS shall make its synchronized client-visible state and changes available through NOC for RF-SYS-051; provider checkpoints shall remain separate from NOC client cursors.
+VERIFICATION: Disconnect an adapter, add and edit messages upstream, retract one, and change a reaction. Reconnect with overlapping history and event pages, interrupt one import before commit, and verify convergence without gaps or duplicates for the fixture's supported history. Replace the source with overlapping native IDs and verify an explicit reset or reconciliation rather than silently attaching old state to new records. Verify two NOC clients can resume independently.
+EVIDENCE: Planned — existing provider sync behavior does not verify the MESS-to-NOC contract.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-065
+TITLE: Maintain a bounded local view rather than a complete duplicate archive
+CATEGORY: Functional (storage)
+STATEMENT: MESS shall retain durable account mappings, provider checkpoints, operation tracking, and a bounded local copy of recent client-visible records under a documented retention policy. While a provider is unavailable, MESS shall let the user browse and search the retained records and identify their freshness and coverage. MESS shall reuse existing provider and PIM stores for history outside that local view and retrieve older records or full attachment bytes on demand when supported. It shall not require a complete copy of a provider database or all attachment originals. Local eviction shall not modify the source or be presented as an upstream deletion.
+VERIFICATION: Populate recent and older records and attachments in a provider fixture. Restart MESS with the provider offline and verify that retained records remain browsable and searchable and uncached content is explicitly unavailable. Restore the provider and fetch uncached content. Evict a local item and verify the upstream record is unchanged.
+EVIDENCE: Planned — retention limits, cache budgets, and any opt-in full archive are separate decisions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-066
+TITLE: Integrate iMessage directly through imsg
+CATEGORY: Interface (iMessage)
+STATEMENT: The MESS iMessage adapter shall invoke imsg on the macOS host that owns the Messages data for message history, events, and supported actions. It shall not depend on a separate myMessages server or read or write the Apple Messages database directly. It shall verify read access and intended write capabilities from its actual service launch context and report unavailable capabilities without requiring changes to macOS security settings. Where imsg provides attachment metadata but not bytes, any separate byte access shall be restricted to attachments associated with authorized message records on that host; clients shall receive opaque attachment identifiers, not host paths.
+VERIFICATION: Exercise the adapter against an imsg fixture and run a read-only access probe from the intended macOS service context. Verify correct behavior with database access denied and advanced features unavailable. Keep each live write action unverified until separately exercised from that service context with an authorized test target. If attachment byte access is provided, verify that an authorized fixture image can be fetched but a caller-supplied path and an unrelated file cannot. Verify no myMessages process or direct database access is needed.
+EVIDENCE: Planned — Pinkinium's SSH-context imsg read probe is prior evidence only; it does not establish MESS service readiness or live sending.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-067
+TITLE: Support email through the existing PIM store
+CATEGORY: Functional (email)
+STATEMENT: MESS shall let the user browse and search mail by account and mailbox, read messages and attachments, compose and reply, and change read and flag state through the configured mail interface. For the existing iCloud setup it shall reuse the neverest store and the himalaya write and send-queue path, including the expected Sent copy. It shall distinguish local queue acceptance from SMTP submission and make unavailable history explicit.
+VERIFICATION: Use a mail fixture to browse two mailboxes, find and read an attachment, update flags, and queue a reply. Verify no SMTP submission is reported before provider evidence, exactly one submission is made, and the expected Sent copy exists. Verify that unavailable older history is not reported as no matching mail.
+EVIDENCE: Planned — no MESS mail verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-068
+TITLE: Support contacts through the existing PIM store
+CATEGORY: Functional (contacts)
+STATEMENT: MESS shall let the user browse, search, read, create, edit, and delete contact cards through the configured contact interface, preserving address-book identity and multiple values for addresses and communication handles. For the existing iCloud setup it shall reuse the neverest store and the cardamum write path. Associating a contact with a provider handle shall not merge or reroute the underlying conversations.
+VERIFICATION: Use two address-book fixtures with overlapping contact identifiers. Search by email and name, create and edit a card with multiple handles, and delete a fixture card. Verify changes are made through the contact interface in the correct book and messaging identities remain distinct.
+EVIDENCE: Planned — no MESS contacts verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-069
+TITLE: Support calendars through the existing PIM store
+CATEGORY: Functional (calendar)
+STATEMENT: MESS shall let the user browse calendars and agendas, view events, and create, edit, and delete events through the configured calendar interface. It shall preserve calendar identity, time zone, all-day status, and recurrence, including series versus instance scope where supported. For the existing iCloud setup it shall reuse the neverest store and the calendula write path.
+VERIFICATION: Use fixtures for two calendars with a recurring event, an exception, and an all-day event. Verify agenda expansion and time-zone handling, edit one occurrence without affecting the series where supported, and confirm management actions affect only the selected calendar.
+EVIDENCE: Planned — no MESS calendar verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-070
+TITLE: Protect private MESS data and actions at the NOC boundary
+CATEGORY: Non-functional (access control)
+STATEMENT: MESS shall expose its data and actions to clients or other refAInery modules only through NOC and only when authorized for MESS. This includes message and PIM records, search, attachments, snapshots, live updates, and outbound operations. Unauthenticated access to FLOOR endpoints shall not grant any MESS access. Provider credentials and private content shall not be included in operational diagnostics.
+VERIFICATION: Run NOC with a network bind and private fixtures. Verify a client without MESS access cannot read a snapshot, query search, fetch an attachment, receive a live update, or submit a send, including when it can use a FLOOR endpoint. Verify an authorized client can use the same MESS capabilities and diagnostics omit fixture content and secrets.
+EVIDENCE: Planned — no MESS access-control verification yet.
