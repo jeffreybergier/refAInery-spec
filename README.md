@@ -3,6 +3,22 @@
 The StrictDoc specification sits beside `refAInery-floor/`, the current
 checkout for FLOOR (the factory floor).
 
+## NOC system requirements (planned)
+
+[`requirements/noc-system.sdoc`](requirements/noc-system.sdoc) specifies the
+Network Operations Center: NOC owns the user-facing web and CLI service
+endpoints and mediates all communication between modules. Every module uses
+the same bidirectional internal protocol with NOC; non-NOC modules do not
+communicate directly. FLOOR is the first integration. Test fixtures can verify
+multi-module routing without introducing additional product modules.
+
+These requirements describe the target architecture, not the current FLOOR
+implementation. The FLOOR documents below retain the existing behavior and its
+trace links. As NOC is implemented, reallocate the relevant web and CLI
+obligations and verify them through NOC without dropping their user-visible
+behavior guarantees. Deployment topology and any durable event replay contract
+are not decided by this draft.
+
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures

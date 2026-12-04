@@ -1,0 +1,81 @@
+[DOCUMENT]
+TITLE: refAInery NOC system requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-044
+TITLE: Centralize web and CLI service endpoints in NOC
+CATEGORY: Functional
+STATEMENT: NOC (Network Operations Center) shall host the refAInery web server and the service endpoints used by the refAInery CLI. No other refAInery module shall expose a user-facing web or CLI service endpoint.
+VERIFICATION: In an assembled NOC and FLOOR deployment, exercise web and CLI goal submission and status. Confirm that both clients connect only to NOC and that FLOOR exposes no user-facing endpoint.
+EVIDENCE: Planned — no NOC verification evidence yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-045
+TITLE: Route all inter-module communication through NOC
+CATEGORY: Architectural
+STATEMENT: All communication between refAInery modules shall pass through NOC. Non-NOC modules shall not exchange commands, queries, events, or data directly, including through a shared store or another channel that bypasses NOC. Modules shall access another module's state only through its interface mediated by NOC, not by reading or writing its storage directly.
+VERIFICATION: Deploy NOC and two non-NOC fixtures. Verify that a request and its reply, and an event delivered from one fixture to the other, all traverse NOC. With NOC disconnected, verify neither fixture can transmit to the other or access its state. Inspect configured interfaces and shared resources for a bypass.
+EVIDENCE: Planned — two non-NOC fixtures are sufficient; no additional product module is required for verification.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-046
+TITLE: Use a common versioned NOC module protocol
+CATEGORY: Interface
+STATEMENT: NOC and every connected refAInery module shall use JSON-RPC 2.0 messages over WebSocket for the internal module interface. The interface contract shall specify how peers identify the protocol version and shall define supported methods, payloads, errors, and delivery guarantees. Peers shall reject incompatible versions before accepting module operations.
+VERIFICATION: Connect FLOOR and a test module to NOC using the documented contract; exercise a request, response, and event for each. Offer an incompatible protocol version and verify explicit rejection before any module operation is applied.
+EVIDENCE: Planned — no NOC verification evidence yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-047
+TITLE: Allow either peer to send while requests are outstanding
+CATEGORY: Interface
+STATEMENT: NOC and each connected module shall be able to initiate JSON-RPC requests and send live updates in either direction over the same connection without waiting for outstanding requests to complete.
+VERIFICATION: Hold a reply to a NOC-initiated request. While it is held, send a module-initiated request and live updates in both directions over the same connection. Verify that the reverse request completes and that both updates arrive before releasing the held reply.
+EVIDENCE: Planned — no NOC verification evidence yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-048
+TITLE: Acknowledge durable commands at the application layer
+CATEGORY: Reliability
+STATEMENT: For a command designated as requiring durable acceptance, the responsible module shall issue a successful application-level acknowledgment only after durably recording its acceptance. NOC shall not report acceptance before receiving that acknowledgment, including when relaying a command between modules. If a reply is lost, the sender shall treat the outcome as unknown until it is resolved; transport delivery alone does not establish acceptance. FLOOR goal submission and cancellation shall require durable acceptance. Acceptance shall not imply that execution has started or stopped.
+VERIFICATION: For FLOOR submission and cancellation, separately interrupt the connection before acceptance is recorded and after acceptance is recorded but before the reply is received. Assert that neither missing reply is reported as acceptance or rejection. For an acknowledged command, restart FLOOR and verify the accepted operation survives.
+EVIDENCE: Planned — existing FLOOR persistence scenarios do not verify the NOC path.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-049
+TITLE: Make retry of a durable command safe
+CATEGORY: Reliability
+STATEMENT: A durable command shall carry an operation identifier that stays the same across retries and reconnects within the retry window defined by the contract. Within that window the responsible module shall return the original acceptance result for an identical retry without applying the command again, including after a restart. It shall reject reuse of the identifier with different command content.
+VERIFICATION: Commit a durable command and drop its reply, then restart the recipient and reconnect. Retry unchanged within the declared window and assert the original result and a single application. Retry with changed content under the same identifier and assert rejection and no new effect.
+EVIDENCE: Planned — existing FLOOR intake retry evidence does not verify the common module contract.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-050
+TITLE: Reconcile live state after a connection loss
+CATEGORY: Reliability
+STATEMENT: A state-owning module shall provide authoritative state for reconciliation after a reconnect. Loss of the NOC connection shall not by itself stop FLOOR work already accepted. NOC shall not present a disconnected module's last known state as current or substitute an empty or not-found result for unavailability. After reconnecting, NOC shall reconcile its view before presenting it as current. Live updates that are not designated as durable need not be replayed individually.
+VERIFICATION: Disconnect NOC while a module changes state, including a FLOOR run completing while NOC is stopped. Verify FLOOR continues the accepted work, that NOC reports unavailable or stale state rather than an empty or not-found result while disconnected, and that its view shows the authoritative terminal state after reconnect without relying on delivery of missed live updates.
+EVIDENCE: Planned — no NOC verification evidence yet.
