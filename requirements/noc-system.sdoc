@@ -81,6 +81,14 @@ VERIFICATION: Disconnect NOC while a module changes state, including a FLOOR run
 EVIDENCE: Planned — no NOC verification evidence yet.
 
 [SYSTEM_REQUIREMENT]
+UID: RF-SYS-051
+TITLE: Synchronize clients from independent saved cursors
+CATEGORY: Functional (client synchronization)
+STATEMENT: In a single-user deployment, NOC shall serve multiple clients from one authoritative, ordered change feed for the shared client-visible state covered by the sync contract. For a client without a cursor, NOC shall provide a consistent snapshot and a cursor identifying the last change reflected in that snapshot. For a client with a resumable cursor, NOC shall deliver only changes after that cursor, in feed order and without gaps across the transition to live delivery. Each client shall resume from its own last durably applied cursor, advancing it only when the corresponding local state has been durably saved. If NOC cannot resume from a supplied cursor, it shall explicitly require the client to replace its local copy with a fresh snapshot rather than silently skip changes.
+VERIFICATION: Start one client from a snapshot at cursor 57 and a second from a snapshot at 58. Once change 59 is committed, reconnect both and assert that the first receives 58 and 59, and the second only 59. Commit another change during catch-up and verify both clients receive it in order and converge on the authoritative state, including an update and a deletion. Interrupt a client after it receives a change but before it saves that change; verify its next reconnect uses the prior saved cursor and receives the change again. Expire an older cursor and verify NOC explicitly requests a reset and supplies a fresh snapshot with a cursor that can resume.
+EVIDENCE: Planned — browser baseline reconnection under RF-SYS-019 does not verify resumable client synchronization.
+
+[SYSTEM_REQUIREMENT]
 UID: RF-SYS-002
 TITLE: Accept goals through web and local CLI
 CATEGORY: Functional

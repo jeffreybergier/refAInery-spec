@@ -20,6 +20,12 @@ behaviors again through NOC as it is implemented. Browser-facing event streams
 are separate from the internal module protocol. Deployment topology and any
 durable inter-module event replay contract remain open.
 
+`RF-SYS-051` specifies resumable incremental sync for future client apps:
+clients save independent cursors into one ordered feed of shared client-visible
+state. This does not change the existing browser reconnect behavior
+(`RF-SYS-019`). The exact sync data scope, cursor retention policy, transport,
+and whether clients may queue writes while offline are not specified yet.
+
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures
