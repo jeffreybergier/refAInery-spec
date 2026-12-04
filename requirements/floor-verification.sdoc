@@ -507,7 +507,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-054
 TITLE: Freeze host capacity and model metadata at discovery
-STATEMENT: Run host discovery against a scripted Pi with a set of invalid policy documents and assert each is rejected as an invalid host policy while an absent policy falls back to defaults. Assert an unsupported Pi version is refused, that the model query runs offline without a persisted session, that the configured default model or otherwise the selected model is used, and that each discovered provider defaults to one seat unless the policy overrides it. Assert the frozen binding retains model identity, context window, reasoning flag, supported inputs and a positive output limit with no credential or transport fields, and reject bindings to an unknown model, an image-only model, or a model with a zero context window.
+STATEMENT: Run host discovery against a scripted Pi with a set of invalid policy documents and assert each is rejected as an invalid host policy while an absent policy falls back to defaults. Assert an arbitrary Pi version is accepted and reported verbatim rather than gated, that the model query runs offline without a persisted session, that the configured default model or otherwise the selected model is used, and that each discovered provider defaults to one seat unless the policy overrides it. Assert the frozen binding retains model identity, context window, reasoning flag, supported inputs and a positive output limit with no credential or transport fields, and reject bindings to an unknown model, an image-only model, or a model with a zero context window.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-076

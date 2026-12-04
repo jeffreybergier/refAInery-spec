@@ -728,7 +728,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-076
 TITLE: Resolve provider capacity and agent models during startup
-STATEMENT: Host discovery shall reject malformed policy and unsupported Pi versions, query models from Pi without opening a persisted discovery session, and use the configured default model or Pi's selected model. It shall default each discovered provider to one seat unless overridden. It shall reject bindings not backed by a text-capable model with a positive context window and retain model identity, context window, reasoning flag, supported inputs and a valid output limit without copying credentials or transport configuration.
+STATEMENT: Host discovery shall reject malformed policy and shall record, without gating on, the version the host Pi reports, query models from Pi without opening a persisted discovery session, and use the configured default model or Pi's selected model. It shall default each discovered provider to one seat unless overridden. It shall reject bindings not backed by a text-capable model with a positive context window and retain model identity, context window, reasoning flag, supported inputs and a valid output limit without copying credentials or transport configuration.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-008

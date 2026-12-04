@@ -163,7 +163,7 @@ installed (`npm ci`):
 
 ```sh
 npm test                                 # component and HTTP tests, including the pilot
-npm run test:host                        # native Pi 1.7.x and a loopback model fixture
+npm run test:host                        # native Pi (any version) and a loopback model fixture
 node --test tests/web-requests.test.mjs   # pilot and other HTTP intake cases
 ```
 
