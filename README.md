@@ -26,6 +26,13 @@ state. This does not change the existing browser reconnect behavior
 (`RF-SYS-019`). The exact sync data scope, cursor retention policy, transport,
 and whether clients may queue writes while offline are not specified yet.
 
+`RF-SYS-071` requires a personal access token (PAT) for all NOC client
+interfaces, including browser, native app, and CLI access. Clients can have
+independently revocable tokens, but all use the same single-user state. LAN,
+Tailscale, and local access do not replace authentication. Standalone FLOOR's
+historical no-login behavior is not part of the NOC target. This does not
+apply to the intentionally public COMMS output on GitHub Pages.
+
 ## Planned modules
 
 [`requirements/planned-modules.sdoc`](requirements/planned-modules.sdoc)

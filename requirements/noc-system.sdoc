@@ -89,6 +89,14 @@ VERIFICATION: Start one client from a snapshot at cursor 57 and a second from a 
 EVIDENCE: Planned — browser baseline reconnection under RF-SYS-019 does not verify resumable client synchronization.
 
 [SYSTEM_REQUIREMENT]
+UID: RF-SYS-071
+TITLE: Require PAT authentication for all NOC clients
+CATEGORY: Non-functional (authentication)
+STATEMENT: NOC shall require personal access token (PAT) authentication for every external client interface, including the web UI, HTTP APIs, CLI control, attachments, snapshots, and live connections. A browser session may serve as proof of PAT authentication only if it was established by validating a PAT and remains bound to a valid PAT. Loopback, Unix socket ownership, LAN access, and Tailscale membership shall not bypass authentication. NOC shall support distinct, independently revocable PATs that all identify the same single user; revocation shall invalidate the associated browser sessions and end access on active streams. NOC shall not accept PATs in URLs or include them in diagnostics. Internal module authentication is outside this requirement.
+VERIFICATION: On loopback and an enabled network bind, exercise web pages, APIs, media, sync, and live streams with absent, invalid, and valid credentials; also exercise the local CLI socket. Verify unauthenticated callers receive no protected content and cause no operation to dispatch. Authenticate two clients with distinct PATs, revoke one, and verify its existing sessions and streams lose access while the other continues to see the same user state. Check that a URL-supplied token is rejected and diagnostics omit token values.
+EVIDENCE: Planned — the current standalone FLOOR endpoints do not verify this requirement.
+
+[SYSTEM_REQUIREMENT]
 UID: RF-SYS-002
 TITLE: Accept goals through web and local CLI
 CATEGORY: Functional
@@ -172,9 +180,9 @@ EVIDENCE: FLOOR baseline: Software verification RF-SWT-FLOOR-013 covers server b
 UID: RF-SYS-028
 TITLE: Start local by default and expose network access only by explicit bind
 CATEGORY: Non-functional (deployment boundary)
-STATEMENT: Without a bind override, NOC's user-facing HTTP server shall listen on IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel without login, subject to the HTTP request checks.
-VERIFICATION: Start without a bind override; assert loopback connects and a non-loopback address cannot connect. Restart with the network bind; from the non-loopback address, list sessions, submit a goal, and cancel it without credentials.
-EVIDENCE: FLOOR baseline: System scenario RF-SYST-012 — tests/host-pi.mjs checks both binds and non-loopback access; tests/web-requests.test.mjs checks unauthenticated network read, submit, and cancel; software verification RF-SWT-FLOOR-041 checks startup rejection of other bind values.
+STATEMENT: Without a bind override, NOC's user-facing HTTP server shall listen on IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel only after authentication under RF-SYS-071 and subject to the HTTP request checks.
+VERIFICATION: Start without a bind override; assert loopback connects and a non-loopback address cannot connect. Restart with the network bind. From a non-loopback address, verify an unauthenticated client cannot list sessions, submit, or cancel; then authenticate with a valid PAT and verify all three actions work.
+EVIDENCE: FLOOR baseline: RF-SYST-012 and RF-SWT-FLOOR-041 cover legacy bind behavior. Standalone FLOOR's unauthenticated path does not verify NOC authentication.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-029
@@ -188,8 +196,8 @@ EVIDENCE: FLOOR baseline: Partial — tests/web-requests.test.mjs and tests/host
 UID: RF-SYS-030
 TITLE: Keep NOC local CLI control private
 CATEGORY: Non-functional (access control)
-STATEMENT: NOC's local CLI control endpoint shall use a Unix socket owned by the service user, with mode 0600, in a directory owned by that user and inaccessible to group and other users. Startup shall refuse an unsafe control directory or a non-socket at the control path.
-VERIFICATION: Start with a fresh temporary control directory, inspect owner and permission bits, and make one CLI request. Restart separately with a group-accessible directory and a regular file at the socket path; assert startup fails and the file is not replaced.
+STATEMENT: NOC's local CLI control endpoint shall use a Unix socket owned by the service user, with mode 0600, in a directory owned by that user and inaccessible to group and other users. Startup shall refuse an unsafe control directory or a non-socket at the control path. Socket permissions shall not replace PAT authentication under RF-SYS-071.
+VERIFICATION: Start with a fresh temporary control directory and inspect owner and permission bits. From the service user, verify a CLI request without a PAT is rejected and one with a valid PAT succeeds. Restart separately with a group-accessible directory and a regular file at the socket path; assert startup fails and the file is not replaced.
 EVIDENCE: FLOOR baseline: System scenario RF-SYST-013 and software verification RF-SWT-FLOOR-043 cover the private control directory, the 0600 socket mode and refusal of a non-socket control path. tests/cli-intake.test.mjs exercises CLI framing.
 
 [SYSTEM_REQUIREMENT]

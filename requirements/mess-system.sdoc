@@ -116,6 +116,6 @@ EVIDENCE: Planned — no MESS calendar verification yet.
 UID: RF-SYS-070
 TITLE: Protect private MESS data and actions at the NOC boundary
 CATEGORY: Non-functional (access control)
-STATEMENT: MESS shall expose its data and actions to clients or other refAInery modules only through NOC and only when authorized for MESS. This includes message and PIM records, search, attachments, snapshots, live updates, and outbound operations. Unauthenticated access to FLOOR endpoints shall not grant any MESS access. Provider credentials and private content shall not be included in operational diagnostics.
-VERIFICATION: Run NOC with a network bind and private fixtures. Verify a client without MESS access cannot read a snapshot, query search, fetch an attachment, receive a live update, or submit a send, including when it can use a FLOOR endpoint. Verify an authorized client can use the same MESS capabilities and diagnostics omit fixture content and secrets.
+STATEMENT: MESS shall expose its data and actions only through NOC. Client access to message and PIM records, search, attachments, snapshots, live updates, and outbound operations shall require PAT authentication under RF-SYS-071. Access by other refAInery modules shall remain subject to NOC authorization. Provider credentials and private content shall not be included in operational diagnostics.
+VERIFICATION: Run NOC with a network bind and private fixtures. Verify that a client without valid PAT authentication cannot read a snapshot, query search, fetch an attachment, receive a live update, or submit a send. Verify a client authenticated under RF-SYS-071 can use the same MESS capabilities and diagnostics omit fixture content and secrets.
 EVIDENCE: Planned — no MESS access-control verification yet.
