@@ -26,6 +26,14 @@ state. This does not change the existing browser reconnect behavior
 (`RF-SYS-019`). The exact sync data scope, cursor retention policy, transport,
 and whether clients may queue writes while offline are not specified yet.
 
+## Planned modules
+
+[`requirements/planned-modules.sdoc`](requirements/planned-modules.sdoc)
+reserves one system requirement each for **MESS** (private messaging), **REC**
+(news, video, and other non-personal media), and **COMMS** (public publishing
+via GitHub Pages). These are scope placeholders, not implemented modules; the
+NOC rule for inter-module communication applies to all three.
+
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures

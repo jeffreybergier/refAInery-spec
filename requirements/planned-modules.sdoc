@@ -1,0 +1,49 @@
+[DOCUMENT]
+TITLE: refAInery planned module system requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-052
+TITLE: MESS — Private messaging
+CATEGORY: Functional
+STATEMENT: MESS shall provide a single place for the user to read and send private messages across configured messaging services.
+VERIFICATION: Configure two messaging service fixtures. Verify that the user can read incoming conversations from both in MESS and that a reply goes to the originating service and conversation.
+EVIDENCE: Planned — LINE, iMessage, and Beeper illustrate the intended experience; no specific service integration is committed by this requirement.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-053
+TITLE: REC — News, video, and other non-personal content
+CATEGORY: Functional
+STATEMENT: REC shall let the user browse and consume news, video, and other non-personal media. Private conversations are outside REC's scope.
+VERIFICATION: Provide fixtures for a news article, a video, and another non-personal media item. Verify that the user can find and consume each through REC and that a private MESS conversation does not appear there.
+EVIDENCE: Planned — no REC verification evidence yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-054
+TITLE: COMMS — Public publishing
+CATEGORY: Functional
+STATEMENT: COMMS shall publish refAInery information designated for public release, including operating specifications and other public information, through GitHub Pages.
+VERIFICATION: Publish a designated public operating specification and an informational page to a test GitHub Pages site. Verify that both are accessible without signing in and that a fixture not designated for public release is absent from the published site.
+EVIDENCE: Planned — no COMMS verification evidence yet.
