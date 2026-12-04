@@ -3,7 +3,7 @@
 The StrictDoc specification sits beside `refAInery-floor/`, the current
 checkout for FLOOR (the factory floor).
 
-## NOC system requirements (planned)
+## NOC system requirements
 
 [`requirements/noc-system.sdoc`](requirements/noc-system.sdoc) specifies the
 Network Operations Center: NOC owns the user-facing web and CLI service
@@ -12,18 +12,20 @@ the same bidirectional internal protocol with NOC; non-NOC modules do not
 communicate directly. FLOOR is the first integration. Test fixtures can verify
 multi-module routing without introducing additional product modules.
 
-These requirements describe the target architecture, not the current FLOOR
-implementation. The FLOOR documents below retain the existing behavior and its
-trace links. As NOC is implemented, reallocate the relevant web and CLI
-obligations and verify them through NOC without dropping their user-visible
-behavior guarantees. Deployment topology and any durable event replay contract
-are not decided by this draft.
+The NOC document also owns the web UI, HTTP server/API, and CLI-facing system
+requirements in the target architecture. Requirements moved from FLOOR retain
+their IDs and links; evidence labeled **FLOOR baseline** refers to the current
+standalone implementation, not to an assembled NOC deployment. Verify those
+behaviors again through NOC as it is implemented. Browser-facing event streams
+are separate from the internal module protocol. Deployment topology and any
+durable inter-module event replay contract remain open.
 
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures
-functional and non-functional requirements inferred from FLOOR, starting at
-`333d579` and extended during the reverse trace review.
+the remaining FLOOR obligations, including queue and execution behavior,
+recovery, and worker isolation. The original baseline was inferred from FLOOR
+starting at `333d579` and extended during the reverse trace review.
 Each record has a `VERIFICATION` field with a fixture, action, and pass/fail
 checks, and an `EVIDENCE` field pointing to relevant FLOOR tests or identifying a
 missing test. Test paths are relative to the FLOOR checkout. A component test
@@ -32,7 +34,8 @@ notes are not StrictDoc trace links or test results.
 
 [`requirements/floor-software.sdoc`](requirements/floor-software.sdoc) breaks
 those behaviors into software obligations. Typed `Refines` links connect each
-software requirement to its system parent or parents. In FLOOR, inline
+software requirement to its system parent or parents, including NOC-allocated
+requirements that standalone FLOOR currently implements. In FLOOR, inline
 `Implementation` markers connect each obligation to the relevant lines or
 blocks; open the generated HTML to follow the links or inspect `coverage.json`
 for the per-requirement inventory. The new implementation links do not imply
