@@ -572,7 +572,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-061
 TITLE: Filter and render session rows without losing focus unnecessarily
-STATEMENT: The session list shall filter by case-insensitive title or directory substring and intersect this search with the managed and unread filters. It shall link each visible row to its own session detail, reuse unchanged rows, and when replacing the focused row restore focus to the corresponding control, row link, or search field as available.
+STATEMENT: The session list shall filter by case-insensitive substring of the title, directory or available goal, outcome, task, prompt and answer previews, and intersect this search with the selected session view and unread filter. The filters shall preserve the run context described in RF-SW-FLOOR-085. The list shall link each visible row to its own session detail, reuse unchanged rows, and when replacing the focused row restore focus to the corresponding control, row link, or search field as available.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-015
@@ -827,7 +827,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-085
 TITLE: Group spawned transcripts under their orchestrator session row
-STATEMENT: The session list shall present each managed run as one unit: the managed session identified as the run's orchestrator shall render as a promoted row leading with the coordinator's goal objective, outcome report excerpt, request state, origin agent, elapsed time and spawned-agent tallies when known, and other sessions of the same run shall render as indented children of that row labeled with their authored task title, agent kind and coordinator state when known. A child whose orchestrator row is absent shall remain an ordinary flat row. A unit shall sort by the newest modification among its members with a stable tie-breaker, and a search matching a child shall open that run while manual expansion remains remembered across updates.
+STATEMENT: The session browser shall default to managed runs on first visit, offer Pi-only and all-session views, and remember the user's view selection. The managed view shall present runs needing attention and in progress before recent runs. Each run shall lead with its original goal, outcome excerpt and request state when known, followed by available origin agent, submission-to-outcome duration and coordinator-reported subagent progress. Spawned transcripts shall be collapsed by default and labeled with authored task title, agent kind and coordinator state when known. A child whose orchestrator session is absent shall remain a flat row. Within a section and in the all-session view, units shall sort by the newest modification among members with a stable tie-breaker. Search shall include visible goal, outcome and task text; a child match shall retain and open its parent without overwriting manual expansion. Ordinary Pi sessions shall display a bounded original prompt and, when available, a bounded latest completed text answer from the current branch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-015
