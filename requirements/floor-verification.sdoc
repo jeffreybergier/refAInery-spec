@@ -815,3 +815,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-042
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-069
+TITLE: Nest run members under the orchestrator row with checkpoint and fallback views
+STATEMENT: Using a managed fixture run holding an orchestrator, a spawned child and a grandchild, assert the run views mark the orchestrator as the root at depth zero with its coordinator state, give each spawned session the parent row key and nesting depth from the checkpoint, omit unmanaged sessions, and fall back to the root agent convention with flat depth one and no state when the checkpoint is unavailable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-085
+  ROLE: Verifies
