@@ -298,8 +298,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-032
-TITLE: Recover claimed records without readmitting them
-STATEMENT: On startup, the state store shall mark starting and running requests interrupted or cancelled according to committed cancel intent and interrupt running run rows. After listeners are ready the dispatcher shall launch only records still queued.
+TITLE: Restore compatible run checkpoints on startup
+STATEMENT: On startup, after previous managed workers release their lock, the state store shall return claims without a run to the queue, preserve compatible running checkpoints, and interrupt unsupported runs. Committed cancellations shall not resume. The dispatcher shall schedule the active work at its existing priority, validate the saved execution configuration and native session binding, and resume in the existing session without executing earlier tool calls. Any pending workflow action shall require durable matching receipts and, for a spawn batch, the saved handoff turn before progression.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-023

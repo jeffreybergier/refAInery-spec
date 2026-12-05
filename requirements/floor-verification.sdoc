@@ -56,8 +56,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-004
-TITLE: Verify queue recovery and no readmission of claimed work
-STATEMENT: Recover a store containing queued, starting, running and cancellation-pending records after its writer is killed. Assert only the queued record remains claimable and the claimed records retain their expected terminal states. In a native restart scenario, assert the fake provider receives the queued goal and not the interrupted goal.
+TITLE: Verify queue and managed workflow recovery without tool replay
+STATEMENT: Recover a store with queued, unstarted, supported running, legacy running and cancellation-pending records after an abrupt stop. Verify eligible and terminal states. With a loopback provider, restart after a shell tool, during a restart initiated by a tool, and while a parent waits for unfinished and completed children. Verify the original run and native sessions continue, queued work completes, the shell tool is not replayed, and completed child results are reused.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-032
@@ -657,7 +657,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-001
 TITLE: Recover acknowledged web and CLI submissions after a hard stop
-STATEMENT: In two native runs, hold the only loopback provider seat and submit through HTTP or the CLI. After the acknowledgment, kill the coordinator without shutdown. Restart with the same state and compare the recovered ID, exact goal, root, priority, source and key; assert the recovered goal completes without replay of the previously running goal.
+STATEMENT: In two native runs, hold the only loopback provider seat and submit through HTTP or the CLI. After the acknowledgment, kill the coordinator without shutdown. Restart with the same state and compare the recovered ID, exact goal, root, priority, source and key; assert the queued goal completes and the previously running goal continues from the saved transcript rather than starting over.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-021

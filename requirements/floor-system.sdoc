@@ -114,11 +114,11 @@ EVIDENCE: System scenario RF-SYST-002 — tests/host-pi.mjs observes cancellatio
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-023
-TITLE: Recover unclaimed work without replaying claimed work
+TITLE: Continue compatible managed workflows without replaying tools
 CATEGORY: Non-functional (recoverability)
-STATEMENT: At startup the coordinator shall make still-queued requests eligible for execution. Requests left starting or running shall be marked interrupted, or cancelled if a cancellation was committed, and shall not be run again automatically.
-VERIFICATION: Prepare queued, starting, running, and cancellation-pending claimed records with distinct goals. Restart and assert only the queued goal reaches the provider, and each claimed record has the expected recovered state.
-EVIDENCE: Software verification RF-SWT-FLOOR-004 combines the store's abrupt-stop state matrix (including starting and cancellation-pending claims) and native queue recovery. A single assembled startup scenario with that full matrix remains open.
+STATEMENT: At startup FLOOR shall make queued and unstarted claims eligible, and automatically continue compatible running requests under the same request and run identities from the saved workflow and bound Pi transcripts. It shall reuse completed child results and shall not replay previous tool calls. A committed cancellation shall remain cancelled; an unsupported or unverifiable saved workflow shall become interrupted instead of being restarted from scratch. Restart alone shall not settle the request as interrupted during orderly shutdown.
+VERIFICATION: Restart after a completed external tool and while a parent waits for a mix of completed and unfinished children. Verify the same identities, session history, and complete child reports, with no repeated tool execution or completed child inference. Exercise abrupt loss, a cancelled request, and a legacy checkpoint.
+EVIDENCE: RF-SWT-FLOOR-004 covers the store recovery matrix and native restart. RF-SYST-001 covers unacknowledged process loss with durable queued and running state; RF-SYST-002 covers committed cancellation.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-024
