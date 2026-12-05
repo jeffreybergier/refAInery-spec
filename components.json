@@ -33,8 +33,7 @@
       "tests/session-markdown.test.mjs",
       "tests/session-read-state.test.mjs",
       "tests/tool-only-rounds.test.mjs",
-      "tests/web-requests.test.mjs",
-      "tests/workspace.test.mjs"
+      "tests/web-requests.test.mjs"
     ]
   }
 }

@@ -255,7 +255,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-026
 TITLE: Check per-agent tool loadouts reach the provider
-STATEMENT: Run a parent and a child configured with different tool lists and compare the tool definitions presented on each agent's provider calls. Assert the parent's calls carry exactly its configured grant set and the child's calls exactly its reduced set, and that both conversations run in the request's workspace.
+STATEMENT: Run a parent and a child configured with different tool lists and compare the tool definitions presented on each agent's provider calls. Assert the parent's calls carry exactly its configured grant set and the child's calls exactly its reduced set, and that both conversations run in the configured working directory.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-014
@@ -363,7 +363,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-038
 TITLE: Load only a complete and bound native tool result
-STATEMENT: Read the durable last message from a session file whose header matches the bound session and workspace, then repeat with a mismatched session identifier, a mismatched workspace, a symlinked transcript, and a file whose final record is truncated. Assert only the bound, complete case yields a result after the sync and that the other three are refused.
+STATEMENT: Read the durable last message from a session file whose header matches the bound session and working directory, then repeat with a mismatched session identifier, a mismatched working directory, a symlinked transcript, and a file whose final record is truncated. Assert only the bound, complete case yields a result after the sync and that the other three are refused.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-033
@@ -416,8 +416,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-044
-TITLE: Fail closed on pre-existing request workspace paths
-STATEMENT: Allocate workspaces for two request identifiers and assert each path is derived from the workspace root and that the directories are distinct and created. Assert allocating again where a directory already exists fails with an already-exists error and preserves its contents, and that a pre-existing symlink at the allocation path is likewise refused.
+TITLE: Validate and apply the managed Pi working directory
+STATEMENT: Assert host policy rejects malformed values, missing paths, and files, that a directory symlink resolves to its canonical target, and that an omitted value falls back to the service user's home directory. Assert managed Pi workers start in the configured directory without creating per-request subdirectories.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-041
@@ -498,7 +498,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-053
 TITLE: Admit a worker only for the expected session, model and tools
-STATEMENT: Start a worker in the goal workspace through the host adapter with a scripted Pi that reports its arguments, state and ready loadout, and assert the adapter starts the selected provider, model, session identifier and tool grants, accepts readiness only for the expected session identifier and tool set, checks the reported session path is absolute and the model identity and context window match before exposing the conversation, and disables automatic retries for that worker. Repeat with a mismatched session identifier, a relative session path, a mismatched context window and a wrong ready tool set, asserting the conversation is refused and the failed startup cleans up its temporary directory.
+STATEMENT: Start a worker in the configured working directory through the host adapter with a scripted Pi that reports its arguments, state and ready loadout, and assert the adapter starts the selected provider, model, session identifier and tool grants, accepts readiness only for the expected session identifier and tool set, checks the reported session path is absolute and the model identity and context window match before exposing the conversation, and disables automatic retries for that worker. Repeat with a mismatched session identifier, a relative session path, a mismatched context window and a wrong ready tool set, asserting the conversation is refused and the failed startup cleans up its temporary directory.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-073
@@ -773,8 +773,8 @@ RELATIONS:
 
 [SYSTEM_TEST]
 UID: RF-SYST-014
-TITLE: Give each request its own workspace and adopt nothing
-STATEMENT: Admit a native request and assert its Pi worker runs in the workspace root joined with that request identifier. Allocate workspaces directly for two further request identifiers and assert the directories are distinct and created, then precreate a directory and, separately, a symlink at an allocation path and assert allocation fails while the pre-existing contents are left untouched.
+TITLE: Start managed root and child Pi in the configured directory
+STATEMENT: Configure an existing $HOME-relative directory and admit a native request that delegates to a child. Assert both native transcript headers record the resolved directory and the coordinator creates no per-request directory.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-031

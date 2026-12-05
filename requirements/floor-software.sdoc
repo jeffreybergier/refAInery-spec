@@ -122,7 +122,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-013
 TITLE: Run each agent in its own conversation and resume the parent
-STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same workspace, and resume the original parent once with a spawnFinished lifecycle input containing all saved results from that round.
+STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same configured working directory, and resume the original parent once with a spawnFinished lifecycle input containing all saved results from that round.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -308,7 +308,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-033
 TITLE: Load the durable tool result from the bound Pi file
-STATEMENT: At workflow yield, the host shall read the native transcript using the bound session ID and workspace and require a successful sync. It shall not use a message from an incomplete file or one with a mismatched session header or workspace.
+STATEMENT: At workflow yield, the host shall read the native transcript using the bound session ID and working directory and require a successful sync. It shall not use a message from an incomplete file or one with a mismatched session header or working directory.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-024
@@ -379,8 +379,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-041
-TITLE: Create each request workspace without adopting an existing path
-STATEMENT: The workflow runner shall derive its workspace from the workspace root and request ID and pass that workspace to all of the run's Pi conversations. The allocator shall create the request directory exclusively and fail when a directory or symlink is already present at that path.
+TITLE: Resolve the managed Pi working directory from host policy
+STATEMENT: The host shall read defaultWorkingDirectory from host.json as an absolute path or a path rooted at $HOME, defaulting to the service user's home directory if omitted. It shall resolve the path to an existing directory before admitting runs. The workflow runner shall pass the same resolved directory to all managed Pi conversations without creating request directories.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-031
@@ -695,7 +695,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-073
 TITLE: Verify the native worker session, model and tool loadout before use
-STATEMENT: The host adapter shall start Pi in the goal workspace with the selected provider, model, session ID and tool grants. It shall accept readiness only for the expected session ID and tool set; it shall then check the RPC session path is absolute and the model identity and context window match before exposing the worker. It shall disable Pi automatic retries for that worker.
+STATEMENT: The host adapter shall start Pi in the configured working directory with the selected provider, model, session ID and tool grants. It shall accept readiness only for the expected session ID and tool set; it shall then check the RPC session path is absolute and the model identity and context window match before exposing the worker. It shall disable Pi automatic retries for that worker.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010

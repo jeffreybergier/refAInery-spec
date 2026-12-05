@@ -68,9 +68,9 @@ EVIDENCE: Gap — tests/runtime-config.test.mjs verifies accepted timeout config
 UID: RF-SYS-010
 TITLE: Delegate in separate native sessions and return to the parent
 CATEGORY: Functional
-STATEMENT: After an acknowledged delegation round, the coordinator shall suspend the parent without holding a provider seat, queue the children through the shared provider scheduler, execute admitted children in separate native Pi sessions in the same request workspace, and deliver their outcomes and reports together to the parent's original session before the parent continues.
+STATEMENT: After an acknowledged delegation round, the coordinator shall suspend the parent without holding a provider seat, queue the children through the shared provider scheduler, execute admitted children in separate native Pi sessions in the same configured working directory, and deliver their outcomes and reports together to the parent's original session before the parent continues.
 VERIFICATION: Script single-child and multi-child delegations. Confirm the same parent resumes with the exact reports and its history. Exercise spare and contended capacity and assert a queued child has no Pi session until admitted.
-EVIDENCE: System scenario RF-SYST-007 and software verifications RF-SWT-FLOOR-025 and RF-SWT-FLOOR-062 — tests/host-pi.mjs exercises delegation, context, same-session return, the exact report in the resumed parent, and the first-phase guidance and lifecycle tool result embedded in the parent's provider calls. RF-SYST-019 additionally verifies grouped results, provider contention, and the shared workspace using a sentinel written during the parent round.
+EVIDENCE: System scenario RF-SYST-007 and software verifications RF-SWT-FLOOR-025 and RF-SWT-FLOOR-062 — tests/host-pi.mjs exercises delegation, context, same-session return, the exact report in the resumed parent, and the first-phase guidance and lifecycle tool result embedded in the parent's provider calls. RF-SYST-019 additionally verifies grouped results, provider contention, and the shared working directory using a sentinel written during the parent round.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-011
@@ -154,11 +154,11 @@ EVIDENCE: System scenario RF-SYST-004 — tests/host-pi.mjs exercises worker ter
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-031
-TITLE: Prevent reuse of another request's workspace
-CATEGORY: Non-functional (data separation)
-STATEMENT: Each admitted request shall receive a separate workspace shared by the agents in that request. The coordinator shall not adopt a directory or symlink already present at the allocation path.
-VERIFICATION: Admit two requests and compare the native working directories. In a separate fixture, precreate a directory and then a symlink at a target allocation path; assert allocation fails without touching sentinel contents in either target.
-EVIDENCE: System scenario RF-SYST-014 and software verification RF-SWT-FLOOR-044 — tests/workspace.test.mjs covers distinct allocation and collisions, and tests/host-pi.mjs shows a worker running in workspace/<request-id>. Workspace separation is not OS sandboxing.
+TITLE: Start managed Pi sessions in a configured working directory
+CATEGORY: Functional (execution)
+STATEMENT: All managed root and child Pi sessions shall start in the host's configured default working directory without allocating per-request directories. The working directory is not an isolation boundary.
+VERIFICATION: Configure a home-relative directory, admit a request that delegates, and assert both native transcript headers record that exact resolved directory and no per-request directory is created.
+EVIDENCE: System scenario RF-SYST-014 and software verification RF-SWT-FLOOR-044 — tests/host-pi.mjs verifies the root and child directories and tests/host-model-discovery.test.mjs checks invalid directory handling.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-037
