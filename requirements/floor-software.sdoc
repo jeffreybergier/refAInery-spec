@@ -827,7 +827,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-085
 TITLE: Group spawned transcripts under their orchestrator session row
-STATEMENT: The session list shall present each managed run as one unit: the managed session identified as the run's orchestrator shall render as a promoted row with its live goal state when active, and other sessions of the same run shall render as indented children of that row labeled with their agent identity and coordinator state when known. A child whose orchestrator row is absent shall remain an ordinary flat row. A unit shall sort by the newest modification among its members with a stable tie-breaker, and a search matching a child shall open that run while manual expansion remains remembered across updates.
+STATEMENT: The session list shall present each managed run as one unit: the managed session identified as the run's orchestrator shall render as a promoted row leading with the coordinator's goal objective, outcome report excerpt, request state, origin agent, elapsed time and spawned-agent tallies when known, and other sessions of the same run shall render as indented children of that row labeled with their authored task title, agent kind and coordinator state when known. A child whose orchestrator row is absent shall remain an ordinary flat row. A unit shall sort by the newest modification among its members with a stable tie-breaker, and a search matching a child shall open that run while manual expansion remains remembered across updates.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-015
