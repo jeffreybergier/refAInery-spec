@@ -90,11 +90,19 @@ EVIDENCE: Planned — browser baseline reconnection under RF-SYS-019 does not ve
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-071
-TITLE: Require PAT authentication for all NOC clients
+TITLE: Require PAT authentication except on the dedicated local HTTP listener
 CATEGORY: Non-functional (authentication)
-STATEMENT: NOC shall require personal access token (PAT) authentication for every external client interface, including the web UI, HTTP APIs, CLI control, attachments, snapshots, and live connections. A browser session may serve as proof of PAT authentication only if it was established by validating a PAT and remains bound to a valid PAT. Loopback, Unix socket ownership, LAN access, and Tailscale membership shall not bypass authentication. NOC shall support distinct, independently revocable PATs that all identify the same single user; revocation shall invalidate the associated browser sessions and end access on active streams. NOC shall not accept PATs in URLs or include them in diagnostics. Internal module authentication is outside this requirement.
-VERIFICATION: On loopback and an enabled network bind, exercise web pages, APIs, media, sync, and live streams with absent, invalid, and valid credentials; also exercise the local CLI socket. Verify unauthenticated callers receive no protected content and cause no operation to dispatch. Authenticate two clients with distinct PATs, revoke one, and verify its existing sessions and streams lose access while the other continues to see the same user state. Check that a URL-supplied token is rejected and diagnostics omit token values.
-EVIDENCE: Planned — the current standalone FLOOR endpoints do not verify this requirement.
+STATEMENT: Except for the dedicated local HTTP listener defined by RF-SYS-072, NOC shall require personal access token (PAT) authentication for every client interface, including the web UI, HTTP APIs, Unix-socket CLI control, attachments, snapshots, and live connections. A browser session may serve as proof of PAT authentication only if it was established by validating a PAT and remains bound to a valid PAT. A loopback peer on a PAT-protected listener, Unix socket ownership, LAN access, and Tailscale membership shall not bypass authentication. NOC shall support distinct, independently revocable PATs that all identify the same single user; revocation shall invalidate the associated browser sessions and end access on active streams. NOC shall not accept PATs in URLs or include them in diagnostics. Internal module authentication is outside this requirement.
+VERIFICATION: On PAT-protected web listeners, including a network listener reached from the service host, exercise pages, APIs, media, sync, and streams with absent, invalid, and valid credentials; also exercise the local CLI socket. Verify unauthenticated callers receive no protected content and cause no operation to dispatch. Authenticate two clients with distinct PATs, revoke one, and verify its existing sessions and streams lose access while the other continues to see the same user state. Check that a URL-supplied token is rejected and diagnostics omit token values.
+EVIDENCE: NOC tests/intake.test.mjs and tests/session-feed.test.mjs exercise protected browser and CLI access and PAT revocation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-072
+TITLE: Provide PAT-free HTTP access on a dedicated IPv4 loopback listener
+CATEGORY: Non-functional (local access)
+STATEMENT: NOC shall provide its browser and HTTP API on a dedicated listener bound only to 127.0.0.1 on the service host, on a port distinct from the PAT-protected web listener. The local listener shall not require a PAT or PAT session, including for listing active goals, submitting goals, and durably cancelling goals. Host and Origin validation and the request-integrity checks of RF-SYS-029 shall remain in force. The exception shall be determined by the accepting listener, never by request headers or by the peer address of a connection to the PAT-protected listener. The Unix-socket CLI remains PAT-protected.
+VERIFICATION: With an empty PAT store, use the loopback listener to list and submit goals, cancel a running fixture goal, restart the coordinator, and verify the same goal remains cancelled without replay. Verify a non-loopback destination cannot reach the local listener and that the protected network listener rejects the same unauthenticated operation even when reached from the host. Verify wrong Host, wrong Origin, and invalid mutation headers cannot dispatch through the local listener.
+EVIDENCE: NOC tests/intake.test.mjs exercises the HTTP boundary; FLOOR tests/host-pi.mjs exercises durable cancellation through the PAT-free listener against a real fixture coordinator.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-002
@@ -180,7 +188,7 @@ EVIDENCE: FLOOR baseline: Software verification RF-SWT-FLOOR-013 covers server b
 UID: RF-SYS-028
 TITLE: Start local by default and expose network access only by explicit bind
 CATEGORY: Non-functional (deployment boundary)
-STATEMENT: Without a bind override, NOC's user-facing HTTP server shall listen on IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel only after authentication under RF-SYS-071 and subject to the HTTP request checks.
+STATEMENT: Without a bind override, NOC's PAT-protected web listener shall bind to IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel on that listener only after authentication under RF-SYS-071 and subject to the HTTP request checks. The dedicated local listener defined by RF-SYS-072 shall remain bound only to IPv4 loopback in either configuration.
 VERIFICATION: Start without a bind override; assert loopback connects and a non-loopback address cannot connect. Restart with the network bind. From a non-loopback address, verify an unauthenticated client cannot list sessions, submit, or cancel; then authenticate with a valid PAT and verify all three actions work.
 EVIDENCE: FLOOR baseline: RF-SYST-012 and RF-SWT-FLOOR-041 cover legacy bind behavior. Standalone FLOOR's unauthenticated path does not verify NOC authentication.
 
