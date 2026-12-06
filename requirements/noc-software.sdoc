@@ -1,0 +1,129 @@
+[DOCUMENT]
+TITLE: refAInery NOC software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-001
+TITLE: Decide the PAT exception from the accepting listener
+STATEMENT: NOC shall open the PAT-free web listener on its own 127.0.0.1 socket, distinct from the PAT-protected listener port, and shall resolve the exception from the listener that accepted the connection rather than from request headers or the peer address of a connection to the protected listener. On the local listener, listing active goals and submitting a goal shall dispatch without credentials, relaying the goal text verbatim with the web intake source; the same requests on the protected listener without a PAT shall answer 401 with a Bearer challenge and dispatch nothing to the module hub.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-072
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-002
+TITLE: Authenticate every protected web surface against one PAT snapshot
+STATEMENT: The protected web listener shall authenticate pages, assets, HTTP APIs and live streams against a single in-memory PAT snapshot, rejecting an absent or unknown bearer token before any content or operation, and shall treat revocation in that same snapshot as ending access for existing browser sessions and open streams. A host-local request that reaches the protected listener, including through a proxy whose upstream is the external HTTPS origin, gains no part of the local-listener exception.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-003
+TITLE: Guard mutation requests on both NOC listeners
+STATEMENT: For each mutating route, NOC shall require the credential appropriate to the accepting listener and, independently of it, a matching Host, a same-origin Origin, a request-integrity header naming the mutation, a same-site fetch context and a JSON content type, answering 403 for an integrity failure and 415 for a wrong body type before the command is relayed to FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-072
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-004
+TITLE: Require a PAT on the private control socket
+STATEMENT: The Unix-socket CLI control channel shall require a PAT on every frame, including status, and shall answer an absent or unknown token with 401 without invoking the module hub. The listener shall create its private directory mode 0700 and the socket mode 0600, refuse to listen through a directory reachable by other users, and refuse to replace an existing file at the socket path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-005
+TITLE: Relay CLI frames to the FLOOR hub without a direct path
+STATEMENT: The CLI shall reach NOC only over the configured control socket and NOC shall perform the requested operation only by calling the FLOOR module method on the hub, preserving the goal bytes, request ID and operation ID. NOC shall reject input that cannot be framed before dispatch rather than forwarding a partial command, and neither client nor CLI shall hold a route to FLOOR that bypasses NOC.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-006
+TITLE: Carry the caller's durable operation identifier unchanged
+STATEMENT: For submit, cancel, steer and wrap-up, NOC shall relay the caller's operation identifier verbatim and shall not add, replace or derive a per-attempt nonce, attempt counter, timestamp or retry count, so a retry of unchanged content reaches FLOOR byte-identically and resolves to the original acceptance. NOC shall report a reused identifier with different content as a conflict to the client without applying the command again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-007
+TITLE: Acknowledge a durable command only from FLOOR's application receipt
+STATEMENT: NOC shall dispatch a durable command only while a FLOOR peer is connected and shall return its application receipt as the acknowledgment. With no peer, a peer that never answers, or a reply that never arrives, NOC shall answer 503 or 504 with an unknown-outcome message and shall never synthesise acceptance; a receipt naming another request or operation, or reporting a non-acceptance, is not an acknowledgment. NOC shall dispatch a durable command once per attempt and shall not re-dispatch it when giving up on a silent peer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-048
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-008
+TITLE: Report module loss as unavailability, never as empty state
+STATEMENT: While no FLOOR peer is connected, NOC shall answer the session list, the session snapshot and the live event surface with 503 naming the missing module, and shall not publish an empty list, a not-found result, or last known rows as current state. A genuine empty result shall be distinguishable from unavailability, and a failed module scan shall be reported distinctly from a disconnected module.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-009
+TITLE: Reconcile the client view from the authoritative module state
+STATEMENT: After the module connection is lost, NOC shall end open live streams instead of presenting last known state as current. On the next request it shall read the authoritative state from the reconnected module, present it without merging stale rows, require an explicit reset with a fresh snapshot for a cursor that can no longer resume, and resume ordered live delivery on the epoch of the reconciled snapshot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-010
+TITLE: Serve each client from its own saved cursor on one feed
+STATEMENT: NOC shall serve the shared client-visible state from one ordered change feed, giving a client without a cursor a snapshot plus the cursor of its last change, and a client with a resumable cursor only the changes after it in feed order with no gap across the transition to live delivery. Each client shall advance a cursor only after durably saving the corresponding state, so an unsaved change is delivered again after reconnect, and an expired cursor shall produce an explicit reset rather than a silent skip.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-011
+TITLE: Bound simultaneous live streams on one monitoring switch
+STATEMENT: NOC shall register session monitoring once for the admitted viewers of the live surface rather than per client, refuse a stream beyond the admitted ceiling with an unavailable response and no event body, and grant a slot again when a viewer disconnects without stopping monitoring for the remaining viewers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-012
+TITLE: Relay session follow-ups and report the relayed outcome
+STATEMENT: The follow-up route shall apply the same credential and request-integrity guards as goal intake, reject malformed or unexpected body fields before dispatch, relay the prompt text verbatim to FLOOR as a session operation, pass a conflict detail from FLOOR through to the client, and report a lost relay as an unknown outcome rather than a rejection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines

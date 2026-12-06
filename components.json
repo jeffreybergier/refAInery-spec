@@ -45,5 +45,18 @@
       "tests/tool-only-rounds.test.mjs",
       "tests/web-requests.test.mjs"
     ]
+  },
+  "NOC": {
+    "checkout": "../refAInery-noc",
+    "production_roots": ["source"],
+    "extensions": [".js", ".css", ".html"],
+    "test_files": [
+      "tests/desk.test.mjs",
+      "tests/durable-operations.test.mjs",
+      "tests/floor-hub.test.mjs",
+      "tests/intake.test.mjs",
+      "tests/session-feed.test.mjs",
+      "tests/session-operations.test.mjs"
+    ]
   }
 }

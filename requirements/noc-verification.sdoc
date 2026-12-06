@@ -1,0 +1,226 @@
+[DOCUMENT]
+TITLE: refAInery NOC verification
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-001
+TITLE: Separate the PAT-free loopback listener from the protected listener
+STATEMENT: In tests/intake.test.mjs open both listeners on one hub and assert the local listener owns its own port, lists active goals and submits a goal with no credential, relaying the goal text verbatim with the web intake source, while the same GET and POST on the protected listener answer 401 with a Bearer challenge and dispatch nothing to the hub. In the second marked test, serve the protected listener over TLS on a second loopback address and assert the PAT-free listener and the PAT-protected network listener enforce separate access policies, so a host-local peer on the protected listener gains no exception.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-001
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-002
+TITLE: Require a PAT on the CLI socket and refuse unsafe control paths
+STATEMENT: In tests/intake.test.mjs assert the control socket is created 0600 in a 0700 directory, that a status frame without a PAT or with an unknown PAT returns 401 and reaches the hub zero times, that a valid PAT returns the hub status, that the real cli.js reads a PAT file and returns the hub status and a cancellation result, that listening through a world-accessible directory is refused, and that an existing file at the socket path is refused with EADDRINUSE and left intact. The companion marked test asserts the CLI channel preserves the goal bytes and refuses invalid input before dispatch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-003
+TITLE: Refuse the sixty-fifth live stream until a viewer leaves
+STATEMENT: In tests/session-feed.test.mjs admit 64 simultaneous live streams over one fixture hub, assert a single monitoring switch covers all of them, assert the sixty-fifth is refused with 503, a JSON body and no event frame, then close one viewer and assert a slot is granted again while monitoring stays on for the remaining viewers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-011
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-004
+TITLE: Report unavailable FLOOR state instead of an empty session list
+STATEMENT: In tests/session-feed.test.mjs assert a connected FLOOR with no transcripts returns a genuine empty list and offers the event surface, that disconnecting the module turns both the list and the event route into 503 naming the missing module with no sessions field in the body, that a failed module scan is reported distinctly from a lost connection, and that state served again after recovery is the module's own rows.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-008
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-005
+TITLE: Guard the follow-up POST and report the relayed outcome
+STATEMENT: In tests/session-operations.test.mjs assert the follow-up route rejects an absent PAT, a foreign Origin, a cross-site fetch context, a wrong or empty request-integrity header, and a non-JSON body, and rejects malformed, non-string, over-fielded and empty bodies, with none of them reaching the module hub. Assert an accepted prompt is relayed verbatim as a session operation with 202, that a 409 detail from FLOOR is passed through unchanged, that a lost relay is reported as an unknown outcome, and that a not-found session is still reported as not found.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-012
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-006
+TITLE: Acknowledge a durable command only by a matching application receipt
+STATEMENT: In tests/floor-hub.test.mjs, for cancel and for steer, assert the command returns 503 with no module connected, that a dispatched command whose reply never arrives yields 504 outcome-unknown and leaves the lost module reported unavailable, and that after a replacement peer reconnects the identical command resolves from that peer's receipt. Assert a receipt naming another request or operation, or reporting non-acceptance, is not accepted as an acknowledgment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-007
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-007
+TITLE: Preserve durable operation identity across NOC retries
+STATEMENT: In tests/durable-operations.test.mjs assert that submit, cancel, steer and wrap-up each dispatch the caller's operation identifier with no NOC-side nonce, attempt, timestamp or retry-count field, that an identical retry returns the same acceptance to the client and reaches FLOOR byte-identically, that FLOOR's original acceptance is relayed for the retry while the identical retry applies no new work downstream, that reusing the identifier with different content is reported to the client as a conflict and applies nothing, and that a retry after a FLOOR outage keeps the same identifier through a 503-while-blind and a replacement peer. The marked CLI test asserts the real cli.js keeps one operation id and the exact goal bytes across a lost outcome.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-008
+TITLE: Keep an unanswered durable command outcome-unknown and dispatched once
+STATEMENT: In tests/durable-operations.test.mjs silence the peer's durable handler and assert the submit returns 504 with the unknown-outcome guidance, was written to the wire exactly once, and is not re-dispatched after NOC gives up on the silent peer. Assert the web API answers submit, cancel, steer, wrap-up and a session follow-up with the same unknown outcome when the relay never receives a receipt, and dispatches each exactly once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-007
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-009
+TITLE: Reconcile client-visible state after a FLOOR outage
+STATEMENT: In tests/durable-operations.test.mjs assert that terminating the FLOOR peer ends the open live stream instead of presenting last known state, that the session list and the event surface report unavailability rather than an empty projection while the module is gone, and that after a replacement peer connects the read view is the authoritative post-outage state, that a pre-outage cursor yields an explicit reset with a fresh snapshot covering the missed changes including the active-queue projection, and that live changes resume in order on the reconciled epoch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-008
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-009
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-020
+TITLE: Exercise the PAT-free loopback and protected listeners end to end (partial)
+STATEMENT: In tests/intake.test.mjs drive real HTTP listeners started by NOC's own web surface: list and submit over the PAT-free loopback listener and assert the dispatch reaches the module interface with the goal bytes and the web intake source, then assert the protected listener rejects the same unauthenticated calls with 401 and a Bearer challenge and dispatches nothing, and that a TLS-terminated protected listener on a second loopback address keeps its own access policy. PARTIAL evidence: the obligation is exercised at the real HTTP boundary against NOC's own listener code, but the peer behind it is an in-process module hub fixture rather than an assembled FLOOR, and the port plan of RF-SYS-073 is exercised only as distinct listener ports, not as the production 443, 8000 and 8001 assignment behind Tailscale Serve.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-072
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-073
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-021
+TITLE: Exercise CLI control authentication and socket privacy (partial)
+STATEMENT: In tests/intake.test.mjs run the real NOC CLI process against a real Unix-socket control listener and assert an absent or unknown PAT yields 401 with no module call, a valid PAT returns the module status and a durable cancellation result, the socket is 0600 in a 0700 directory, a world-accessible directory and an occupied socket path are refused with the existing file intact, and the CLI's goal bytes reach the module interface unchanged. PARTIAL evidence: the CLI boundary and the local socket are real, but the receiving side is a fixture module hub rather than an assembled FLOOR, and the distinct-PAT revocation scenario and the production port layout of RF-SYS-073 are not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-073
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-022
+TITLE: Withhold live streams beyond the ceiling at the HTTP boundary (partial)
+STATEMENT: In tests/session-feed.test.mjs open 64 live event streams over NOC's real HTTP listener, assert one shared monitoring switch serves them all, and assert the sixty-fifth stream is refused with a JSON 503 and no event frames until a viewer disconnects, after which a slot is granted again and monitoring continues. PARTIAL evidence: this exercises the shared multi-client live surface of the synchronization obligation, but only its admission and shared-monitoring part, over a fixture state source rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-023
+TITLE: Distinguish unavailability, authoritative rest state, and independent client cursors (partial)
+STATEMENT: In tests/session-feed.test.mjs exercise three client boundaries over NOC's real HTTP listener. Assert a connected module with no transcripts returns a genuine empty list while a disconnected module and a failed module scan each return their own 503 on both the list route and the live event route with no empty projection offered, and that recovered state is read back from the module. With a protocol-level peer on NOC's real module hub, terminate the peer while its state moves on and assert a reopened stream presents the authoritative state at rest instead of last known rows. Give two clients separate persistent stores and separate PATs, start each from its own snapshot and cursor, and assert each receives only the changes after its own cursor in feed order through the transition to live delivery including a deletion, that a client which lost a change before saving replays it from its saved cursor and converges with the other client, and that a cursor older than the retained feed produces an explicit reset with a fresh resuming snapshot. PARTIAL evidence: the module side is a fixture implementing the module protocol rather than an assembled FLOOR, so no accepted FLOOR work continues across the outage.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-024
+TITLE: Gate NOC mutations on credentials and request integrity at the HTTP boundary (partial)
+STATEMENT: In tests/intake.test.mjs assert over a real NOC web listener that cancellation without a PAT is 401, that a bad Host, a foreign Origin, a mismatched request-integrity header and a cross-site fetch context are each 403, that a non-JSON body is 415 and an empty operation identifier is 400, with none of them reaching the module interface, and that a valid same-origin request is dispatched once with its operation identifier and returns the acceptance. In tests/session-operations.test.mjs assert the same guards on the session follow-up route and that a conflict detail from the module is relayed while a lost relay is reported as an unknown outcome. PARTIAL evidence: only the authentication and request-integrity part of the client-interface obligation is exercised, and the receiving side is a fixture hub rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-025
+TITLE: Require an application receipt before a durable command is acknowledged (partial)
+STATEMENT: In tests/floor-hub.test.mjs use NOC's real module hub with a protocol-level FLOOR peer and assert cancel and steer are acknowledged only by a matching application receipt: 503 with no peer connected so nothing is sent, 504 outcome-unknown when the command reached the peer but no reply arrived, the lost peer reported unavailable, and resolution from the receipt of a replacement peer, while a receipt naming another request or operation or reporting non-acceptance is not accepted as an acknowledgment. PARTIAL evidence: the peer speaks the module protocol but is a fixture rather than an assembled FLOOR, so the obligation that an accepted operation survive a FLOOR restart is not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-048
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-026
+TITLE: Keep one durable operation identifier across NOC retries and outages (partial)
+STATEMENT: In tests/durable-operations.test.mjs exercise NOC's real web listener and real CLI process against a protocol-level FLOOR peer and assert the caller's operation identifier is relayed unchanged for submit, cancel, steer and wrap-up with no per-attempt nonce, attempt, timestamp or retry-count field, that an identical retry returns the original acceptance and applies no new work downstream, that reuse with different content is rejected as a conflict that applies nothing, and that after the peer is lost a retry keeps the same identifier and unchanged content so the replacement peer resolves the original acceptance. PARTIAL evidence: the peer implements the identifier rules rather than being an assembled FLOOR, and the obligation's recipient restart inside the retry window is not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-027
+TITLE: Report an unanswered durable command as unknown at every client interface (partial)
+STATEMENT: In tests/durable-operations.test.mjs assert that a durable command written to a silent peer returns 504 with the unknown-outcome guidance and is written exactly once, with no re-dispatch after NOC gives up on the peer, and that the web API answers submit, cancel, steer, wrap-up and a session follow-up with the same unknown outcome when no receipt arrives, dispatching each once. PARTIAL evidence: the obligation's requirement that a genuinely accepted command survive a restart is not exercised, and the peer is a fixture rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-048
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-028
+TITLE: Reconcile client-visible state after a FLOOR outage (partial)
+STATEMENT: In tests/durable-operations.test.mjs assert over real HTTP that terminating the module peer ends the open live stream instead of presenting last known state as current, that the session list and live surface report unavailability rather than an empty projection while the module is gone, that after a replacement peer connects the read view is the authoritative post-outage state rather than a merge with stale rows, that a pre-outage cursor produces an explicit reset with a fresh snapshot covering the missed changes including the active-queue projection, and that live changes resume in order on the reconciled epoch. PARTIAL evidence: the replacement peer is a protocol fixture rather than an assembled FLOOR, so the obligation that accepted FLOOR work continue through the outage is not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Verifies

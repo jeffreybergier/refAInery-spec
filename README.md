@@ -17,7 +17,19 @@ requirements in the target architecture. Requirements moved from FLOOR retain
 their IDs and links; evidence labeled **FLOOR baseline** refers to the current
 standalone implementation, not to an assembled NOC deployment. Verify those
 behaviors again through NOC as it is implemented. Browser-facing event streams
-are separate from the internal module protocol. Deployment topology and any
+are separate from the internal module protocol.
+
+NOC is now traced: [`requirements/noc-software.sdoc`](requirements/noc-software.sdoc)
+clarifies existing NOC system obligations as software requirements
+(`RF-SW-NOC-001`..`012`) and
+[`requirements/noc-verification.sdoc`](requirements/noc-verification.sdoc)
+records the executable evidence in `refAInery-noc/tests` as software tests
+(`RF-SWT-NOC-001`..`009`) and system tests (`RF-SYST-020`..`028`). Most NOC
+tests drive a protocol-level FLOOR fixture rather than an assembled FLOOR, so
+every NOC system-test record is labeled **partial** and says which clause it
+does not reach. NOC production code carries no `Implementation` markers for
+`RF-SW-NOC-*`, so those requirements are honestly unlinked in the
+`software_implementation` count. Deployment topology and any
 durable inter-module event replay contract remain open.
 
 `RF-SYS-051` specifies resumable incremental sync for future client apps:
@@ -118,7 +130,8 @@ The launcher uses Python 3 and Git on the host. For Docker, use `docker build`
 in the first command and `CONTAINER_ENGINE=docker ./check` in the second.
 
 `components.json` defines the stable component IDs, default checkout locations,
-production roots, file extensions and test files to trace. By default `./check`
+production roots, file extensions and test files to trace; it currently lists
+FLOOR and NOC. By default `./check`
 scans **all configured components** and fails if a checkout is missing. For an
 explicitly scoped run or an alternate checkout:
 
@@ -149,9 +162,10 @@ results.
 
 ## Read reverse coverage
 
-FLOOR currently counts tracked `.ts`, `.js`, `.css` and `.html` files under
-`source/`, including `source/public/`. Tests and `.md` documentation are
-excluded from the denominator. One eligible line is a nonblank physical line
+FLOOR counts tracked `.ts`, `.js`, `.css` and `.html` files under `source/`,
+including `source/public/`; NOC counts tracked `.js`, `.css` and `.html` files
+under its `source/`. Tests and `.md` documentation are excluded from the
+denominator. One eligible line is a nonblank physical line
 other than a standalone StrictDoc marker comment; ordinary comments count.
 This is a source-line estimate, not a count of executable statements.
 

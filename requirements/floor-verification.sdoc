@@ -1415,3 +1415,63 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-049
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-126
+TITLE: Replay an unchanged keyed web retry and refuse a changed one
+STATEMENT: In tests/web-requests.test.mjs hold the only provider seat and submit a keyed web goal, then assert an unchanged retry returns the identical acceptance and the same request ID, and that changing the goal text, the selectable root or the priority independently under the same key is refused with 409 and changes nothing in the committed row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-127
+TITLE: Preserve keyed intake identity and per-source rows across a state reopen (partial)
+STATEMENT: In tests/web-requests.test.mjs commit a keyed web intake and the same key through the private control socket against a live coordinator, close the state and reopen the same file, then assert the stored rows keep their exact goal bytes including leading and trailing whitespace, their root, priority and distinct web and CLI sources, and that the reopened store still resolves the key to the original acceptance instead of inserting a second row. PARTIAL evidence: the assertions cover intake identity and storage through a reopen; the obligation that the acknowledgment still resolve after an abrupt stop rather than a clean close is not exercised here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-128
+TITLE: Commit a queued cancellation, keep it unclaimable through reopen, and resume the rest
+STATEMENT: In tests/web-requests.test.mjs hold one seat, cancel a queued request and assert the response succeeds, the row is committed as cancelled with the cancel flag set and no error, the store refuses to claim it, and a sibling goal stays queued. Reopen the same state file and assert the row is still cancelled and unclaimable, it is not reported as a failure and re-cancelling writes nothing, then restart the coordinator and assert only the sibling and a later goal are launched while the cancelled row is never resumed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-008
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-129
+TITLE: Survive a crash at the abort boundary with the cancellation committed
+STATEMENT: In tests/web-requests.test.mjs build the durable state of a coordinator killed while delivering the abort its cancellation committed, with the row still running and the cancel flag set beside a settled run and a queued goal, then recover it and assert the cancellation is retained as cancelled rather than restarted, the request is not re-settled or replayed, and the other work is resumed normally.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-031
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-032
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-029
+TITLE: Reopen real coordinator state and replay keyed intake identity (partial)
+STATEMENT: In tests/web-requests.test.mjs accept a goal through the real HTTP intake surface and the same key through the private control socket against a live coordinator with the only provider seat held, close the coordinator state and reopen the same file, and assert both intake sources are stored with their exact bytes, root, priority and source, and that the reopened coordinator still returns the original acceptance for the key with a single row per source. PARTIAL evidence: the state store and both intake surfaces are real but the provider is a held fake and no Pi process is started, so the obligation's acceptance under a full provider is exercised without any execution attempt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-030
+TITLE: Keep a committed cancellation cancelled across reopen and restart (partial)
+STATEMENT: In tests/web-requests.test.mjs cancel a queued request through the real HTTP surface with one seat held, assert the cancellation is committed before any worker could claim the row and that the store refuses the claim, then reopen the state and restart the coordinator and assert the cancelled request never starts while an untouched sibling is genuinely resumed and settled. PARTIAL evidence: this exercises the queued branch at the system boundary with a fake provider; the obligation's running cancellation, abort signal and release of the provider seat to waiting work are verified elsewhere.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-006
+  ROLE: Verifies
