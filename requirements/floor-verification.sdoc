@@ -1397,3 +1397,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-178
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-124
+TITLE: Load runtime configuration fail-closed (partial)
+STATEMENT: In tests/runtime-config.test.mjs assert that an absent runtime.json freezes to the {schemaVersion:1,promptTimeoutMs:0} default captured at load, that promptTimeoutMs 0, 1, 180000 and 2147483647 are accepted and frozen at load even when the file is rewritten afterwards, and that -1, 1.5, "180000", null, false, 2147483648, an invalid maxInferenceCalls, schemaVersion 2, an unknown maxRounds and a literal null file are all rejected as an invalid runtime configuration. Assert malformed JSON is rejected as a configuration error, a dangling runtime.json symlink is rejected, and that no rejected or absent path silently falls back to unlimited. PARTIAL evidence: it exercises only the configuration load, not the "before opening HTTP and CLI listeners or resuming the queue" ordering clause nor the standard-error and nonzero-exit diagnostic clause.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-049
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-125
+TITLE: Require and schema-validate the guidance file and preserve authored whitespace (partial)
+STATEMENT: In tests/runtime-config.test.mjs assert that a missing guidance.json refuses the configuration load, that a blank tool description is refused with the guidance.json path and the toolDescriptions/get_goal pointer, that an unexpected guidance property is refused as an additional property, and that an authored childResultPrefix keeps its leading and trailing whitespace through the load. PARTIAL evidence: no requirement states these guidance content rules, and this test does not reach the listener-ordering clause or the standard-error and nonzero-exit diagnostic clause of its parent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-049
+  ROLE: Verifies
