@@ -835,3 +835,711 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-019
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-086
+TITLE: Keep per-field usage totals apart from missing data
+STATEMENT: The statistics projection shall keep one running value and one recorded count per usage field — uncached input, output, cache read, cache write, total tokens, reasoning and recorded cost — for the session as a whole and separately for assistant responses and other usage-bearing records. It shall count every eligible saved record, including one that carries no usage, shall leave a field's value unreported until at least one record supplies it so that a recorded zero stays distinguishable from absent data, and shall count a recorded cost total as provider-supplied only when the record marks it as coming from the provider.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-087
+TITLE: Derive input and reasoning aggregates per recorded response
+STATEMENT: For each usage-bearing record the projection shall add the input total as uncached input plus cache reads plus cache writes, substituting zero for an omitted member only when another input member was recorded. It shall accumulate the input cache rate only from records that recorded the complete input split, so both sides of the rate come from the same records. It shall split the reasoning subtotal out of output per record, subtracting reasoning from output only when that same record recorded a reasoning count no greater than its output, so an unpaired or larger reasoning count cannot reduce a different response.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-088
+TITLE: Report the recorded activity span of each session
+STATEMENT: Session statistics shall report first activity as the earliest and last activity as the latest parseable timestamp among the saved session header and its entries, accepting both recorded timestamp strings and recorded epoch numbers, and shall report the elapsed span between them or no span at all when nothing recorded a parseable timestamp. It shall consider each saved entry that carries a recorded identifier exactly once, discarding a repeated identifier before it can contribute a response, a tool call, usage or a timestamp, and shall report the count of unreadable saved lines it was given unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-089
+TITLE: Distribute recorded activity across fixed timeline buckets
+STATEMENT: The projection shall tally recorded activity by kind — assistant responses, requested tool calls, failed tool results, context compactions and, for managed sessions only, subagent spawns and returns — and place each tally in the bucket for its timestamp across at most twenty equal-width buckets spanning the recorded activity range, never narrower than one second. Events without a parseable timestamp shall be tallied separately instead of dropped or bucketed, and no timeline shall be reported when no instant was recorded.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-090
+TITLE: Record delegated agent spans from saved events
+STATEMENT: For a managed session the projection shall report one delegation span per delegated agent identifier, taking the task title, start time and end time from the first saved staged-spawn acknowledgement and the first saved child-result event recorded for that identifier, leaving an endpoint unreported when the session never recorded one and ignoring a result that names no agent. It shall count one subagent spawn per staged-spawn acknowledgement and one return per returned agent, and shall report neither spans nor subagent counts for an unmanaged session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-091
+TITLE: Tally tool-call requests by their recorded name
+STATEMENT: The projection shall count tool-call blocks in saved assistant message content as the session's tool-call request count and tally them per recorded tool name in descending call order, keeping calls whose recorded name is absent or blank together as an unattributed entry rather than inventing a name. Tool-call shaped content in records other than an assistant message shall add neither the request count nor a name tally.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-058
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-092
+TITLE: Break usage down by the recorded provider and model
+STATEMENT: For each usage-bearing saved record the projection shall read the provider and model exactly as recorded, preferring the recorded response model over the recorded request model and treating an absent or blank recorded value as unattributed rather than assigning one. It shall group usage by that recorded pair, including a group for records that recorded neither, retain the provider, model and token detail of every usage-bearing record for cost estimation, retain one detail entry per saved assistant response with its source line, recorded timestamp and recorded usage or absence, and report usage recorded on non-assistant records separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-058
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-093
+TITLE: Combine member sessions into run-level statistics
+STATEMENT: Combining session statistics shall report the earliest first activity and the latest last activity across the members and measure the span between them rather than summing member spans, and shall sum assistant-response, tool-call and unreadable counts. It shall merge usage per field, leaving a field unreported while no merged member recorded it, merge the cache-rate contributions and the per-provider/model and per-tool groups, redistribute the members' recorded activity events into one timeline over the combined span, and concatenate the members' delegation spans.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-094
+TITLE: Resolve the run delegation tree from checkpoints and markers
+STATEMENT: The rollup shall resolve a managed session's delegation tree only from coordinator checkpoint state: a child shall be linked to a parent only when the parent's recorded session identifies the spawn-agent receipt key, and an agent shall bind a saved transcript only when that transcript's native marker names the same run, request, agent and session, leaving the transcript unbound when a marker disagrees or when more than one saved transcript claims the same agent. Each agent shall appear at most once, in depth-first recorded order with its nesting depth, recorded spawn call identifier, authored title, agent kind and coordinator state — a recorded result outcome preferred, an unfinished agent reported interrupted when the run was interrupted — and no tree shall be returned for a session the checkpoint does not describe, one whose marker disagrees, or one with no linked children.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-095
+TITLE: Fingerprint the resolved delegation tree
+STATEMENT: The rollup shall report a delegation tree as a single encoded digest of its ordered member entries and root state, so that a change to run membership, nesting, recorded call or session identifiers, transcript revision, agent state or root state yields a different digest while an unchanged tree reported in the same order yields the same digest, and shall encode the digest so it can be embedded in a session cursor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-096
+TITLE: Accept only complete terminal box frames as tables
+STATEMENT: The transcript Markdown renderer shall treat pasted terminal output as a table only when a line begins and ends with the corners of one recognised frame family, separates at least two columns, whose runs are entirely that family's stroke character, and is followed by side-bar rows separated by that family's divider of exactly the same derived widths and ended by that family's lower border of the same widths with at least one row below the header. It shall refuse the block, leaving the saved text untouched, for a frame shorter than a header, divider and lower border with a row between, an unrecognised or mixed frame family, a row whose vertical bars do not match the column count or whose bars are missing, and text indented four or more columns, and shall report a match without emitting tokens when asked only to test the block start.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-097
+TITLE: Render accepted box rows as literal text tables
+STATEMENT: For an accepted terminal frame the renderer shall emit one table carrying the transcript box-table class, one header row of column-scoped cells from the first recorded row and body rows from the remaining recorded rows, joining the multiple terminal lines of one logical row into a single cell as trimmed newline-separated text. It shall emit each cell value as a prebuilt literal text child with no inline source, so markup, links, images or scripts inside a saved cell are presented as escaped text and never as browser-executable content, and shall advance the block position past the frame so surrounding saved text renders independently.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-098
+TITLE: Key, register and report readiness on the module channel
+STATEMENT: Before connecting, FLOOR shall take its NOC module key only from the configured key file and its hub only from the configured module port, rejecting a port that is not an integer between 1 and 65535 and refusing to start when either is unusable, and shall accept a key file only when it opens without following a link as a regular file owned by the running user with no group or other permission bits and holding exactly 64 lowercase hexadecimal characters after one optional trailing newline; the key shall be presented solely as the connection's bearer authorisation and shall appear in no log line, error message or projection. FLOOR shall address NOC at `/modules/floor` on the loopback address with the `refainery.module.v2` subprotocol, a three second transport handshake limit and a thirty-two mebibyte receive limit, and on an open transport shall send one registration request under the fixed identifier `floor-register`, terminating the connection when no reply arrives within a three second deadline. It shall consider the channel live only when the first frame received answers that identifier with a result confirming registration, shall capture the notification grant from that result, and shall terminate the connection for any other first frame. It shall answer the hub's status request with the coordinator's live enabled, busy and halted flags when the request carries no parameters, and with an invalid-params error when it does.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-099
+TITLE: Confine the channel to well-formed frames and correlated requests
+STATEMENT: FLOOR shall write to the module channel only while it considers itself online with the transport open and less than five hundred twelve kibibytes of data queued, and shall refuse to send any single serialised frame larger than five hundred twelve kibibytes. It shall terminate the connection for a binary frame, for a frame that cannot be parsed as JSON, for a parsed value that is absent, for a frame whose `jsonrpc` member is not `2.0`, for a request frame larger than five hundred twelve kibibytes, and for a frame whose `id` is not a string. Its own requests to NOC shall be sent as routed calls under a generated identifier unique to the caller, at most sixty-four shall be outstanding at once with any further request answered immediately as unavailable instead of queued, a request that cannot be written shall be answered as unavailable, a reply carrying a result shall resolve the caller with that result, a reply carrying an error shall resolve with the failure status that error declares or a bad-gateway status when it declares none, and a reply that never arrives shall resolve as unknown after sixteen seconds.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-047
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-100
+TITLE: Answer routed operations with bounded results and definite errors
+STATEMENT: For a request from NOC, FLOOR shall answer a method it does not serve with a method-not-found error and shall otherwise invoke the registered operation asynchronously, resolving with the operation's value relayed verbatim under the request identifier. A failure carrying a status of 400 shall be reported as an invalid-params error and any other failure as an internal error, each with a generic message and with the failure status normalised to one of 400, 404, 409, 503 or 504 and to 500 otherwise, and with textual detail carried only for a session operation whose failure is a session or submission error, so no other method can disclose failure text. FLOOR shall write a reply only while the peer is open and shall replace a reply larger than thirty-two mebibytes with an internal error reporting the response as too large and unavailable rather than with the payload.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-048
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-101
+TITLE: Treat silence as loss, report it, and reconnect on its own
+STATEMENT: FLOOR shall expect a frame or keepalive ping from NOC within fifteen seconds of the last one and shall terminate the connection when that deadline lapses or the transport reports an error. On close it shall clear the handshake and liveness timers, forget the socket, mark itself offline and no longer notified, report the disconnection to its owner only for a connection it had registered, settle every outstanding request as unknown with a gateway-timeout status rather than as a local failure, and reconnect after one second until it is deliberately stopped. Deliberate shutdown shall stop retries, mark the channel offline and terminate the socket without sending anything further, and neither reconnection nor shutdown shall restart, stop or re-open any part of the coordinator.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-047
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-102
+TITLE: Invalidate cached sessions and carry hub events both ways
+STATEMENT: FLOOR shall notify NOC that its sessions changed with a `floor.sessionsChanged` message carrying no session identifier and no session content, and shall send it, and a routed publish of an event name and data, only while the registration result granted notifications, reporting whether the frame was written instead of queueing it. It shall accept a routed `noc.event` notification carrying no identifier and pass its origin, name and data to its owner untouched, terminating the connection when the origin or name is not a string. A notification received before registration is complete, and a notification naming any method other than the routed event, shall terminate the connection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-103
+TITLE: Serve the session surface only from FLOOR's native state
+STATEMENT: The session surface exposed to NOC shall be assembled entirely inside FLOOR from the native Pi session index, the durable read receipts of the coordinator's state store, the follow-up state and the coordinator's request records, and shall refuse with a definite unavailable error rather than an empty view whenever the coordinator is disabled or its durable read state cannot be opened. A snapshot shall report one row per indexed session with its native summary, the internal index revision withheld from the row, its recorded read time and an unread flag derived by comparing that receipt with the current revision, the run grouping rollup for managed sessions, and the goal context of the request behind a managed session — status, cancellation request, error, root agent, priority and recorded timing — together with the coordinator's active requests, each titled from its prompt trimmed and capped at one hundred and eighty characters. Each row shall carry a revision hash computed over its summary, receipt, follow-up state, run rollup and goal context so a client can detect a change in any of them, and the snapshot shall retry opening the transcript watcher on every read.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-104
+TITLE: Group managed sessions by their run in snapshot order
+STATEMENT: For sessions that belong to a managed run, the snapshot shall group sessions by the run and request identifiers recorded on each session, compute one rollup revision per run identifier over the paired session keys and revisions of that run together with the run's workflow state as reported by the coordinator, and place each member as root or child from the workflow record of the agent that session carries, falling back to the recorded first-agent identifier as root when the coordinator reports no workflow state. A session that names no run shall keep its native managed marker untouched, and the grouping shall introduce no run, request or agent identifier that the native summary and the coordinator's workflow record do not already carry.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-010
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-105
+TITLE: Shape the active configuration for the NOC settings view
+STATEMENT: The configuration operation shall be accepted only without a session key and with no query parameter other than the cache-refresh flag, shall require both the coordinator's agent configuration and its Pi host and shall report unavailable without either, and shall read the cached Pi catalog honouring that flag. When the catalog is unmeasured or reports no skills it shall fall back to the installed profile skill list, marking each entry as profile-sourced with unknown scope and origin, and shall yield an empty skill list rather than a failure when that listing itself fails. It shall answer with the configured root agent and tool catalog version, the Pi version with the catalog's probe time and probed Pi version or null when unmeasured, each configured agent with its name, whether it is selectable as a root, its model as a provider-qualified identifier or null, its effective tool list, allowed subagents and granted skills, each catalog tool with the identifiers of the agents granting it, and each skill with the identifiers of the agents granting it, reporting the tool set as unmeasured rather than empty when the catalog is unmeasured. The answer shall contain no module key, provider credential or environment value, and a supplied session identifier shall not change it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-106
+TITLE: Validate every session operation before touching transcript state
+STATEMENT: Every session operation shall require an enabled coordinator and shall reject, before any transcript or Pi work, a session key that is not sixty-four lowercase hexadecimal characters, a query that is not a string or longer than four thousand ninety-six characters, a query parameter name supplied more than once, a request that names no operation, and a request that selects nothing. The read operation shall accept no query at all and, for the whole inbox, record each indexed session's current revision as read and report how many were marked; for one session it shall record that session's current revision, answer a session the index does not know as a definite not-found, and report the recorded read time. The prompt operation shall require an available Pi follow-up host, a non-empty text prompt and a session that can accept a follow-up, rejecting content that is not a supported shape rather than launching anything. Transcript operations shall accept only their documented parameters and value formats — pagination offset, message tip, detail tier, ordering, error and usage flags and a continuation cursor for the detail view, no parameter for statistics, and at most one window offset for per-response usage — rejecting a parameter that is unknown, repeated or malformed and reporting an unknown session as a definite not-found. Every rejection shall carry a client error status so the hub can relay it unchanged, and no rejection shall disclose a stored message, a filesystem path or an absolute location.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-018
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-038
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-107
+TITLE: Watch transcripts only while NOC asks to be told
+STATEMENT: FLOOR shall watch its Pi session directory and raise one invalidation no more than once every hundred milliseconds while it is watching, and shall start watching only when NOC's monitoring switch is on — a switch that is a boolean and is refused otherwise, is reported back in the operation result, and is turned off by the entry point when the module channel disconnects. Turning monitoring off shall cancel a pending invalidation and stop the watcher, a change shall reach NOC over the module channel and nowhere else, and shutting the session service down shall close the watcher, the follow-up state and the session index, after which no further invalidation shall be raised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-034
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-108
+TITLE: Run the coordinator headless behind the NOC module channel
+STATEMENT: The headless entry point shall start only by loading the module configuration, opening the coordinator dispatcher and opening the session service before it announces itself, and shall announce readiness with the single log line `refAInery FLOOR: coordinator started in headless mode` only once the module channel and the session service are in place. It shall report readiness to the hub from the coordinator's enabled state and live queue flags, resume the durable queue on start and invalidate NOC's cached sessions whenever the queue changes. On SIGINT or SIGTERM it shall stop in order: unsubscribe from queue changes, disconnect the module channel, close the session service, then stop the dispatcher; it shall ignore a repeated signal, report a shutdown failure with a non-zero exit status, and on startup failure print only the failure's own message and exit with status 1.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-109
+TITLE: Validate and serve the request-side operations NOC routes
+STATEMENT: FLOOR shall serve the request-side surface to NOC as operations: the root catalog as the coordinator's default root and configured agent identifiers, reported unavailable while the coordinator is disabled; a submission that requires a non-empty goal of at most sixty-four kibibytes, an optional root naming a configured agent, an optional priority taken from the recorded set, a well-formed operation identifier and a source of `web` or `cli`, forwarding an accepted submission to the coordinator's own durable command path so a replayed operation identifier returns the recorded receipt; a cancellation that requires a well-formed request identifier and operation identifier and reports an unknown request as a definite not-found; request state for one well-formed request identifier, reporting its status, run identifier and whether cancellation was requested, or a definite not-found; and the active goal list projected to its identifier, root, priority, status, run identifier and a title trimmed and capped at one hundred and eighty characters, filtered by an optional identifier and reporting an identifier that matches no active goal as a definite not-found. Every rejection shall carry a client status of 400, 404 or 503 so the hub can relay it unchanged to its clients.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-005
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-006
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-110
+TITLE: Price recorded usage only from completely published rates
+STATEMENT: The pricing baseline shall estimate a record's cost only when the fetched OpenRouter catalog holds a model row for the identity the record reported and that row publishes every rate the record's tokens need. It shall bill the `openai-codex` account at `openai` rates, accept a recorded identifier already carrying a publisher namespace when that publisher is the record's own provider or `openrouter`, substitute one of the four configured dated or dotted successor identifiers only when the recorded identifier has no row of its own, and drop a namespaced identifier recorded under a different provider or an identifier the catalog does not list. It shall drop a record with a missing uncached-input, output, cache-read or cache-write count, a non-zero image output, reasoning larger than output, an hourly cache write larger than the total cache write, cache tokens of a tier whose rate is unpublished, or non-zero output with no reasoning split when reasoning bills at a different rate. Otherwise it shall sum uncached input at the prompt rate, output net of reasoning at the completion rate, reasoning at its published internal rate or the completion rate, cache reads, the sub-hourly and hourly cache-write tiers, and the per-request fee, and shall return nothing when that sum is not finite. Each estimate shall report the summed value or nothing, the priced and total record counts, the sorted proxy identifiers it used, the snapshot fetch time and whether that snapshot is stale.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-111
+TITLE: Load model proxy identifiers from the pricing baseline file
+STATEMENT: The host shall read model proxy identifiers from `openrouter-baseline.json` beneath the configuration root, accepting only a document whose sole top-level key is `proxies` and whose entries map a `provider/model` identifier to a string `provider/model` identifier using the characters Pi model identifiers use. An absent file shall yield no proxies and no diagnostic; an unreadable, malformed, or over-specified file shall be reported once as ignored and shall yield no proxies rather than a partial mapping. A configured proxy shall replace catalog identity resolution for the recorded provider and model, and a proxy whose published target the catalog does not price shall leave the record unpriced and shall not be reported among the proxies used.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-112
+TITLE: Keep a bounded hourly OpenRouter price snapshot
+STATEMENT: The pricing baseline shall fetch the model catalog with a body-less GET that forbids redirects and aborts itself within 2.5 seconds, shall reject a non-ok response, a payload whose `data` member is not an array, and a catalog from which no usable model row can be built, and shall make no further attempt for one minute after any such failure while refreshing an accepted snapshot no sooner than one hour, marking a served snapshot stale once it is at least that old. It shall retain only the seven supported rate fields, accepting a number or non-blank numeric text that is finite and non-negative, keep a model row only when both the prompt and completion rates are usable, and publish a regular model's rates under its canonical slug only while exactly one regular row claims that slug, dropping the slug when several do and never inheriting it from a variant identifier. Concurrent loaders shall join one in-flight refresh, a load without any snapshot shall wait for it, a refresh behind a usable snapshot shall not block its loader, and an estimate built without any snapshot shall report no value, priced count zero and no fetch time without being marked stale.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-113
+TITLE: Fail host discovery when Pi or its default model is unavailable
+STATEMENT: Host discovery shall probe the resolved Pi executable with `--version` using the inherited environment and a bounded wait, and shall fail with a diagnostic naming `REFAINERY_PI_BIN` and `PATH` when that command cannot be run. It shall fail with a diagnostic naming the missing default model when the host policy supplies none and the running Pi reports none. It shall substitute no executable, version, or model binding for either failure and shall return a usable host only when both checks succeed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-114
+TITLE: Shape the host Pi capability report into bounded entries
+STATEMENT: The catalog shaper shall treat a report whose `tools` or `commands` member is missing or is not an array as empty. It shall keep at most 128 tools in first-occurrence order, collapsing each retained string to whitespace-normalised text bounded to 64 characters for a name, 4,096 for a description, and 512 for each of at most eight prompt guidelines, dropping a tool with a blank name. It shall retain a reported parameter schema only when it is a serialisable object whose JSON is at most 12,000 characters and shall report `null` otherwise rather than a truncated schema. It shall keep only commands whose source label is `skill`, remove a leading `skill:` from the name before matching `^[\w][\w.-]{0,63}$`, publish each surviving skill with the invocation `/skill:<name>`, and keep at most 128 skills in first-occurrence order. Each entry shall carry only the lowercased, character-filtered `source`, `scope`, and `origin` labels of its source information, substituting `unknown` for a blank label, so no Pi path or base directory reaches the result, and tools shall be ordered workflow-tool-first then by name while skills are ordered by name alongside the reported Pi version and probe time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-115
+TITLE: Probe the installed Pi for its capability catalog
+STATEMENT: Capability discovery shall write the probe socket path, allowed agent identifiers and tool descriptions to a file readable only by the service user inside a fresh temporary directory, listen for one worker frame, and start the host Pi with the resource flags a host job uses plus offline, no-session and no-context-files mode, the probe extension, and that file named for the probe. It shall treat a frame whose type is not `catalog` as a protocol violation that never becomes a catalog, prove the child started with a state query, bound the whole exchange to 30 seconds, fail when the shaped report holds no tools, and always cancel the timer, close the child and the listener, and remove the temporary directory so no socket or options file survives a successful or failed probe.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-116
+TITLE: Discover the profile skills host agents can load
+STATEMENT: Profile skill discovery shall scan the `skills` directory of the configured Pi agent directory followed by the `.agents` skills directory of the user's home, or the single directory named by `REFAINERY_PI_SKILLS_DIR` when that variable is set. It shall treat a directory containing `SKILL.md` as a skill and stop descending into it, otherwise recurse into non-hidden subdirectories to four levels below each scanned root, and stop listing once 128 skills are held. A skill shall contribute its trimmed `name` and whitespace-collapsed `description` only when the leading frontmatter block parses and both fields are strings, and a document that is unparseable or lacks either field shall be omitted without failing the rest of the scan. A directory that cannot be read shall contribute nothing. The result shall list each skill name once, keeping the first directory the scan reached, with that directory retained as the loadable location.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-117
+TITLE: Close a managed agent's skill set to its grants
+STATEMENT: Skill configuration shall translate an agent's granted skill list into spawn arguments: an omitted list shall contribute no flags so the agent keeps the Pi profile default, an empty list shall contribute `--no-skills` alone, and a non-empty list shall contribute `--no-skills` followed by a `--skill` argument naming the discovered directory of every granted skill in grant order. A granted name that is not an exactly discovered skill shall raise a diagnostic naming that skill before any Pi process starts, and no flag shall ever be derived from grant text itself.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-118
+TITLE: Report the loaded Pi loadout without executing anything
+STATEMENT: The catalog probe extension shall load only when the probe options file is named in the environment, and an ordinary Pi run without that file shall register no tool, install no hook, and read no file. Otherwise it shall read the socket path, allowed agent identifiers, and tool descriptions from that file, register the workflow tool definitions with the run's descriptions and the allowed-agent identifiers widened into the delegation parameter, and install no other behaviour. On session start it shall report exactly one frame containing every tool with only its name, description, parameter schema, prompt guidelines, and source information, and only commands whose source is `skill` with only their name, description, source, and source information. The tools it registers shall have no host, so invoking any of them shall raise a diagnostic instead of dispatching coordinator work or prompting a model.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-043
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-119
+TITLE: Share one catalog probe and serve the last good report
+STATEMENT: The settings catalog shall be served from one shared cache: a request shall be answered from the current probe while it is younger than the cache window, every concurrent request while a probe is in flight shall await that same probe rather than start another, an explicit refresh shall start a new probe even when the current one is fresh, and a failed probe shall return the last successful catalog or nothing when none has ever succeeded, without caching the failure, so a busy or absent Pi still shows the last known loadout.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-122
+TITLE: Read only newline-terminated native records
+STATEMENT: The session reader shall treat only lines ending in a newline as persisted native records and ignore a trailing partial line, so a transcript Pi is still writing contributes no entry, list row, or fingerprint until its final newline is saved. It shall count each non-blank line that does not parse to a JSON object as exactly one unreadable record without ending the parse, skip blank and whitespace-only lines, and shall not index, or return detail for, a file whose first newline-terminated record is not a session entry carrying both a string session identifier and a string working directory. Every saved-prefix fingerprint used for detail cursors and revisions shall cover only those newline-terminated bytes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-123
+TITLE: Derive list titles and bounded previews from saved content
+STATEMENT: For each indexed session the index shall title the row with the trimmed saved session name, otherwise the first user message's text with whitespace collapsed and truncated to 180 UTF-16 code units, otherwise the untitled fallback, and shall set the saved-name flag only when a saved name supplies an unmanaged row's title. For an unmanaged row only it shall publish a prompt preview, the plain-text excerpt of the first user message bounded to 240 characters, and an answer preview bounded to 320 characters taken from the last completed assistant response on the default saved branch, meaning a response with no saved error message, a stop reason of `stop` or none, and no tool-call content, or from the last such response in file order while no saved record carries an identifier; a managed row shall publish neither preview nor the saved-name flag. Every excerpt shall come from the shared session excerpt projection rather than raw saved markup.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-124
+TITLE: Bind a session to its run only through a validating managed marker
+STATEMENT: Every writer and reader of the managed-session link shall use the shared `refainery.session` entry-type constant and the shared versioned marker record. The session index shall treat a session as managed only when a custom entry of that type carries a payload with version 1, a session identifier equal to the identifier of that file's own session header, and string run and agent identifiers, copying a string request identifier when the payload supplies one; any other payload shall leave the row unmanaged, keep its list previews available, and keep it resumable. An accepted marker shall stop records saved before it from contributing to that row's previews or identifier map. Run reconciliation shall accept a child transcript only when that child's own marker names the same run, request, agent, and session as the coordinator checkpoint.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-024
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-125
+TITLE: Publish saved branch tips and stop serving a moved or deleted file
+STATEMENT: The transcript reader shall offer as selectable branch tips every saved record that no later saved record cites as its parent, always including the last saved record so detail defaults to the last saved branch, and shall report no tips for a session whose saved records carry no identifier, keeping a legacy linear transcript readable without migration. Detail shall publish the selected tip, the latest saved tip, the page tip, each tip's identifier and saved timestamp, and the live cursor alongside them. Each read shall resolve the session beneath the real session root, refuse a stored path that is not a single session file or project directory plus session file, contains a parent-directory component, or whose directory resolves through a substituted symbolic link, and shall report the transcript, its revision, and its follow-up target as unavailable once that file or the session root is gone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-126
+TITLE: Key each session by its path and reuse rows while the file fingerprint holds
+STATEMENT: The index shall key each listed session by a hash of the resolved session root joined with that session's path relative to the root, so the same identifier is rebuilt for the same file after the cache or the process is removed, a file moved to another path becomes a different session whose former key serves nothing, and two files holding the same native session identifier stay separate rows with separate keys. It shall compare each file's device, inode, size, and modification and change times against the stored fingerprint and reuse the stored row without reading any transcript bytes while they are unchanged, shall coalesce concurrent list requests into a single refresh, and shall release the metadata database and cached transcript on close so later reads resolve from the native files again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-036
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-127
+TITLE: Fingerprint statistics with the reconciled delegation tree
+STATEMENT: Before reporting detail or statistics for a managed session the index shall resolve the run's delegation tree, accepting the checkpoint only when its request identifier equals the session marker's and it holds an agent whose parent is that marker's agent. It shall refresh every delegated transcript's revision from that file's current stat fingerprint, drop a delegated transcript whose file no longer exists, and derive the statistics revision from the root transcript fingerprint combined with the delegation tree revision, so a change to any member's content, membership, or status yields a different statistics revision while an unmanaged or checkpoint-less session reports its plain transcript fingerprint.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-128
+TITLE: Link detail delegations only to spawns saved in the viewed branch
+STATEMENT: Session detail shall group the run's delegations so each first-level child opens a group that keeps its own descendants, and shall publish a delegation only when a spawn receipt with a saved result inside the selected branch links that delegation's call identifier to it. Each published delegation shall carry the child's agent status, its saved report preview, and, when a transcript is bound, the child's key, session identifier, and a revision derived from the child's own revision together with its descendants. A delegation spawned on another branch, spawned without a saved result, or belonging to another run shall be absent from the response, which shall omit the delegation field entirely when nothing links.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-016
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-129
+TITLE: Page saved response usage against the saved prefix fingerprint
+STATEMENT: The response-usage interface shall page the session's saved model responses fifty at a time starting at the requested offset, return the following offset only while later saved responses remain and null otherwise, and report the saved-prefix fingerprint as the revision of every page so a caller can tell whether the transcript changed while paging.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-058
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-130
+TITLE: Combine marker-verified member sessions into run statistics
+STATEMENT: Session statistics shall combine the managed root session with a delegated child transcript only after that child's own marker names the same run, request, agent, and session as the checkpoint, shall include each qualifying child at most once, and shall never include a session of another run or an unmanaged session. It shall keep one per-agent row per delegation carrying its depth, coordinator status, and recorded usage or nothing when the child's transcript cannot be read, shall count each delegation that has a saved session identifier but no readable transcript toward a missing count, and shall leave the root session's own totals unchanged while attaching the combined rollup and its price estimate. A statistics request for a session whose transcript is gone shall be reported as not found rather than as empty statistics.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-058
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-131
+TITLE: Clip a session excerpt to its bound without splitting a surrogate pair
+STATEMENT: A session excerpt longer than its requested bound shall be shortened to at most that many characters ending in a single ellipsis, dropping a trailing space or lone high surrogate produced by the cut and any leading or trailing whitespace left before the ellipsis; text whose normalized length is within the bound shall be returned unchanged and unellipsised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-134
+TITLE: Expose one intake contract with status-coded rejections
+STATEMENT: The dispatch module shall publish one dispatcher contract carrying the intake surface - readiness, capacity and submit - together with optional reader members the HTTP surface calls only when present, shall take the app server's collaborators through one server factory, shall derive the private control socket path from the configured state root rather than the request address, and shall report every submission rejection as an error carrying the HTTP status the intake handler must answer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-135
+TITLE: Keep one coordinator runtime and retire it on shutdown
+STATEMENT: One dispatcher shall own the coordinator store, provider scheduler, resolved agent configuration and model bindings, publishing them only after startup succeeds and closing the store when startup fails. Shutdown shall be idempotent, stop scheduler admission, abort outstanding tasks, release the receipt store, and leave accepted work queued rather than settle it as failed or cancelled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-025
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-136
+TITLE: Answer reader queries only from a live runtime
+STATEMENT: Capacity, catalog, agent configuration, host Pi, active list, queue subscription, per-request status, follow-up host and read-receipt queries shall each answer from the live runtime only, returning nothing instead of a stale or invented value, and the follow-up capability shall additionally require that intake is enabled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-137
+TITLE: Project workflow checkpoints without execution-only state
+STATEMENT: The workflow query shall return the stored checkpoint of a run with execution-only recovery state and native agent transcript paths removed, and nothing for an unknown run, leaving the stored checkpoint intact for recovery.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-032
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-138
+TITLE: Gate intake and the capability catalog on the discovered host
+STATEMENT: Startup shall discover the installed host runtime, resolve the configured model bindings against it, and fail before intake opens when a granted profile skill is unknown. The browser catalog and settings routes shall report only that discovered host and the currently active configuration.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-037
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-139
+TITLE: Bind durable commands to their content and record cancellation before aborting
+STATEMENT: A durable command shall derive its key from the operation identifier and the full command content, replay a repeated identical command as the stored receipt without applying it again, refuse an identifier reused for different content, and a cancellation command shall record its receipt and the committed cancellation before the running task is signalled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-140
+TITLE: Launch and execute accepted work through the shared scheduler
+STATEMENT: Accepting a queued record shall launch it as one abortable task per request that waits for a provider seat at the stored priority, claims the record, binds the frozen model set for the run, executes the agent tree, and retires the task when the run settles.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-141
+TITLE: Project coordinator and execution failure without acknowledging it
+STATEMENT: Intake failure shall surface as a status-coded error, a retry conflict as 409 and a degraded coordinator write as 503 or 504 when a durable acknowledgment was requested, and the HTTP surface shall answer those errors with their status and a client-safe message. An execution failure shall settle only its own request and release its seat without echoing internal scheduler detail.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-026
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-142
+TITLE: Answer one JSON frame per private control connection
+STATEMENT: The control listener shall refuse a live or substituted socket path before listening, answer exactly the first newline-terminated frame of each connection with a submit, status, cancel, unknown-command rejection or malformed-frame response, report submission errors with the message the web surface reports, then restrict the socket to the service user; the client shall return that single reply.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-030
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-143
+TITLE: Assemble the app server with private defaults per request
+STATEMENT: The server factory shall wire the reader collaborators it was given, receipt store, follow-up service, live source and host catalog cache, shall accept only its configured hostnames of localhost, the machine name, its mDNS name, configured network names and IPv4 literals, shall register queue and lifecycle hooks with the listener, and shall label every response with anti-sniffing and no-referrer defaults before routing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-028
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-144
+TITLE: Reject malformed payloads and queries before dispatching
+STATEMENT: Before invoking any capability the server shall bound the request body, answer 413 above the ceiling and 400 for undecodable JSON, reject a missing, non-string, blank or oversized goal, an unselectable root, and an invalid priority or retry identifier, and shall answer 400 for a malformed session key, an unsupported or duplicated query parameter, an invalid offset or an invalid stream key instead of reading state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-038
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-145
+TITLE: Serve a read-only settings view from the live configuration
+STATEMENT: The settings view shall report the active root, tool catalog version, each agent with its model binding, tool and delegation grants and root eligibility, the probed host version and catalog metadata, and the tools and profile skills with the agents granting them, omitting agent instructions and credentials. A HEAD probe shall answer headers only without starting a host process, and an unreadable configuration shall be reported as 503 rather than replaced by defaults.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-162
+TITLE: Declare the session list page shell
+STATEMENT: The standalone session list shall declare its language, UTF-8 encoding, viewport and dark colour scheme. It shall give the page a title, suppress the implicit favicon request, offer a skip link to the main region and display a scripting-required notice without fetching it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-165
+TITLE: Separate statistics headline values from their supporting notes
+STATEMENT: The statistics view shall present its heading and scope control together, lay out headline figures in a responsive grid and visually subordinate notes that qualify the figures.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-166
+TITLE: Keep activity and delegation charts legible as they scale
+STATEMENT: The activity plot, delegation plot and token-mix dial shall fit their containers. The activity and delegation plots shall preserve gridline, span and return-marker stroke widths when scaled and display their legends beside the plots.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-168
+TITLE: Redirect legacy session fragments to the detail path
+STATEMENT: The standalone session list shall use the shared detail-path builder to redirect a legacy fragment only when it contains a valid 64-character lowercase hexadecimal session key.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-169
+TITLE: Surface errors from browser JSON reads
+STATEMENT: The browser JSON read helper shall forward the caller's cancellation signal, return the parsed payload on success, and throw the supplied error or a fixed fallback when an unsuccessful response has a JSON body.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-170
+TITLE: Display recorded activity time without inventing a value
+STATEMENT: The shared browser time helper shall render valid recorded times as local text with an ISO datetime attribute, leaving the time text and datetime attribute absent when the source value is missing or invalid.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-171
+TITLE: Report failed session-list refreshes and allow retry
+STATEMENT: If a session-list refresh fails, the browser shall show the error in the list status region, clear the loaded marker and re-enable refresh.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-172
+TITLE: Keep the configuration report inside a narrow dialog
+STATEMENT: The standalone session list shall open the configuration report from Settings in a viewport-bounded dialog with internal scrolling; tool schemas shall wrap and scroll within the report.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-173
+TITLE: Construct generated browser text without parsing it as markup
+STATEMENT: The shared browser element helper shall assign supplied text through textContent rather than parse it as HTML.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-174
+TITLE: Label managed and ordinary Pi session kinds distinctly
+STATEMENT: The session-kind badge shall display Managed or Pi in text and apply separate managed styling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-176
+TITLE: Keep the standalone dialogs within the viewport
+STATEMENT: The goal and configuration dialogs shall use a width bounded by the viewport, scroll overflow within the dialog and dim the background behind the open dialog.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines

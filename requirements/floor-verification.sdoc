@@ -824,3 +824,558 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-085
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-070
+TITLE: Session usage totals report recorded, missing and derived values
+STATEMENT: Asserts that a session recording only zero-valued usage reports zero with a recorded count for those fields while total tokens and cost stay unreported with no recorded count, that a saved record carrying no usage is still counted as an eligible record, that only the cost total marked as coming from the provider raises the confirmed-cost count, that reasoning is subtracted from output only for the response that recorded a reasoning count no greater than its output, that the cache rate accumulates only from records with a complete input split while the input total still includes cached tokens from partial records, and that merging two sessions preserves those recorded counts rather than inventing zeros.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-086
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-087
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-071
+TITLE: Activity span, repeated identifiers and timeline buckets
+STATEMENT: Asserts that the reported span runs from the saved header timestamp to the last counted entry, that a repeated entry identifier is discarded before its later timestamp, response or tool call can be counted, that an unparseable timestamp changes nothing, and that a session with no parseable timestamp reports no span rather than zero. Asserts that bucket width is derived from the recorded span with a one-second floor, that responses, tool calls, tool errors and compactions land in the bucket for their own timestamp, that undated events are tallied separately and still reconcile to the reported response count, and that a session with no recorded instant reports no timeline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-088
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-089
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-072
+TITLE: Managed delegation spans from saved spawn and return events
+STATEMENT: Using saved staged-spawn acknowledgements and child-result events, asserts that one span per delegated agent takes its title and start from the first recorded spawn and its end from the first recorded return, that a repeated spawn for the same agent does not overwrite them, that a result naming no agent adds a return count without a span, and that an unmanaged session built from the identical saved records reports no delegation spans and no subagent activity events.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-090
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-073
+TITLE: Tool, provider and model breakdowns use recorded values only
+STATEMENT: Asserts that assistant tool-call blocks are tallied by recorded name in descending order with blank and absent names kept as one unattributed entry, that a tool-call block in a non-assistant record adds nothing, and that the per-name total matches the reported tool-call request count. Asserts that the recorded response model wins over the recorded request model, that a whitespace-only provider is reported as unattributed, that per-model groups reconcile to the session and assistant usage totals, that only saved assistant responses are retained per-response with their source line and timestamp, and that cost-estimation records are kept for every usage-bearing record including non-assistant ones.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-091
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-092
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-074
+TITLE: Run-level combination spans members without inventing totals
+STATEMENT: Asserts that combining two overlapping member sessions reports the earliest member start and the latest member end, that the resulting span is not the sum of the member spans, that response, tool-call, per-model and per-tool counts merge across the members, that usage fields no member recorded stay unreported instead of becoming zero, and that combining no sessions reports no span and no tool tallies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-093
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-075
+TITLE: Delegation tree binds only marker-matching saved transcripts
+STATEMENT: From a coordinator checkpoint with a root, two generations of children and a staged sibling, asserts the resolved tree reports each agent's parent, recorded call identifier, depth, kind, title, state and bound transcript key and revision, that a spawned agent roots its own subtree, that no tree is returned for a leaf, an unknown agent, a null marker or a marker naming another run, request or session, that a transcript whose marker names another run binds nothing, that two saved copies of the same agent are treated as ambiguous and bind nothing, that a receipt key not naming the parent's session does not redirect the link, that receipts for unknown children or other actions yield no tree, that recorded parentage cycles terminate, that an interrupted run reports interrupted for unfinished agents, and that a recorded result outcome is reported instead of the pending state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-094
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-076
+TITLE: Delegation tree fingerprint follows membership and state
+STATEMENT: Asserts that the delegation-tree digest is stable for the same ordered members and root state, and that it changes when a member is added or removed, when the member order changes, when a bound transcript revision changes, when an agent state changes, when the root state is supplied where it was absent, and when a member's transcript is absent rather than bound, and that the digest of an empty tree is encoded for embedding in a session cursor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-095
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-077
+TITLE: Terminal box frames parse only when complete and render literally
+STATEMENT: Registers the box-table rule as the transcript renderer does and asserts that a complete square frame renders exactly one table with the header row as column-scoped cells and the recorded body rows in document order, that rounded and double-line families, three columns and wrapped continuation lines parse, and that the table is emitted between surrounding paragraphs. Asserts that the block stays untouched text for a frame with no lower border, a border of another width or another family, a single column, a decorated or stroke-less top border, a missing closing corner, a header with no body row, a row with the wrong number of dividers or missing side bars, four-space indentation and a fenced block. Asserts that markup, links, images and scripts inside cells are emitted as escaped literal text with no inline parsing, that only the first row becomes column-scoped headers, and that wrapped terminal lines merge into one cell rather than splitting into extra cells.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-096
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-097
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-078
+TITLE: Refuse a module channel that is not properly keyed and shut it down on demand
+STATEMENT: In an isolated configuration, state and Pi session root under a temporary directory, with no real Pi or provider contacted, read the module key gate against a group-readable file, an empty file, a short file, an uppercase file, a non-regular file, a symlink and a valid private key. Assert only a private, owner-owned regular file holding exactly 64 lowercase hex characters is accepted and the key value never appears in any output. Then start the headless entry point with a world-readable key file and with a missing key file, asserting each exits with status 1 and a diagnostic naming the key requirement, and that a valid key starts the coordinator and a hub that is merely absent does not abort startup. Finally register successfully and shut the channel down deliberately, asserting retries stop so no further attempt reaches the hub.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-098
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-108
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-079
+TITLE: Keep the coordinator running through hub loss and apply each command once
+STATEMENT: Against a loopback stub hub, register, terminate the connection and assert FLOOR reconnects and re-registers while its coordinator keeps running; hold the hub silent past the handshake and liveness deadlines and assert each of an unanswered handshake, a silent connection and a transport error ends the connection and is retried rather than fatal. Then against a real NOC hub and a real headless FLOOR in a temporary root, replay one submit and one cancel after dropping the reply, assert the replay is resolved from durable command state to the recorded receipt without queueing or cancelling twice; kill FLOOR with SIGKILL while a run holds its only seat, assert the queued request survives, and after reconnect assert the interrupted run is reported interrupted rather than resumed and a replayed cancel is rejected as already settled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-101
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-098
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-080
+TITLE: Enforce the module frame contract and the bounded error contract
+STATEMENT: Against a stub hub sending crafted frames, assert a binary frame, undecodable bytes, a JSON scalar, a frame with neither id nor method, a wrong protocol version, a notification without an id and an event without a name each terminate the connection. Call a method FLOOR does not serve and assert -32601. Make an operation reject with an HTTP status, with a named error and with an unexpected error, asserting -32000 carrying that status with a generic message, -32001 naming the error, and -32603 respectively, with no path, stored message or absolute location disclosed. Make an operation return more than eight mebibytes and assert an oversized-result error without the payload, drop the connection with an operation in flight and assert the reply is discarded. Finally call the real hub straight into FLOOR, bypassing NOC's own validation, and assert every submission, cancellation, session-selection and monitoring violation answers status 400, or 404 for an unknown identifier.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-099
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-100
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-109
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-081
+TITLE: Correlate reverse requests and honour the notification grant
+STATEMENT: With a stub hub that grants or refuses notifications, routes requests to FLOOR and answers FLOOR's own requests, assert a routed submit, request-state, active-goal and cancel round-trips the identifiers and recorded receipts FLOOR was given; assert a state snapshot request is relayed and that a failing or unanswered request settles as a definite unavailable or unknown status instead of hanging; assert a routed floor.event reaches the owner with its name and data untouched while other notification methods are ignored; assert session invalidations and publishes leave FLOOR only while notifications are granted and are dropped without queueing when refused; and assert an in-flight reverse request settles when the link is lost.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-099
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-102
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-109
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-082
+TITLE: Serve session and active-goal views as present, empty or unavailable
+STATEMENT: Build a synthetic saved-session tree with a session that recorded no assistant response, one that recorded only a user request, one that recorded a usage-bearing response and two forming a managed run, and read the snapshot through a real coordinator dispatcher in a temporary state root. Assert the reported state, title and first-user-message fields, that the internal index revision is withheld from the row, and that unread flags follow the durable receipts. Read twice with unrelated transcript content changing in between and assert the row revision hash moves only when the summary, receipt, follow-up state, run rollup or goal context moves. Assert managed-run grouping, rollup revision and child identifiers are reported with no fabricated activity; assert an empty inbox is an empty view with no fallback transcript and a settled goal leaves the active list; and assert a disabled coordinator, an unavailable durable read state and a missing configuration each answer a definite unavailable error instead of an empty view, including through the real hub to a browser page.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-103
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-104
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-083
+TITLE: Validate session reads, transcripts and read receipts at the boundary
+STATEMENT: Against saved transcripts in a temporary Pi session root with a real durable read-receipt store, request transcripts with invalid pagination, tip, tier, ordering, error and usage flags, cursors, limits, windows, response selections and export selectors, with a repeated parameter, an unknown parameter, a malformed or unknown session key and no selection at all, asserting each is refused with a client error status before transcript state is touched, an unknown session is a definite not-found, and no error discloses stored content or an absolute path. Assert detail at several tiers, orderings and windows, an anchor at the first unread message, a continuation cursor, statistics, per-response usage and an export all match the saved transcript with a byte-identical summary. Mark one session read then the whole inbox, reload the views and assert unread state updates and persists, that marking the inbox clears every unread flag, and that no follow-up is accepted for a managed session or with missing, blank, oversized or malformed text, and no fallback transcript or subagent is created.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-106
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-084
+TITLE: Report the active configuration with grants and no secrets
+STATEMENT: With a fixture Pi host that answers the catalog probe and a temporary configuration root holding four agents, read the configuration through the module operation and assert the reported root agent and tool catalog version, the Pi version together with the catalog's probe time, each agent's identifier, root eligibility, model as a provider-qualified label or null, effective tool list, allowed subagents and skill grant reported as null when unbounded, the probed tools with the identifiers of the agents granting each one including a tool no agent is granted, and the probed skills with their granting agents. Assert a refresh request re-probes Pi and answers the same agent set, that an empty refresh flag is still treated as a refresh, and that a Pi host which cannot answer the probe reports the catalog and tool set as absent rather than invented while still answering with the configured agents and the skills found in the Pi profile.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-105
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-085
+TITLE: Raise session invalidations only while NOC is watching
+STATEMENT: With a saved-session tree in a temporary Pi session root and a counting invalidation sink, append, create and rename transcript and non-transcript files while monitoring is off and assert no invalidation is raised. Turn monitoring on, write again and assert at most one invalidation per hundred millisecond window and none for a non-transcript file; assert the switch is a boolean that is refused otherwise and is reported back in the result. Switch monitoring off and write again, asserting the watcher has stopped; close the session service, write a final time and assert nothing further is raised and the watcher, follow-up state and index are closed. Through the real hub, turn monitoring on against a real headless FLOOR, append a saved transcript and assert the invalidation reaches NOC over the module channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-107
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-086
+TITLE: Price usage only when the published rates cover the recorded tokens
+STATEMENT: Against an injected catalog and frozen clock, assert the sum for one record applies the prompt, completion, internal reasoning, cache-read, sub-hourly and hourly cache-write rates to exactly the matching token counts, that a published request fee is charged for every priced record, and that reasoning bills at the completion rate when no separate internal rate is published. Assert the provider identity rules: the codex account and the bare publisher prefix and the aggregator namespace are priced, a local provider naming another publisher or a model only published under its own namespace, an unlisted model, and a record without provider, model, or tokens are not, while a configured proxy is resolved under the recorded provider and model identifier. Assert the four configured aliases substitute only when the recorded identifier has no row, an exact catalog row wins over its alias, and an unconfigured dated identifier is not aliased. Assert that a missing uncached-input, output, cache-read or cache-write count, an image output, reasoning larger than output, an hourly write exceeding the total write, cache tokens whose tier is unpublished, and non-zero output without a reasoning split where reasoning bills separately are each left unpriced with no value, while a zero-output record and a record reporting its reasoning split stay priced, and that a proxy whose published target the catalog does not price yields neither a price nor a used proxy.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-110
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-087
+TITLE: Fetch, parse, expire and fail the OpenRouter price snapshot
+STATEMENT: Assert the catalog request is a body-less GET for the published models URL that forbids redirects and carries its own abort signal; that a payload without a `data` array, a non-array `data` value, an empty catalog, rows that are not objects or lack a usable identifier or pricing, rows missing the prompt or completion rate, and rates that are non-numeric, negative or blank each leave every estimate with no value, no priced record, no fetch time and no stale flag; that optional rates keep only numeric or non-blank numeric-text members while a published zero is kept and still prices; that a canonical slug is published only from a single regular row, is never inherited from a variant identifier, and is dropped when two regular rows claim it; and, on a controllable clock, that concurrent loads issue one request, an aged snapshot is served with a stale flag while a refresh is retried, a failed refresh keeps the previous prices for the retry-cooldown minute, and a response with an error status yields no estimate.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-112
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-088
+TITLE: Accept only an exact provider/model proxy map as the pricing baseline
+STATEMENT: Using a temporary configuration root, assert an absent baseline file yields an empty proxy map, that a document whose sole key is `proxies` yields exactly its pairs, and that a non-object document, a sibling top-level key, a non-object `proxies` member, an identifier without a provider or model part, an empty identifier part, a non-string or space-bearing target and truncated JSON each yield an empty map. Assert a loaded map substitutes the published identifier for the recorded provider and model and reports only the proxies the estimate actually used, reporting none when the same records are estimated without that map.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-111
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-089
+TITLE: Shape a Pi capability report without leaking resource paths
+STATEMENT: Assert tool entries keep first-occurrence order under a 128-entry cap, sort workflow tools first then by name, collapse whitespace, truncate a description at 4,096 characters, keep at most eight non-blank guidelines in report order, drop a non-array guideline list, report `null` for an oversized or non-object parameter schema, and expose only the lowercased source, scope and origin labels so no reported path appears anywhere in the serialized catalog. Assert only skill-sourced commands survive, a leading `skill:` is removed before the name is validated so malformed, traversal-shaped, over-length and unnamed commands are dropped, each survivor carries the `/skill:<name>` invocation, skills are name-ordered and capped, and a report whose `tools` or `commands` members are missing or not arrays yields an empty catalog rather than an error, alongside the reported Pi version and a finite probe time.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-114
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-090
+TITLE: Probe a live Pi child and the probe extension over a loopback socket
+STATEMENT: Against a scripted Pi child that answers the state query and reports one catalog frame to the socket named in its private options file, assert the probe returns the shaped tool and skill entries with the probing Pi version, that the child received the host resource flags plus offline, no-session and no-context-files and exactly one extension, the probe path, that its options file is mode 0600 and holds the allowed agents and tool descriptions, and that the temporary directory holding socket and options is removed once the probe returns. Assert a child reporting no tools, a child that exits before answering, and a missing executable each raise a host Pi diagnostic instead of a catalog. Against a stand-in Pi extension host, assert the probe extension registers exactly the workflow tools with the run's descriptions and the allowed agent identifiers widened into the delegation parameter, reports exactly one frame whose tool and command members carry only the fields the shaper consumes with only skill commands included, that the frame reshapes into a catalog carrying no Pi resource path, and that invoking a registered tool raises the no-host diagnostic; assert an extension host with no probe options file registers neither tool nor hook.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-115
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-118
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-091
+TITLE: Reuse one catalog probe per window and keep the last good report
+STATEMENT: Using a counting probe function, assert a fresh probe is reused within the cache window without another call, an explicit refresh starts one, concurrent refresh requests share a single probe and receive the same replacement catalog, and a probe that fails leaves the previously successful catalog in service without caching the failure, so a later successful probe replaces it and is itself cached.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-119
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-092
+TITLE: Scan a temporary Pi profile and close a grant to discovered directories
+STATEMENT: Using a temporary profile of disposable skill directories and a fixture-controlled profile location, assert discovery reports each usable `SKILL.md` with its name, whitespace-collapsed description, and the directory Pi would load; that an explicit skills directory replaces the whole layout while an agent-directory override still adds the shared `.agents` directory; that a directory holding its own skill document is not descended and hidden directories are skipped; that documents with unparseable frontmatter or a non-string name or description are omitted while carriage-newline frontmatter still parses; that one name is listed exactly once from the first directory the scan reached; and that an unreadable root yields an empty listing with the recursion bounded so the fifth level is never opened. Assert the same fixture grants close the skill set: an omitted list contributes no flag, an empty list contributes the no-skills flag alone, a grant contributes the no-skills flag plus the discovered directory of each named skill, a path, a miscased name, a padded name, or any undiscovered name raises the unknown-skill diagnostic, and an empty profile satisfies no grant.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-116
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-117
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-093
+TITLE: Refuse to start against a host Pi that cannot run or name a model
+STATEMENT: With `REFAINERY_PI_BIN` pointing at an absent executable, assert host discovery rejects with a diagnostic naming `REFAINERY_PI_BIN` and `PATH` and produces no host. With a scripted Pi that answers the version probe and the model query but reports no selected model and no `host.json` default model, assert discovery rejects with the no-default-model diagnostic, and that writing an explicit default model into the policy makes the same host discoverable with exactly that binding.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-113
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-094
+TITLE: Session excerpt flattening and clipping bounds
+STATEMENT: Two cases drive the session excerpt projection directly: the first passes a saved reply containing an ATX heading, a block quote, three bullet styles, an ordered list item, a fenced code block, a link, an image, and bold, underscore, strikethrough and code emphasis, asserting the exact flattened string, that no markup, remote URL, bracket-link syntax, or newline survives, that emphasis written with single markers and percentages stays verbatim, and that whitespace-only input yields an empty excerpt; the second asks for text of exactly the bound, one character over it, a cut landing inside an emoji, a pair that fits entirely below the bound, and a cut leaving trailing whitespace, asserting an unchanged result at the bound, a result whose length equals the bound ending in one ellipsis after non-ellipsis text, no lone surrogate anywhere in a clipped excerpt, the whole emoji kept when it fits, and whitespace dropped before the ellipsis.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-123
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-131
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-095
+TITLE: Saved response usage pages carry the transcript revision and no body text
+STATEMENT: Serves the statistics routes over loopback HTTP for a session with 52 saved responses and asserts the statistics summary reports the response count with usage totals marked unrecorded, that the first response-usage page holds 50 rows and names a next offset while the second holds 2 and null, that both pages share the summary's revision, that the union of the pages covers every saved response line exactly once, that no response or raw payload contains the saved reply text, the session title, or the working directory, and that malformed tier, negative and repeated offset queries are rejected before any transcript is read.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-129
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-096
+TITLE: Newline-terminated native records, damaged lines and header rejection
+STATEMENT: Writes synthetic JSONL in a temporary session root whose last record has no newline, whose damaged lines are a truncated object and a JSON array, and which contains blank and whitespace-only lines, then asserts the list row and detail see only the newline-terminated records, the in-flight tail is invisible until a newline is appended and appears once saved, exactly two records are reported unreadable at the activity tier and none at the goal tier with failures off, the published cursor matches the live cursor pattern, an empty file, a non-JSON file, a file without a session header, and a header without a session identifier or working directory are never listed, and removing a listed session's header makes its key serve nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-122
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-029
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-097
+TITLE: Managed marker validation, request linkage and duplicate child transcripts
+STATEMENT: Writes synthetic managed markers that differ only in version, session identifier, run type or agent type, plus a foreign custom entry type, and asserts the row stays unmanaged and untitled; then writes one valid marker carrying a request identifier with a staged spawn result and a rejected spawn result on the saved branch and asserts the row publishes exactly that marker, keeps the saved title while omitting the saved-name flag and both previews, publishes the goal card and the branch tips, refuses a follow-up target, and publishes a delegation only for the spawn whose saved result is staged, naming that agent with no bound transcript; against a coordinator checkpoint it then asserts a child transcript whose own marker omits the request identifier is never bound, one that carries it binds to the parent's detail with its session identifier and a transcript revision, a byte-identical copy of that child leaves the stale binding until the next refresh and then makes the binding ambiguous with the delegation counted missing and no combined usage, deleting the copy re-binds the single child, and a session marked with another run's identifier never contributes to the parent's combined usage or agent list.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-124
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-130
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-019
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-128
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-098
+TITLE: Follow-up safety and delegated transcript reconciliation
+STATEMENT: Asserts the follow-up target resolves to the session's own file and saved working directory for an ordinary session and returns 409 for a managed session, a relative working directory, a working directory containing a null byte, and a session with a damaged saved line; then, against a synthetic checkpoint and temporary transcripts, asserts a missing child transcript is reported missing and is not discovered again until the next refresh, that a refresh binds it and changes the statistics revision, that appending to the child and deleting the child each change the statistics revision, that a deleted child loses its agent key and reports its revision as gone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-127
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-130
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-019
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-099
+TITLE: Path-derived session keys and vanished session pruning
+STATEMENT: Moves one synthetic session file to another project directory and asserts it keeps listing under a new key while its former key returns 404 detail and a null revision, that the moved file's detail and revision serve normally, that moving it back restores the original key for the same underlying file identity, that deleting one session file prunes exactly that row while the other keeps serving, that deleting the session directory empties the list and serves nothing, and that an index rooted at a non-existent directory lists nothing and serves neither detail nor revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-125
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-126
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-100
+TITLE: Stable list rows, incremental refresh and disposable metadata rebuild
+STATEMENT: Uses the temporary native session fixture to assert two concurrent list calls resolve to identical rows, that a row's title comes from the saved session name for a managed session and from the first user message for an ordinary one while an unknown record type is projected verbatim rather than dropped, that appending records without a terminating newline leaves the cached row and title untouched until a newline makes them saved records, that one damaged line is reported as exactly one unreadable record, that a pinned tip still returns the entries it was taken with after later appends, that the row revision is the session file's own stat fingerprint, that closing and reopening the index on the same cache directory, and deleting that cache file, both rebuild identical rows from unchanged native files while the cache file is created private to the owner.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-126
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-021
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-048
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-101
+TITLE: Goal-only detail titles and suppressed list previews
+STATEMENT: Requests session detail at the goal tier for the managed and the ordinary fixture session over HTTP and asserts the managed response publishes the session's saved name as its title while carrying no prompt or answer preview, and that the ordinary session's goal-tier response publishes the untitled fallback instead of its conversational first message and no prompt preview, so list-only excerpts never reach a goal-only detail payload.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-042
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-123
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-102
+TITLE: Acknowledge queued intake through the dispatcher contract
+STATEMENT: With an in-memory coordinator and a real loopback listener, and the only provider seat held, the fixture submits a goal and asserts HTTP 202 with a null run ID and queued status, replays the retry key unchanged to receive the same request ID while a changed payload answers 409, cancels through the guarded POST and observes the committed cancellation, and reads the list, detail and status projections through the same contract.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-134
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-103
+TITLE: Fail intake and cancellation closed on a degraded store
+STATEMENT: With the coordinator store reporting a failed transaction, the fixture asserts intake answers 503 with the coordinator-write message and inserts nothing, a durable command answers 504, cancelling an unknown request answers 404 while a stored request answers 503 without its abort being signalled, and the active queue read fails closed with 503.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-141
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-104
+TITLE: Replay durable command receipts without reapplying them
+STATEMENT: The fixture replays an identical durable submit command and asserts the identical stored receipt and one queue record with its intake source stored, asserts a reused operation identifier with different content and a reused command identifier for another request are refused, and asserts a settled request rejects a new cancellation command.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-139
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-105
+TITLE: Retire every capability when the coordinator stops
+STATEMENT: The fixture stops a dispatcher holding a queued request and a provider seat, asserts repeated stop calls return the same promise and never report failure, that capacity, catalog, agent, host, follow-up, receipt, workflow, status and subscription reads answer nothing while intake answers 503, and asserts reopening the durable queue shows the accepted request still queued with no cancellation and no degraded flag.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-135
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-106
+TITLE: Withhold reader capability, execution state and secrets
+STATEMENT: The fixture reads every capability of a dispatcher whose runtime never opened and asserts each answers nothing with intake and cancellation rejected as 503, asserts a stored workflow checkpoint is projected without recovery state or native transcript paths while the store keeps them, and asserts the settings view reports a null host version and catalog, no probed tools, no agent instructions, a bodiless HEAD, and 503 for a configuration root the loader refuses.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-136
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-107
+TITLE: Reconcile an HTTP event stream from snapshot to scoped change
+STATEMENT: Against the app server's session event stream the fixture asserts HEAD answers 200 with the event-stream type and an empty body, a new list viewer receives one snapshot of listed sessions and active requests with a 180-unit title projection, a committed queue change arrives as a queue frame, and a keyed viewer receives only its own session availability frame.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-028
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-108
+TITLE: Answer one control frame per private socket connection
+STATEMENT: On a Unix socket in a temporary directory the fixture asserts the socket is created with mode 0600, that submit and cancel frames report the same rejections as HTTP and an unknown status reads null, that unknown commands and non-object, array, text and empty frames are rejected with their fixed messages, that only the first frame of a connection is answered, and that against a live coordinator a goal is accepted, reported and cancelled over the channel.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-142
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-109
+TITLE: Validate session reads before any state is touched
+STATEMENT: Against real native session fixtures the fixture asserts a validated key answers 200 while an unsupported tier, order, error or usage filter, a non-numeric, out-of-range or duplicated offset, an unknown parameter and a malformed or over-parameterized stream key each answer 400, that an unknown 64-hex key and a malformed key answer 404, and that the statistics and per-response routes validate their parameters the same way.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-144
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-110
+TITLE: Exercise the browser follow-up composer across send and navigation
+STATEMENT: In Chromium verify that Send starts disabled, an entered draft survives a view update and a failed send, and Send is disabled while the request is held open. Check the literal request body, successful clearing on retry, and the hidden composer on pinned and managed views.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-052
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-111
+TITLE: Render and expand projected transcript cards
+STATEMENT: In the detail fixture expand and collapse a long reply, display the usage and tool result cards, and assert that a wrapped terminal table cell retains its literal angle-bracket text. Check the formatted reply and successful tool output when selected by the transcript controls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-053
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-054
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-097
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-112
+TITLE: Use detail order tier and branch controls in Chromium
+STATEMENT: Select descending order and confirm the latest card is first. Select the alternate saved branch and check that its reply replaces the previous reply, then use the tier selector on that branch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-056
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-113
+TITLE: Apply transcript filters and transfer focus after paging
+STATEMENT: In the filtered detail fixture confirm hidden replies are absent. From a focused Load more button, load an older page and check that focus lands on the first added card.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-056
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-057
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-114
+TITLE: Reconcile saved detail changes in a live browser
+STATEMENT: Append fixture replies and check that the ascending view displays its live tail and the descending view prepends the newest card without changing the tier selection. Check that a saved session rename appears in the heading.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-058
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-115
+TITLE: Preserve reading position during live prepends
+STATEMENT: With a selection held and the latest card above the viewport, append a new reply. Verify the earlier card remains attached, the viewport compensates for the insertion, and the New messages action focuses the new reply when activated.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-058
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-059
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-116
+TITLE: Check narrow session pages and the follow-up composer
+STATEMENT: At 375 CSS pixels assert the list and detail pages do not scroll horizontally and that the follow-up textarea and Send button occupy the same row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-078
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-117
+TITLE: Browse a linked child transcript and observe its run-statistics update
+STATEMENT: Open the child transcript in the managed detail fixture, check focus moves into its transcript and page older child replies. Append a child reply and confirm the aggregate reported cost updates; a tier change can hide the child card without changing the aggregate.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-093
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-094
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-118
+TITLE: Render activity totals and distinct delegation marks
+STATEMENT: Check the activity chart tooltip counts and rose mark, then verify the managed fixture renders three delegation groups with separate spawn lanes and one completed span and return mark.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-166
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-119
+TITLE: Present recorded statistics and pricing caveats in the browser
+STATEMENT: Verify the fixture's statistics headline, token mix and cache-rate label, and confirm the managed fixture keeps its recorded cost distinct from an unavailable price estimate and explains the unavailable estimate.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-165
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-120
+TITLE: Recompute displayed run totals from the selected statistics scope
+STATEMENT: In the managed fixture select the single-session scope and then the run scope, checking that each displays its expected recorded-cost total. Confirm that the ordinary branch switch does not restrict statistics to the selected branch's records.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-093
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-121
+TITLE: Mark opened and refreshed session revisions as read
+STATEMENT: Observe the read request when opening a session, then refresh the latest view after a saved change and confirm the unread indicator clears.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-055
+  ROLE: Verifies
