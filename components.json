@@ -41,6 +41,7 @@
       "tests/session-read-state.test.mjs",
       "tests/session-rollup.test.mjs",
       "tests/session-statistics.test.mjs",
+      "tests/time-bound.test.mjs",
       "tests/tool-only-rounds.test.mjs",
       "tests/web-requests.test.mjs"
     ]

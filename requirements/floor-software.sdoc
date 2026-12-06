@@ -1543,3 +1543,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-041
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-177
+TITLE: Validate, store, and echo the goal time bound on every intake path
+STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, NOC HTTP intake and the NOC CLI shall accept an optional goal time bound of 2h, 4h, 8h, or unbound and reject any other value before entering or dispatching to the coordinator. The coordinator store shall persist the bound with the request, defaulting an omitted bound to 8h, include it in retry-key identity and the durable submit receipt, and return it in the acceptance, request summaries, and the steering-status projection together with remaining budget and expiry-trigger state. The NOC Goal Desk form shall offer the four values with 8 hours preselected, carry the choice into the saved retry, and show each active goal's bound, remaining budget, and expired-wrapping-up state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-076
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-178
+TITLE: Measure the run budget from seated phases and wrap up once on expiry
+STATEMENT: A new workflow checkpoint shall record a wall-clock budget derived from the request's bound, and no budget for an unbound goal or a checkpoint saved before this feature. The budget clock shall accumulate only while at least one prompted phase holds a provider seat, starting at the first prompted phase and surviving restarts through the persisted active interval. While executing, the coordinator shall compare each run against its budget and, when elapsed, initiate the RF-SYS-075 Wrap up procedure exactly once through the workflow with a recorded time-bound trigger and skip-unstarted handling, without cancelling, aborting, or force-settling the request. A run already wrapping up, unbound, budgetless, or terminal shall never be triggered again.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-076
+  ROLE: Refines

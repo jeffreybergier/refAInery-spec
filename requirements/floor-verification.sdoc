@@ -1379,3 +1379,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-055
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-122
+TITLE: Carry the goal time bound through intake, storage, projections and the Goal Desk
+STATEMENT: In tests/time-bound.test.mjs assert the coordinator stores an omitted bound as 8h, accepts only 2h, 4h, 8h and unbound, and raises a retry conflict when only the bound changes, and that upgrading a v3 database adds the column with the 8h default. In tests/web-requests.test.mjs assert HTTP intake rejects invalid bounds and forwards the selected one, acknowledging the stored value; tests/noc-hub-integration.test.mjs and tests/host-pi.mjs assert acceptance and request-state projections carry the bound. In NOC, tests/intake.test.mjs asserts forward-only validation of the four accepted values and tests/desk.test.mjs asserts the form submits the selection and the active-goal row shows the bound with remaining budget.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-177
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-123
+TITLE: Time the run budget from seated phases and expire into a single clean wrap-up
+STATEMENT: In tests/time-bound.test.mjs drive the workflow budget directly: an unseated run never expires; the clock starts at the first seated phase, accumulates only seated time across begin/end transitions, and persists the active interval to the checkpoint. Assert the dispatcher's expiry pass initiates Wrap up exactly once with a recorded time-bound trigger plus skip-unstarted handling, repeats never re-trigger and never settle the request, a previously accepted GOAL Desk wrap-up is left untouched without any expiry trigger, and unbound runs and pre-feature checkpoints without a budget are never timed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-178
+  ROLE: Verifies
