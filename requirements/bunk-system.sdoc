@@ -1,0 +1,57 @@
+[DOCUMENT]
+TITLE: refAInery BUNK system requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-068
+TITLE: Support contacts through the existing PIM store
+CATEGORY: Functional (contacts)
+STATEMENT: BUNK shall let the user browse, search, read, create, edit, and delete contact cards through the configured contact interface, preserving address-book identity and multiple values for addresses and communication handles. For the existing iCloud setup it shall reuse the neverest store and the cardamum write path. If MESS uses BUNK contacts to identify participants, it shall do so through NOC authorization; associating a contact with a provider handle shall not merge or reroute the underlying conversations.
+VERIFICATION: Use two address-book fixtures with overlapping contact identifiers. Search by email and name, create and edit a card with multiple handles, and delete a fixture card. Verify changes are made through the contact interface in the correct book. If contact lookup is enabled for MESS, verify it goes through NOC and that messaging identities remain distinct.
+EVIDENCE: Planned — no BUNK contacts verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-069
+TITLE: Support calendars through the existing PIM store
+CATEGORY: Functional (calendar)
+STATEMENT: BUNK shall let the user browse calendars and agendas, view events, and create, edit, and delete events through the configured calendar interface. It shall preserve calendar identity, time zone, all-day status, and recurrence, including series versus instance scope where supported. For the existing iCloud setup it shall reuse the neverest store and the calendula write path.
+VERIFICATION: Use fixtures for two calendars with a recurring event, an exception, and an all-day event. Verify agenda expansion and time-zone handling, edit one occurrence without affecting the series where supported, and confirm management actions affect only the selected calendar.
+EVIDENCE: Planned — no BUNK calendar verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-078
+TITLE: Manage a private photo library
+CATEGORY: Functional (photos)
+STATEMENT: BUNK shall let the user import, browse, search, view, organize, export, and delete photos in a private library. It shall preserve the original image and its available capture metadata. Removing a photo from an organizational grouping shall not delete it from the library; library deletion shall be a separate, explicit action. Receiving a photo attachment in MESS shall not automatically add it to the library.
+VERIFICATION: Import photos with known capture dates, browse and find one by date, organize it into a grouping, and export it. Verify the exported original and capture metadata are preserved, removing it from the grouping leaves it in the library, and explicit deletion removes only the selected library item. Receive a photo attachment in a MESS fixture and verify that it does not appear in the library without an import.
+EVIDENCE: Planned — photo storage, provider, and synchronization technology are undecided.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-079
+TITLE: Protect private BUNK data and actions at the NOC boundary
+CATEGORY: Non-functional (access control)
+STATEMENT: BUNK shall expose contact, calendar, and photo data and actions only through NOC. Client access to BUNK data and actions shall require PAT authentication under RF-SYS-071. Access by other refAInery modules shall remain subject to NOC authorization. Operational diagnostics shall not include private records, photo content or metadata, or provider credentials.
+VERIFICATION: On a PAT-protected NOC listener, verify that absent or invalid credentials cannot read contacts, view agenda entries, retrieve photo thumbnails or originals, or change any of those records. Verify that an authorized client can perform the same actions, that an unauthorized module cannot look up contacts, and that diagnostics omit fixture content and credentials.
+EVIDENCE: Planned — no BUNK access-control verification yet.

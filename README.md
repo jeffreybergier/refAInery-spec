@@ -36,17 +36,24 @@ apply to the intentionally public COMMS output on GitHub Pages.
 ## Planned modules
 
 [`requirements/planned-modules.sdoc`](requirements/planned-modules.sdoc)
-reserves one system requirement each for **MESS** (private messaging), **REC**
-(news, video, and other non-personal media), and **COMMS** (public publishing
-via GitHub Pages). These are scope placeholders, not implemented modules; the
-NOC rule for inter-module communication applies to all three.
+defines the scope of **MESS** (email and chat), **BUNK** (contacts, calendars,
+and personal photos), **REC** (news, video, and other non-personal media), and
+**COMMS** (public publishing via GitHub Pages). The NOC rule for inter-module
+communication applies to all four.
 
-[`requirements/mess-system.sdoc`](requirements/mess-system.sdoc) expands the
-MESS placeholder (`RF-SYS-052`) into provider, content, synchronization,
-storage, privacy, and PIM requirements. The iMessage adapter uses `imsg`
-directly on the Mac, without a myMessages dependency. The LINE adapter choice
-(ENIL or another integration), cache budgets, and offline client writes are
-not fixed by this draft.
+[`requirements/mess-system.sdoc`](requirements/mess-system.sdoc) expands
+`RF-SYS-052` into chat and email requirements. Like a ship's mess hall, MESS
+is where conversations happen. The iMessage adapter uses `imsg` directly on
+the Mac, without a myMessages dependency. The LINE adapter choice (ENIL or
+another integration), cache budgets, and offline client writes are not fixed
+by this draft.
+
+[`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
+`RF-SYS-077` into requirements for the private side of the ship: address books,
+calendars, and a personal photo library. Contacts and calendars retain their
+existing requirement IDs (`RF-SYS-068` and `RF-SYS-069`) and iCloud integration
+paths. Photos attached to email or chat stay in MESS; they do not enter the
+BUNK library automatically. No photo backend has been selected.
 
 ## FLOOR system requirements
 

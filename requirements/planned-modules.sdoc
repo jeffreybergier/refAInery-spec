@@ -26,11 +26,11 @@ ELEMENTS:
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-052
-TITLE: MESS — Private messaging
+TITLE: MESS — Email and chat
 CATEGORY: Functional
-STATEMENT: MESS shall provide a single place for the user to read and send private messages across configured messaging services.
-VERIFICATION: Configure two messaging service fixtures. Verify that the user can read incoming conversations from both in MESS and that a reply goes to the originating service and conversation.
-EVIDENCE: Planned — LINE, iMessage, and Beeper illustrate the intended experience; no specific service integration is committed by this requirement.
+STATEMENT: MESS shall provide a single place for the user to read and send communications across configured email and chat services. Contact cards, calendars, and personal photo libraries are managed in BUNK; images attached to communications remain part of MESS.
+VERIFICATION: Configure an email fixture and two chat service fixtures. Verify that the user can read incoming communications from each in MESS and that a reply goes to the originating account and conversation.
+EVIDENCE: Planned — no unified MESS verification yet; see RF-SYS-059 and RF-SYS-067 for service requirements.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-053
@@ -47,3 +47,11 @@ CATEGORY: Functional
 STATEMENT: COMMS shall publish refAInery information designated for public release, including operating specifications and other public information, through GitHub Pages.
 VERIFICATION: Publish a designated public operating specification and an informational page to a test GitHub Pages site. Verify that both are accessible without signing in and that a fixture not designated for public release is absent from the published site.
 EVIDENCE: Planned — no COMMS verification evidence yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-077
+TITLE: BUNK — Contacts, calendars, and personal photos
+CATEGORY: Functional
+STATEMENT: BUNK shall give the user a private place to manage contact cards, calendars and events, and a personal photo library. Email and chat remain in MESS. Personal records and photos shall not be included in REC or published through COMMS by default.
+VERIFICATION: Provide a contact, an appointment, and a personal photo fixture. Verify the user can find and manage each in BUNK and that none appears in REC or the public COMMS output by default.
+EVIDENCE: Planned — BUNK is defined by its requirements; no BUNK implementation verification yet.
