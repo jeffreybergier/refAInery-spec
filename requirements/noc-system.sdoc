@@ -105,6 +105,14 @@ VERIFICATION: With an empty PAT store, use the loopback listener to list and sub
 EVIDENCE: NOC tests/intake.test.mjs exercises the HTTP boundary; FLOOR tests/host-pi.mjs exercises durable cancellation through the PAT-free listener against a real fixture coordinator.
 
 [SYSTEM_REQUIREMENT]
+UID: RF-SYS-073
+TITLE: Assign production NOC endpoints to distinct ports
+CATEGORY: Non-functional (deployment boundary)
+STATEMENT: In the production tailnet deployment, Tailscale Serve shall expose NOC to tailnet clients over HTTPS on TCP port 443, with no port 80 listener required. It shall forward only to the separate PAT-protected NOC web backend, which shall bind to IPv4 loopback and whose upstream port may be configured independently. The PAT-free NOC web listener of RF-SYS-072 shall bind to 127.0.0.1:8000 and shall never be exposed by Tailscale Serve or another network proxy. NOC's authenticated module hub shall bind to 127.0.0.1:8001; FLOOR shall connect to that hub rather than open a separate listener in headless mode. Additional module-specific listeners, if needed, shall be assigned distinct ports starting at 8002 and remain private by default. This port plan does not constrain isolated test or preview deployments.
+VERIFICATION: In production, verify that a tailnet client reaches the NOC Goal Desk at the HTTPS hostname without a port suffix and that a request without a PAT is rejected. Verify that the upstream is PAT-protected and bound to IPv4 loopback, that only a host-local connection can reach the PAT-free listener on port 8000, and that remote requests cannot access it through the tailnet endpoint. Verify that the module hub binds only to IPv4 loopback on port 8001 and accepts the authenticated FLOOR connection there. Inspect the listener inventory for additional module port assignments.
+EVIDENCE: Planned — verify after the production port cutover.
+
+[SYSTEM_REQUIREMENT]
 UID: RF-SYS-002
 TITLE: Accept goals through web and local CLI
 CATEGORY: Functional
@@ -188,7 +196,7 @@ EVIDENCE: FLOOR baseline: Software verification RF-SWT-FLOOR-013 covers server b
 UID: RF-SYS-028
 TITLE: Start local by default and expose network access only by explicit bind
 CATEGORY: Non-functional (deployment boundary)
-STATEMENT: Without a bind override, NOC's PAT-protected web listener shall bind to IPv4 loopback only. With explicit 0.0.0.0 configuration, reachable IPv4 clients shall be able to view sessions, submit and cancel on that listener only after authentication under RF-SYS-071 and subject to the HTTP request checks. The dedicated local listener defined by RF-SYS-072 shall remain bound only to IPv4 loopback in either configuration.
+STATEMENT: Without a bind override, NOC's PAT-protected web listener shall bind to IPv4 loopback only. Where the deployment permits a direct network bind, explicit 0.0.0.0 configuration may expose that listener; reachable IPv4 clients shall be able to view sessions, submit and cancel only after authentication under RF-SYS-071 and subject to the HTTP request checks. The production tailnet deployment shall use the loopback upstream of RF-SYS-073 instead. The dedicated local listener defined by RF-SYS-072 shall remain bound only to IPv4 loopback in every configuration.
 VERIFICATION: Start without a bind override; assert loopback connects and a non-loopback address cannot connect. Restart with the network bind. From a non-loopback address, verify an unauthenticated client cannot list sessions, submit, or cancel; then authenticate with a valid PAT and verify all three actions work.
 EVIDENCE: FLOOR baseline: RF-SYST-012 and RF-SWT-FLOOR-041 cover legacy bind behavior. Standalone FLOOR's unauthenticated path does not verify NOC authentication.
 
