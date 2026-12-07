@@ -711,7 +711,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-007
 TITLE: Return to the parent session with the child's report
-STATEMENT: Run one native goal whose parent delegates to a child that finishes with a distinctive report. Assert the run produces two native Pi sessions, one per agent, that the parent is not re-run from scratch, and that the parent's next provider exchange contains the configured return-to-parent guidance, the child's exact saved report and the parent's own earlier history before the goal completes.
+STATEMENT: In tests/host-pi.mjs, run one native goal whose parent delegates to a child that finishes with a distinctive report. Assert the run produces two native Pi sessions, one per agent, each bound to the same request and run, that the parent is not re-run from scratch because its next provider exchange still carries its earlier tool history, and that same exchange carries the configured return-to-parent guidance and the child's exact saved report before the goal completes.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -720,7 +720,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-008
 TITLE: Refuse tools and children outside the run's grants
-STATEMENT: Run a root and a child configured with different tool grants and compare the tool lists presented on each agent's provider calls. Attempt a delegation to a kind outside the caller's allowlist and an action naming a tool the active agent was not granted, asserting both are rejected, that no child instance is allocated and no child session is created, and that the run's recorded agents are unchanged by the rejected calls.
+STATEMENT: Partial. In tests/host-pi.mjs a root and a child configured with different grants present different tool lists on their provider calls. In tests/agent-tree.test.mjs the assembled workflow rejects a delegation kind outside the caller's allowlist and an action naming an ungranted tool, and the run's recorded agents stay at one after every rejection. Unverified: the same two rejections driven through the native entry point over a live provider call.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-011
@@ -729,7 +729,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-009
 TITLE: Settle only on a standalone structured terminal action
-STATEMENT: In one native run, first return a batch pairing a terminal goal submission with a shell command that would leave a sentinel file and assert the sentinel is absent and no assignment settles. Then return free-form prose and assert the phase continues rather than finishing the request. Finally return a valid standalone terminal action and assert the acknowledged action, and not a further inference in that phase, advances the run to completion.
+STATEMENT: In tests/host-pi.mjs one native run first returns a batch pairing a terminal goal submission with a shell command that would leave a sentinel file and asserts the sentinel is absent and no assignment settles. Then return free-form prose and assert the phase continues rather than finishing the request. Finally return a valid standalone terminal action and assert the acknowledged action, and not a further inference in that phase, advances the run to completion.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -738,7 +738,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-010
 TITLE: Resume an ordinary Pi session in place from a web follow-up
-STATEMENT: Seed an ordinary native session and a coordinator-managed session. Send a literal multiline follow-up to the ordinary session, assert it continues the same transcript in the directory saved in that session, that a second send while the first is active conflicts, and that the follow-up never enters the coordinator queue. Assert a follow-up addressed to the managed session is refused with 409.
+STATEMENT: Partial. In tests/host-pi.mjs a seeded ordinary native session receives a literal multiline follow-up over HTTP; the same transcript continues in the directory saved in that session, a second send while the first is active conflicts with 409, and the session list never grows another entry. The same file asserts a follow-up addressed to a coordinator-managed session is refused with 409. Unverified: observing the coordinator queue itself, which is only inferred from the unchanged session list.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-014
@@ -747,7 +747,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-011
 TITLE: Keep read receipts ahead of later saved revisions
-STATEMENT: With two saved sessions, assert both are unread, mark one read over HTTP and then mark all listed sessions read, checking the list after each action. Reopen the receipt store and rebuild the disposable session index, then append a native record to one transcript and assert only that session turns unread again while the compared revision stays out of the session view.
+STATEMENT: In tests/session-read-state.test.mjs, with two saved sessions assert both are unread, mark one read over HTTP and then mark all listed sessions read, checking the list after each action and confirming the compared revision never appears in the session view. Reopen the receipt store, rebuild the disposable session index from a second empty cache directory, then append a native record to one transcript and assert only that session turns unread again while its saved read time is unchanged.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-018
@@ -756,7 +756,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-012
 TITLE: Serve loopback by default and the network only by explicit bind
-STATEMENT: Start without a bind override and assert the service answers on loopback, reports local access after a restart, and stops answering a non-loopback address. Restart with the explicit network bind and, from a non-loopback address, list sessions, submit a goal and cancel it without credentials. Start the entry point with a hostname, an IPv6 literal or another address and assert startup fails with a diagnostic naming the two accepted binds.
+STATEMENT: Partial. In tests/control-surface.test.mjs start the native entry point with another address, a hostname, an IPv6 literal and an empty value, and with invalid ports, asserting each attempt fails with a diagnostic naming the two accepted binds and never reports listening, then start it with 127.0.0.1, with 0.0.0.0 and with no configured bind and assert only the bind policy passes. In tests/pi-session-index.test.mjs the same page, session list and session detail are served identically on a loopback bind and on an explicit 0.0.0.0 bind, read from a non-loopback alias address with no credentials. Unverified: the running service stopping answers on a non-loopback address after a restart back to the default bind, and submitting then cancelling a goal from a non-loopback address.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-028
@@ -765,7 +765,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-013
 TITLE: Keep the coordinator control socket private and refuse unsafe paths
-STATEMENT: Listen on the default control path and assert the listening entry is a socket with mode 0600 in a directory owned by the service user with no group or other access, then complete one submit request through that socket. Start the launcher separately with a group-accessible control directory and with a regular file at the control path, asserting startup fails in both cases and the file is not replaced.
+STATEMENT: In tests/control-surface.test.mjs listen on a control path and assert the entry is a socket with mode 0600, then complete one submit request and an unknown command through that socket, one JSON frame per connection. Start the real default-path launcher with a group-accessible service directory and assert it refuses with a privacy diagnostic and creates no entry, and with a regular file at the default control path inside a private directory and assert it refuses to replace it and leaves the file untouched.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-030
@@ -783,7 +783,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-015
 TITLE: Reject extra live streams and follow-ups beyond the ceilings
-STATEMENT: Register 64 session event streams against one event service and assert the next connection receives 503 without a snapshot, then close two streams and assert two new connections are admitted. Hold four gated follow-up reservations and assert a fifth returns 503 without starting a process, then let the held children close and assert a later follow-up is admitted.
+STATEMENT: In tests/live-stream-cap.test.mjs register 64 session event streams against one event service and assert the next connection receives 503 without a snapshot, then close two streams and assert two new connections are admitted. In tests/followup-cap.test.mjs hold four gated follow-up reservations and assert a fifth returns 503 without starting a process, then let the held children close and assert a later follow-up is admitted.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-035
@@ -792,7 +792,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-016
 TITLE: Rebuild the session list and receipts from native history
-STATEMENT: Record the session list, a transcript response, the native file bytes and the read state for two sessions. Remove the disposable session index while keeping the native transcripts and the coordinator state, then list again and compare session keys, titles and detail against the recorded baseline, assert the transcript content still comes from the unchanged native file, and assert the recorded read state still applies.
+STATEMENT: In tests/session-read-state.test.mjs record the session list, a session detail response, the two native transcript byte contents and the read state after marking every session read. Delete the whole disposable session index directory while keeping the native transcripts and the receipt store, then list again from a fresh empty cache and compare session keys and titles against the recorded baseline, assert both native files are byte-for-byte unchanged, assert the rebuilt detail entries equal the recorded ones, and assert each session stays read with its original read time.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-036
@@ -801,7 +801,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-017
 TITLE: Stop startup before intake on invalid configuration
-STATEMENT: Start the native entry point with invalid catalog inheritance and, separately, with a malformed runtime file. Assert each attempt exits nonzero with a diagnostic identifying the invalid input and never reports that it is listening, so neither the HTTP nor the local control interface opens and no queued work is admitted.
+STATEMENT: Partial. In tests/inheritance.test.mjs start the native entry point with invalid catalog inheritance, an undeclared tool grant and an uninjectable prompt tool, asserting each attempt exits 1 with a diagnostic naming the invalid input and never reports that it is listening, so no interface opens and no queued work is admitted. The malformed runtime file case is verified only at configuration load in tests/runtime-config.test.mjs. Unverified: a native entry-point run whose runtime file is malformed.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-037
@@ -810,7 +810,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-018
 TITLE: Serve only the routed pages, assets and detail keys
-STATEMENT: Fetch both supported pages and their assets, then request unknown paths, retired dashboard paths, raw and percent-encoded traversal outside the public routes, and application files. Assert every one of those is a 404 that leaks no private file contents, assert only a valid session key resolves to the detail page, and assert an unsupported method returns 405 with the allowed methods while a HEAD request returns metadata without a body.
+STATEMENT: In tests/server.test.mjs fetch both supported pages and their assets, then request unknown paths, retired dashboard, asset, preview and reference paths, raw and percent-encoded traversal outside the public routes, and application files. Assert every one of those is a 404 that leaks no private file contents, assert only a valid 64-character session key resolves to the detail page while a malformed key is 404, and assert an unsupported method returns 405 with the allowed methods while a HEAD request returns metadata without a body.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-042
