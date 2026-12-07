@@ -132,6 +132,63 @@ RELATIONS:
   VALUE: RF-SW-NOC-009
   ROLE: Verifies
 
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-010
+TITLE: Refuse an absent or unknown PAT on every protected surface and end revoked streams
+STATEMENT: In tests/session-feed.test.mjs assert that the session pages, the session assets, the session list, the browser event surface and the sync surface each answer 401 for an absent credential and for an unknown one before any content or operation, that a credential carried in the sync cursor parameter is refused as 401 rather than treated as a cursor, then authenticate one client through the login route and assert that revoking its token in the same snapshot ends its open browser stream and refuses its next list while a second PAT keeps seeing the same user state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-011
+TITLE: Relay each defined control-socket type and refuse an unframable command before dispatch
+STATEMENT: In tests/intake.test.mjs drive one raw frame per connection against the real control listener and assert roots, requests and request-state call exactly their own FLOOR module method with the request identifier relayed, that a type outside the intake table, a state read without a request identifier and a durable command without an operation identifier are answered 400 with zero module calls, that two newline-terminated frames on one connection and trailing bytes after the newline are refused as 400 and 401 respectively, that an empty line and a non-object frame are refused as 401, that an unterminated frame is never answered and that a frame over the body limit is dropped without a reply while the next valid command is still served.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-012
+TITLE: Serve each sync client from its own saved cursor on one ordered feed
+STATEMENT: In tests/session-feed.test.mjs give two clients separate persistent stores and separate PATs, start each from its own snapshot and saved cursor, and assert that after the state moves each receives only the changes after its own cursor in feed order with no gap across the transition to live delivery including a deletion, that a client which lost a change before saving its projection is served that change again from its saved cursor and converges with the other client, and that a cursor older than the retained feed produces an explicit reset followed by a fresh resuming snapshot which then continues from its new cursor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-010
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-013
+TITLE: Answer the credential check before any session content, operation or route match
+STATEMENT: In tests/session-operations.test.mjs assert over a real NOC web listener that the transcript detail, statistics and response-page routes, the settings view, the session list, the pages, the assets and both event surfaces answer 401 with a Bearer challenge for an absent credential and for an unknown one with nothing dispatched to the module hub, that a PAT in a query parameter and an unknown query parameter are refused as 401, that a repeated transcript view parameter is refused as 400 rather than resolved to a wider view, and that a malformed session identifier and an undefined route are 404 rather than a partial match.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-014
+TITLE: List goals and read durable request state on the PAT-free listener alone
+STATEMENT: In tests/intake.test.mjs start both listeners on one hub and assert the local listener lists active goals, answers one goal's detail row rather than the whole list and relays a durable command state read without a credential, dispatching each to its own FLOOR module method, while the same three reads on the protected listener answer 401 with a Bearer challenge and dispatch nothing, and that a request identifier outside the route grammar is not routed to FLOOR at all.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-015
+TITLE: Authenticate pages, assets, APIs and live streams against one PAT snapshot
+STATEMENT: In tests/intake.test.mjs assert that one PAT snapshot is read for the whole protected listener rather than once per surface, that pages, assets, status, roots, goal intake, the settings view, the session list and transcript statistics all answer 401 for an absent and for an unknown bearer token with nothing reaching the module hub, that a token revoked in that snapshot stops being served on the next request, and that revocation also ends an already open sync stream instead of leaving it serving live state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-002
+  ROLE: Verifies
+
 [SYSTEM_TEST]
 UID: RF-SYST-020
 TITLE: Exercise the PAT-free loopback and protected listeners end to end (partial)
@@ -167,23 +224,23 @@ RELATIONS:
 
 [SYSTEM_TEST]
 UID: RF-SYST-023
-TITLE: Distinguish unavailability, authoritative rest state, and independent client cursors (partial)
-STATEMENT: In tests/session-feed.test.mjs exercise three client boundaries over NOC's real HTTP listener. Assert a connected module with no transcripts returns a genuine empty list while a disconnected module and a failed module scan each return their own 503 on both the list route and the live event route with no empty projection offered, and that recovered state is read back from the module. With a protocol-level peer on NOC's real module hub, terminate the peer while its state moves on and assert a reopened stream presents the authoritative state at rest instead of last known rows. Give two clients separate persistent stores and separate PATs, start each from its own snapshot and cursor, and assert each receives only the changes after its own cursor in feed order through the transition to live delivery including a deletion, that a client which lost a change before saving replays it from its saved cursor and converges with the other client, and that a cursor older than the retained feed produces an explicit reset with a fresh resuming snapshot. PARTIAL evidence: the module side is a fixture implementing the module protocol rather than an assembled FLOOR, so no accepted FLOOR work continues across the outage.
+TITLE: Distinguish a genuine empty list, a lost module and a failed scan at the HTTP boundary (partial)
+STATEMENT: In tests/session-feed.test.mjs exercise NOC's own web listener over real HTTP and assert a connected module that reports no transcripts returns a genuine empty session list while its event surface is still offered with a 200 HEAD, that disconnecting the module turns both the list route and the live event route into 503 naming the missing module with no sessions field in the body, that a failed module scan is reported with its own 503 text distinct from the lost-connection text, and that state served again after recovery is read back from the module. PARTIAL evidence: the module side is a fixture implementing the module protocol rather than an assembled FLOOR, so the obligation that accepted FLOOR work continue while NOC cannot see it is not exercised.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-050
   ROLE: Verifies
-- TYPE: Parent
-  VALUE: RF-SYS-051
-  ROLE: Verifies
 
 [SYSTEM_TEST]
 UID: RF-SYST-024
-TITLE: Gate NOC mutations on credentials and request integrity at the HTTP boundary (partial)
-STATEMENT: In tests/intake.test.mjs assert over a real NOC web listener that cancellation without a PAT is 401, that a bad Host, a foreign Origin, a mismatched request-integrity header and a cross-site fetch context are each 403, that a non-JSON body is 415 and an empty operation identifier is 400, with none of them reaching the module interface, and that a valid same-origin request is dispatched once with its operation identifier and returns the acceptance. In tests/session-operations.test.mjs assert the same guards on the session follow-up route and that a conflict detail from the module is relayed while a lost relay is reported as an unknown outcome. PARTIAL evidence: only the authentication and request-integrity part of the client-interface obligation is exercised, and the receiving side is a fixture hub rather than an assembled FLOOR.
+TITLE: Gate web cancellation on a PAT and on the full request-integrity matrix (partial)
+STATEMENT: In tests/intake.test.mjs assert over a real NOC web listener that cancelling a goal without a PAT is 401, that a bad Host, a foreign Origin, a mismatched request-integrity header and a cross-site fetch context are each 403, that a non-JSON body is 415 and an empty operation identifier is 400, with none of them reaching the module interface, and that a valid same-origin request is dispatched exactly once with its request and operation identifiers and returns FLOOR's acceptance. PARTIAL evidence: only the cancellation route of the three mutations this obligation names is exercised here, the follow-up route is exercised by RF-SYST-036, and the receiving side is a fixture hub rather than an assembled FLOOR, so a cancellation that really stops accepted work is not observed.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-071
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-029
   ROLE: Verifies
 
 [SYSTEM_TEST]
@@ -223,4 +280,73 @@ RELATIONS:
   ROLE: Verifies
 - TYPE: Parent
   VALUE: RF-SYS-051
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-031
+TITLE: Carry every request, reply and update between two modules through NOC (partial)
+STATEMENT: In tests/floor-hub.test.mjs connect a second module to NOC's real module hub alongside FLOOR and assert a peer presenting the wrong credential cannot connect at all, that a request from one module is relayed to the other under the granted method name with its params unchanged, that the reply returns to the requesting module under its own identifier, that events published in both directions arrive only at the granted recipient and that an event or a call outside the grant is refused with 403 or delivered nowhere, while NOC's own update reaches a module on the same connection, and that with NOC's hub closed neither module can reach the other. PARTIAL evidence: both peers are protocol fixtures rather than assembled product modules and the hub exposes no storage, so the obligation's inspection of configured interfaces and shared resources for a bypass outside NOC is not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-032
+TITLE: Identify the module protocol version and reject an incompatible one before any operation (partial)
+STATEMENT: In tests/floor-hub.test.mjs assert that NOC offers only the refainery.module.v2 subprotocol, names it back to a peer that offers several versions, and refuses an upgrade that names no version at all, that an offer of the previous version or of a foreign subprotocol is refused with 400 before any module operation is applied, that a peer must complete the registration request before any other frame is honoured, and that the defined contract answers a minimal JSON-RPC 2.0 request with a result, answers a request that carries params it does not take and a method it does not serve with a single defined error under the same identifier, and keeps the channel usable afterwards. PARTIAL evidence: the peer is a protocol fixture rather than an assembled FLOOR, and the obligation's requirement that the interface contract itself document methods, payloads, errors and delivery guarantees is documentation rather than executable behaviour, so only the version identification and rejection clauses are exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-033
+TITLE: Let either peer request and publish while a reply is outstanding (partial)
+STATEMENT: In tests/floor-hub.test.mjs hold NOC's own request unanswered on a live module connection and assert that a module-initiated request completes over the same connection while NOC waits, that a module-initiated session-changed update reaches NOC while the reply is held, that NOC's own live update reaches the module in the same window, and that the held reply still resolves once the module answers, so neither direction has to wait for the other; the companion assertions in the two-module scenario show the same holds while a reply to a NOC request is outstanding in both directions. PARTIAL evidence: the peers are protocol fixtures rather than assembled FLOOR and NOC modules, so the obligation's live updates carrying real FLOOR session state are exercised as protocol frames only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-047
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-034
+TITLE: Present the authoritative state at rest to a view reopened after the module is lost (partial)
+STATEMENT: In tests/session-feed.test.mjs connect a protocol-level FLOOR peer to NOC's real module hub, open a live view, then terminate the peer while the module's own state moves on so the change is never delivered live, and assert the disconnected window reports unavailability rather than last known rows or an empty list, that the reopened read view carries the module's post-outage state rather than a merge with the pre-outage rows, and that the first frame of a reopened stream is a fresh baseline rather than a replay of missed live updates. PARTIAL evidence: the peer is a protocol fixture rather than an assembled FLOOR, so no accepted FLOOR work is running across the outage and the obligation that a FLOOR run continue untouched is not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-035
+TITLE: Resume two clients from their own saved cursors on one feed (partial)
+STATEMENT: In tests/session-feed.test.mjs give two clients separate persistent stores and separate PATs over NOC's real HTTP listener, start each from a snapshot at its own cursor, let the shared state move between their reconnects, and assert the older client receives the intervening changes plus the newest one in feed order while the newer client receives only the change after its own cursor, that both receive a deletion committed during catch-up in order and converge on the authoritative state, that a client which lost a change before saving its projection reconnects with its prior saved cursor and is served that change again to converge with the other client, and that an expired cursor produces an explicit reset with a fresh snapshot and a cursor that can resume. PARTIAL evidence: the state source is a fixture projection rather than an assembled FLOOR, so the obligation that the reconciled feed reflect work FLOOR accepted during the outage is exercised by RF-SYST-028 rather than here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-036
+TITLE: Gate the web session follow-up on credentials and request integrity (partial)
+STATEMENT: In tests/session-operations.test.mjs assert over a real NOC web listener that the follow-up POST is refused for an absent PAT, a foreign Origin, a cross-site fetch context, a wrong or empty request-integrity header and a non-JSON body, and for malformed, non-string, over-fielded and empty bodies, with none of them reaching the module hub, and that an admitted prompt is relayed verbatim as a session operation answered 202 while a conflict detail from the module is passed through unchanged and a lost relay is reported as an unknown outcome. PARTIAL evidence: only the credential and request-integrity part of the client-interface obligation is exercised on this route and the receiving side is a fixture hub rather than an assembled FLOOR, so a follow-up that really starts work in FLOOR is not observed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-029
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-037
+TITLE: Relay each session read operation without widening its view or skipping its read receipt (partial)
+STATEMENT: In tests/session-operations.test.mjs assert over a real NOC web listener that transcript detail, transcript statistics and the response page are each relayed as their own session operation with the key and the query string reaching FLOOR unchanged so NOC cannot widen a tier or drop a paging cursor on the way through, that an unavailable module is named rather than answered with an empty transcript or statistics page and that a session error keeps FLOOR's own wording and status, that marking one session read and marking every listed session read are both relayed as the same operation with and without a session key, that a read receipt is refused as a read-only route, and that the settings view answers a HEAD probe with headers only, reports an absent module as unavailable before any settings body, and relays the live configuration with no-store. PARTIAL evidence: NOC's relay boundary only; the tier filtering, grouping and pagination, the durable read receipt and the configuration FLOOR reports all live behind a recording module-hub stub rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-018
   ROLE: Verifies
