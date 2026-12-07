@@ -127,3 +127,33 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-045
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-013
+TITLE: Authenticate every module peer and gate the connection on the versioned protocol
+STATEMENT: The NOC module hub shall accept a module peer only when the upgrade carries the distinct bearer credential assigned to its role, shall answer an unknown role with 404, an absent or mismatched credential or a browser Origin header with 401, and a missing or incompatible protocol offer with 400, each before a WebSocket session exists, and shall name the selected protocol version back to a peer that offers several versions. A second peer claiming an already connected role shall be refused with 409, and a peer shall complete the registration request before any other frame is honoured, so a refused or unregistered peer becomes no module and has no operation applied.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-014
+TITLE: Enforce per-route method and event grants between modules
+STATEMENT: NOC shall hold inter-module route grants as explicit per-peer lists of allowed method and event names and shall deny every route not listed, including routes between two authenticated and registered peers. A call outside a grant shall be answered with a route-denied error under the caller's own request identifier without the call reaching the target module, an event published outside a grant shall be delivered to no module, and NOC's own calls and updates shall keep reaching modules on the same connections.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-015
+TITLE: Refuse an inconsistent startup configuration and bind the module hub to loopback
+STATEMENT: NOC shall refuse to start unless it is configured with a readable private module key file, valid and distinct ports for the module hub, the PAT-protected web listener and the PAT-free local web listener, a paired TLS key and certificate whenever TLS is configured, and a complete vault and control-socket configuration, and the local web listener shall refuse to bind when asked for the same port as the protected listener. The module hub shall listen only on the IPv4 loopback interface at the configured module port.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-073
+  ROLE: Refines

@@ -56,7 +56,8 @@
       "tests/floor-hub.test.mjs",
       "tests/intake.test.mjs",
       "tests/session-feed.test.mjs",
-      "tests/session-operations.test.mjs"
+      "tests/session-operations.test.mjs",
+      "tests/startup.test.mjs"
     ]
   }
 }

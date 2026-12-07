@@ -350,3 +350,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-018
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-016
+TITLE: Gate module peers on credential, protocol version and registration before any operation
+STATEMENT: In tests/floor-hub.test.mjs assert that an upgrade without a credential or with a wrong one is refused 401, that an upgrade carrying a browser Origin is refused 401, that an offer of an incompatible or a foreign subprotocol and an offer that names no version are refused 400, that a peer offering several subprotocols is told the negotiated refainery.module version it selected, that a second peer claiming the already connected FLOOR role is refused 409 while the incumbent keeps serving, that an unregistered peer that sends an operation is dropped and applied nothing, and that no refused or unregistered peer becomes a module in the hub's status.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-013
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-017
+TITLE: Deny inter-module calls and events outside the route grants
+STATEMENT: In tests/floor-hub.test.mjs connect a second module to the hub under an explicit route grant and assert that a peer without its own credential cannot connect, that a granted call is relayed to the target under the granted method name with its params unchanged and its reply returns under the caller's identifier, that a call outside the grant is answered with a 403 route-denied error and does not reach the target, that events published outside a grant arrive at no module while granted events arrive only at the granted recipient, that NOC's own updates still reach a module on the same connection while a reply is held, and that with the hub closed neither module can reach the other.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-014
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-018
+TITLE: Refuse an inconsistent startup configuration and bind the hub to the IPv4 loopback only
+STATEMENT: In tests/startup.test.mjs run the real main.js with a synthetic environment and assert that a missing module key file or an invalid module port refuses startup, that a missing vault configuration or a TLS key file without its certificate refuses startup with the invalid-configuration failure, and that a local web port shared with the PAT web listener refuses startup with the distinct-ports failure, each before any vault read or listener bind. Assert the local web listener refuses the protected listener's port before binding anything, and that the module hub's only listening IPv4 socket per the kernel socket table is on 127.0.0.1 while its loopback endpoint answers. PARTIAL evidence: the synthetic ports stand in for the production port assignments of RF-SYS-073, so the Tailscale Serve topology and the fixed 8000/8001/8012 production ports are not exercised here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-015
+  ROLE: Verifies
