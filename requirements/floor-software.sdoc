@@ -1561,3 +1561,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-076
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-179
+TITLE: Carry accepted steering into every unfinished agent's next model turn
+STATEMENT: A steering command accepted for a running, non-cancelled managed request shall be checkpointed durably under its operation identity before acknowledgement, and a repeated identical command shall replay the stored receipt without targeting agents twice. Acceptance shall record per-agent delivery state for the root and every descendant assigned at that moment: agents already completed, skipped, or interrupted are excluded; agents without a begun prompted phase are excluded from wrap-up as skipped; every other target starts pending. The host adapter shall offer the pending instructions to a worker at its next steering request without interrupting an in-flight tool call or bypassing capacity limits, and shall mark delivery confirmed only when the worker's model input actually carries the instruction; a worker acknowledgement alone shall not confirm it. An agent that settles, is skipped, or errors before receiving the instruction shall be recorded not-delivered. Steering entries are bounded per request, and steering state is projected to the Goal Desk as per-agent delivery states.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-074
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-180
+TITLE: Persist a wrap-up action, skip unstarted work, and preserve it through recovery
+STATEMENT: A wrap-up request shall be accepted only for a running, non-cancelled managed request with a live task, replayed by its operation identity, and checkpointed before acknowledgement together with its targets: unfinished descendants without a begun prompted phase shall be marked skipped and not-delivered rather than fabricated as child submissions, and every other unfinished agent shall receive the standing wrap-up instruction. Acceptance shall refuse further delegation, and a waiting root shall resume with the submitted child reports, skip notices, and the instruction. Wrap-up state shall survive compatible recovery without reviving skipped work; wrap-up shall not interrupt in-flight tools, mark the job cancelled, or count as a goal submission, and existing deadlines and failure handling shall still apply.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-075
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-181
+TITLE: Attribute recorded harness interventions per agent and run by kind
+STATEMENT: The statistics projection shall count managed harness interventions per agent and per run by recorded kind, distinguishing final-report reminders, progress-check prompts, and rejected outcome submissions, and shall distinguish a rejection caused by a response reaching its output token limit from other rejection reasons when known. Counts shall derive from recorded event identity and type, never from matches on prompt or transcript wording. (No implementation or test exists yet; this requirement records the obligation in software terms until the statistics work lands.)
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-057
+  ROLE: Refines

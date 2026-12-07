@@ -1682,3 +1682,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-138
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-153
+TITLE: Deliver desk steering across a live tree and report per-agent delivery (partial)
+STATEMENT: In tests/host-pi.mjs steer a live managed run with a running child holding an in-flight tool, a capacity-queued sibling, and their waiting root: assert acceptance is replayed identically, conflicting content is refused with 409, targets start pending and end delivered only when the instruction reaches the model context, a new branch assigned after acceptance never sees the instruction, and a turn that settles before delivery is reported not-delivered. Runs under npm run test:extended with a host Pi and NOC; skipped otherwise. PARTIAL evidence: the delivery mechanism is exercised end to end, while the checkpointed target bookkeeping is observed through the Goal Desk projection rather than the store directly.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-179
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-154
+TITLE: Skip unstarted work on wrap-up and preserve it across restart (partial)
+STATEMENT: In tests/host-pi.mjs request Wrap up while children are queued or staged and another delegation is in handoff: assert the running branch receives the instruction without interruption, unstarted children are skipped without fabricating submissions, further delegation is refused, the waiting root resumes with real child reports and skip notices, and the wrap-up state survives a coordinator restart without reviving skipped work. Runs under npm run test:extended with a host Pi and NOC; skipped otherwise. PARTIAL evidence: recovery compatibility is exercised through the covered restart scenarios only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-180
+  ROLE: Verifies
