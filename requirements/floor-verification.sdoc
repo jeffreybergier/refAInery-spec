@@ -1475,3 +1475,48 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-006
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-130
+TITLE: Project the workflow checkpoint without execution-only state
+STATEMENT: In tests/web-requests.test.mjs store a run checkpoint carrying a recovery hint, receipts and an agent with a native transcript path, then read the dispatcher workflow view and assert the status and agent status survive while the recovery hint and transcript path are absent, the stored checkpoint still reports the recovery version, and an unknown run id yields nothing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-137
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-131
+TITLE: Offer per-session and bulk read controls on the session list
+STATEMENT: In tests/browser-sessions.mjs count the unread badges on the visible rows and in the list status, filter to one session, use its own Mark-read control and assert the unread badge and the control both disappear for that row, then use Mark all read and assert no unread badge remains, the bulk control is no longer shown, and the sessions stay read after a reload.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-063
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-132
+TITLE: Retry an unconfirmed web goal with the saved payload and key
+STATEMENT: In tests/browser-sessions.mjs submit a goal whose acknowledgment fails, reload the page, reopen the form and assert the goal text was restored, then press Retry Submission and compare the two server-side submissions to show the prompt, root agent and priority are identical, so the stored retry key carried the unchanged retry across the reload.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-066
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-133
+TITLE: Cancel an active goal from its own row
+STATEMENT: In tests/browser-sessions.mjs wait for the queued fixture goal in the Active Goals region, assert it is absent from the session list because no root session exists yet, press its Cancel control, assert the row reports acceptance and then detaches, with the dispatcher asserting the cancellation carried that row's request id.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-065
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-134
+TITLE: Close the live session stream while the page is unavailable
+STATEMENT: In tests/browser-sessions.mjs observe the server-side session event stream: opening the list connects, hiding the page closes the stream and a rename saved while hidden is not applied, becoming visible again opens a new stream that delivers it, and on a detail page pagehide closes the stream so a reply saved while away is absent until a persisted pageshow reconnects and shows it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-060
+  ROLE: Verifies
