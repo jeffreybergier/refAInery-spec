@@ -15,6 +15,7 @@
       "tests/config-view.test.mjs",
       "tests/control-surface.test.mjs",
       "tests/coordinator-state.test.mjs",
+      "tests/dispatch-lifecycle.test.mjs",
       "tests/extension-workflow.test.mjs",
       "tests/fake-pi.mjs",
       "tests/followup-cap.test.mjs",

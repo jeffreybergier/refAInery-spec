@@ -1637,3 +1637,48 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-145
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-148
+TITLE: Render active goals from queue state and keep newer queue events over stale refreshes
+STATEMENT: In tests/browser-ui.test.mjs load the real home-page scripts into a vm context with a DOM stub and a scripted fetch, and assert an accepted goal renders its title, state, root agent and priority while its root session is absent and gains an Open session link bound to the managed root session once listed, and that a queue event newer than an in-flight HTTP refresh survives the late stale response.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-064
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-149
+TITLE: Track an accepted web goal to its session or settled status without claiming a transcript
+STATEMENT: In tests/browser-ui.test.mjs open the goal dialog against a scripted host catalog and enabled coordinator, submit a goal, and assert the confirmed submission closes the dialog, clears the form, and shows acceptance text that claims no transcript; then assert the tracked goal offers its root session link when the managed session is listed, and reports its settled status with no indexed session otherwise.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-067
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-150
+TITLE: Label every response with the anti-sniffing and no-referrer defaults (partial)
+STATEMENT: In tests/server.test.mjs request the home page, an asset, its HEAD metadata, an unknown path, a method rejection, a dispatch-less submission, and a foreign-origin submission from the bare server factory and assert every response carries X-Content-Type-Options nosniff and Referrer-Policy no-referrer, including the answers produced by rejections. PARTIAL evidence: the reader-collaborator, receipt-store, follow-up, live-source, catalog-cache wiring and listener hook registration clauses are exercised indirectly by the session-viewer fixtures and teardown, not asserted as wiring.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-143
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-151
+TITLE: Launch, seat, claim, and retire accepted work through the shared scheduler (partial)
+STATEMENT: In tests/dispatch-lifecycle.test.mjs drive the real RequestDispatcher with an in-memory coordinator, a real ProviderScheduler, and a fake host Pi that fails on first use, and assert an accepted record launches exactly one task, a repeated identical submission launches no second task, the record waits unclaimed while its provider seat is held with the seat accounted as waiting, and on seat release the run settles as a startup failure, the task retires, and the seat is released. PARTIAL evidence: the agent tree is entered but settles against the unusable fake host, so prompt admission and model-call behaviour are not exercised here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-140
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-152
+TITLE: Gate startup on host discovery and profile skills (partial)
+STATEMENT: In tests/dispatch-lifecycle.test.mjs start the real RequestDispatcher against a scripted fake Pi executable: a granted profile skill missing from the fixture profile refuses startup with the unknown-skill diagnostic, intake stays closed, and no coordinator store is opened; with the configuration restored, startup succeeds and the catalog, settings, and status surfaces report the discovered host version, default model, and active agent configuration. PARTIAL evidence: the browser routes are checked through the dispatch accessors they serve from, not over HTTP.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-138
+  ROLE: Verifies
