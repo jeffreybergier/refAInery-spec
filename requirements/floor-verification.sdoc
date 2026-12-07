@@ -1520,3 +1520,120 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-060
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-135
+TITLE: Redirect legacy fragments only for valid session keys
+STATEMENT: In tests/browser-ui.test.mjs load the standalone session page scripts in a vm with a DOM stub, assert the empty fragment never redirects at startup, set a valid 64-character lowercase hexadecimal fragment and assert the redirect helper reports it and replaces the location with the shared detail-path builder's URL, then set malformed, uppercase, short and long fragments and assert none of them redirect.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-168
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-136
+TITLE: Forward the signal, parse success and report failures in browser JSON reads
+STATEMENT: In tests/browser-ui.test.mjs call the browser JSON read helper with a stubbed fetch and an AbortSignal, assert the parsed payload is returned and the caller's signal reaches fetch, then assert an unsuccessful response with a JSON error body throws that message and one without an error field throws the fixed fallback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-169
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-137
+TITLE: Render recorded activity time or stay silent on missing values
+STATEMENT: In tests/browser-ui.test.mjs render a recorded instant through the shared time helpers and assert the text equals the local date rendering with an ISO datetime attribute on a time element, then render missing, null, empty and invalid values and assert both the time text and the datetime attribute stay absent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-170
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-138
+TITLE: Assign generated browser text through textContent only
+STATEMENT: In tests/browser-ui.test.mjs build an element from a markup-bearing payload through the shared element helper and assert the payload lands verbatim in textContent, no markup sink property such as innerHTML or outerHTML exists on the node, and a null text leaves the element empty.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-173
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-139
+TITLE: Label managed and ordinary session kinds distinctly
+STATEMENT: In tests/browser-ui.test.mjs build the session-kind badge for both kinds and assert the texts Managed and Pi with the shared kind class on both and the managed class only on the managed badge, then assert the served stylesheet carries separate differing declarations for the base kind and the managed variant.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-174
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-140
+TITLE: Reconcile list snapshots and updates by key and ignore stale refreshes
+STATEMENT: In tests/browser-ui.test.mjs apply snapshots and stream updates to the loaded session list through a stubbed fetch and assert visible rows sort newest first with a session-key tie-breaker, a snapshot is treated as the complete set, upserts and removals apply by key, a list refresh whose request started before a newer snapshot is ignored, and with no newer traffic the same response is applied.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-062
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-141
+TITLE: Report failed list refreshes and allow retry
+STATEMENT: In tests/browser-ui.test.mjs fail a session-list refresh and assert the error message appears in the list status region, the loaded marker is cleared and the refresh control is re-enabled, then let the retry succeed and assert the marker returns and the failed snapshot is replaced.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-171
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-142
+TITLE: Filter session rows by case-insensitive substring intersected with view and unread filters (partial)
+STATEMENT: In tests/browser-ui.test.mjs filter a synthetic session set through the shared filter helper and assert case-insensitive substring matches on titles, directories and prompt, answer and managed objective previews, that the search intersects the unread-only filter, and that the managed and Pi views keep only matching units. PARTIAL evidence: the assertions cover the filter semantics; row reuse, per-row detail links and focus restoration during list replacement are not exercised here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-061
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-143
+TITLE: Declare the session list page shell
+STATEMENT: In tests/page-shell.test.mjs read the served session list page and its stylesheet and assert the declared language, UTF-8 encoding, viewport, dark colour scheme and page title, the suppressed implicit favicon request, the skip link targeting the real main region with off-screen-until-focused styling, and the scripting-required notice present in the document itself.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-162
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-144
+TITLE: Bound the configuration report dialog by the viewport (partial)
+STATEMENT: In tests/page-shell.test.mjs read the session list page and stylesheet and assert the configuration report lives in its own dialog opened from the Settings control, with a width and height bounded by the viewport, internal overflow scrolling, and tool schema blocks that wrap and scroll within the report. PARTIAL evidence: the assertions cover the declared dialog and its styles; the click that opens the dialog in a live browser is not exercised here.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-172
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-145
+TITLE: Keep the standalone dialogs within the viewport (partial)
+STATEMENT: In tests/page-shell.test.mjs read the session list page and stylesheet and assert both the goal and configuration dialogs declare a width bounded by the viewport with calc-based remainders and a dimming ::backdrop rule, and that the configuration dialog scrolls overflow within itself. PARTIAL evidence: the assertions cover the declared dialog rules; the goal dialog carries no overflow-scroll rule of its own and live rendering of the backdrop was not exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-176
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-146
+TITLE: Report the active configuration without instructions or credentials (partial)
+STATEMENT: In tests/config-view.test.mjs serve the settings route from the real server factory against a synthetic configuration root with no dispatch and assert the report carries the active root, tool catalog version, each agent with its model binding, tool grant, delegation grant and root eligibility, the probed host fields staying null without a host, and entries limited to the declared settings fields so agent instructions and credential slots never appear. PARTIAL evidence: with no dispatch the host probe and tool list are unexercised; the report is checked for the declared fields only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-145
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-147
+TITLE: Answer HEAD settings probes with headers and report unreadable configuration as 503
+STATEMENT: In tests/config-view.test.mjs send a HEAD request to the settings route of the live server and assert a 200 with an empty body, then request the same route from a server factory given an unreadable configuration root and assert the failure is reported as 503 rather than replaced by defaults.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-145
+  ROLE: Verifies
