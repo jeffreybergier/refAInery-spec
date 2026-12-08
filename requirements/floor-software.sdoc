@@ -1588,3 +1588,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-057
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-182
+TITLE: Discover offered thinking levels and expose the agent catalog
+STATEMENT: FLOOR shall probe the host Pi once per bound model at startup, recording the thinking levels the model offers and the host's default level for it, and shall freeze both into the resolved model catalog. An agent configured with a thinking level its bound model does not offer shall fail resolution before any session starts. The floor.roots projection shall expose the agent catalog — id, name, resolved model binding, offered levels, default level, configured level, and delegation edges — so intake clients can offer only the levels each bound model actually provides. A model that cannot be probed shall be exposed without levels, and clients shall offer no choice for it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-080
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-183
+TITLE: Accept, validate, persist, and apply per-request thinking overrides
+STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, and NOC HTTP intake shall accept an optional map from agent kind to thinking level. FLOOR shall reject a kind not reachable from the selected root or a level the bound model does not offer before acceptance, persist the canonical map with the request and include it in retry identity, and apply each resolved level as the session's startup thinking level for that run only, leaving the configured default untouched for other requests. An intake path that cannot frame the map shall reject before dispatch rather than forwarding a partial command. NOC shall shape-validate the map and relay it unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-080
+  ROLE: Refines

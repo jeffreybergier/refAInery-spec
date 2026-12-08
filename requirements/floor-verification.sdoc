@@ -1700,3 +1700,48 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-180
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-155
+TITLE: Expose the agent catalog with per-model thinking levels through floor.roots
+STATEMENT: In tests/noc-hub-integration.test.mjs drive floor.roots through the NOC hub and assert the exposed agent catalog lists each catalog agent with its resolved model binding, offered thinking levels, default level, configured level when any, and delegation edges, and that an agent bound to an unprobed model is exposed without levels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-182
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-156
+TITLE: Probe host Pi per bound model and validate configured levels at resolution
+STATEMENT: In tests/host-model-discovery.test.mjs start the real HostPi against a scripted fake Pi that reports different level sets per model, and assert one probe per bound model freezes the offered levels and default into the resolved model, an unprobeable binding is exposed without levels, and an agent configured with a level its model does not offer fails resolution with a diagnostic naming the agent and level.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-182
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-157
+TITLE: Validate, persist, and retry-identify intake thinking overrides on every path
+STATEMENT: In tests/web-requests.test.mjs, tests/cli-intake.test.mjs, and tests/dispatch-lifecycle.test.mjs assert HTTP intake accepts a valid kind-to-level map, canonicalizes and persists it with the request, and includes it in retry identity; rejects a kind unreachable from the root or a level the bound model does not offer with 400 before dispatch; the CLI --thinking-levels flag forwards the parsed map over the control socket and rejects malformed pairs; and a conflicting retry with a different map is refused while an identical retry replays the stored receipt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-183
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-158
+TITLE: Launch host Pi sessions with the resolved thinking level
+STATEMENT: In tests/host-adapter.test.mjs assert the host adapter launches the host Pi with --thinking set to the agent's resolved thinking level and omits the flag when no level is resolved, so the model's own default applies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-183
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-159
+TITLE: Inherit and schema-validate the configured agent thinking level
+STATEMENT: In tests/inheritance.test.mjs assert a configured thinking level inherits to child agents like the model binding, a child can override it, and an unknown level is rejected by schema validation before the agent loads.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-182
+  ROLE: Verifies

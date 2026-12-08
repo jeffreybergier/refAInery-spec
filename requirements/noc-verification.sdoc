@@ -377,3 +377,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-015
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-019
+TITLE: Relay thinking overrides and render per-kind Goal Desk choices
+STATEMENT: In tests/intake.test.mjs assert NOC intake accepts a valid kind-to-level map, relays it to FLOOR unchanged, and rejects malformed maps with 400 before dispatch. In tests/desk.test.mjs assert the Goal Desk renders one dropdown per agent kind reachable from the selected root in catalog order, preselects configured, model-default, or medium-when-offered levels, retains operator choices across refreshes and root switches, submits the choices as the override map, and restores them for a submit retry after a lost response.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-016
+  ROLE: Verifies

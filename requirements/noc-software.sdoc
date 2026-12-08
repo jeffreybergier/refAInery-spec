@@ -157,3 +157,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-073
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-016
+TITLE: Offer per-agent thinking choices on the Goal Desk
+STATEMENT: The Goal Desk shall derive the spawnable agent tree from the selected root agent through the FLOOR agent catalog and present one thinking-level choice per reachable agent kind the catalog offers levels for, preselecting the configured or model default and never offering a level the bound model does not provide. The operator's choices shall survive page refreshes and root switches for kinds that stay reachable, ride along on the submitted override map and in the saved retry, and be disabled while a command outcome is unknown. NOC intake shall shape-validate the override map and relay it to FLOOR unchanged. The Goal Desk shall present the intake form and active goals as a compact two-panel layout.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
