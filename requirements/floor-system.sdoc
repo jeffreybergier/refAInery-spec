@@ -247,3 +247,59 @@ CATEGORY: Functional (reasoning control)
 STATEMENT: FLOOR shall discover, for every model bound to a configured agent, the thinking levels the host Pi offers for that model and the model's default level, and shall expose them with the agent catalog, including each agent's delegation edges, to every intake client. Agent configuration shall be able to declare a startup thinking level that inherits like the model binding and shall be validated against the discovered levels before any session starts. Every intake path shall accept an optional per-request override mapping agent kinds to thinking levels, shall reject a kind unreachable from the selected root or a level the bound model does not offer before acceptance, shall persist the canonical map with the request and include it in retry identity, and shall apply each resolved level when starting that agent's session without changing configured defaults for other requests. The NOC Goal Desk shall present a thinking-level choice per reachable agent kind, preselect the configured or model default, retain the operator's choices across refreshes and retries, and offer levels the bound model does not provide never.
 VERIFICATION: Probe a host Pi that reports different level sets per bound model and assert the catalog exposes exactly those sets and the agent's configured or default level; assert a configured level the model does not offer fails resolution. Submit overrides through HTTP, the control socket CLI, and the NOC channel: assert valid maps persist and reach the session launch flag, unreachable kinds and unavailable levels are rejected before dispatch, and a lost-acceptance retry carries the same map. Assert the Goal Desk renders one dropdown per reachable kind, preselects defaults, retains choices, and submits the map.
 EVIDENCE: RF-SWT-FLOOR-155 through RF-SWT-FLOOR-159 and RF-SWT-NOC-019.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-081
+TITLE: Acknowledge a delegation without blocking its parent
+CATEGORY: Functional
+STATEMENT: A spawn_agent call shall be acknowledged to the model with a durable receipt that names the staged child and promises that the caller will be notified with an agent_returned event when that child finishes. Acknowledging a delegation shall not prompt the caller again, acquire or hold a provider seat on the caller's behalf, or wait for the child to be admitted or to settle, and the caller's prompted phase shall still end after the spawn round. A repeated call under the same call identity with unchanged arguments shall return the stored receipt without staging another child, and the same identity with changed arguments shall be rejected.
+VERIFICATION: Script a spawn round against a gated provider and assert the receipt is returned in the same tool round that requested the spawn, that no further provider call is made by the caller for that child, and that the caller's phase ends after the round as before. Repeat the identical call and assert one staged child and the same receipt; repeat it with a changed goal and assert rejection. Assert the caller holds no seat while its child is queued.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verification RF-SWT-FLOOR-160 and RF-SWT-FLOOR-161 carry the receipt shape, the non-blocking acknowledgement, and the call-identity rules; no coverage exists yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-082
+TITLE: Show an agent the live state of the agents it spawned
+CATEGORY: Functional
+STATEMENT: FLOOR shall offer every agent a read-only model tool that reports the live state of the direct children that agent spawned: each child's instance identifier, agent kind, title, lifecycle status of staged, ready, running, waiting, completed, interrupted or skipped, whether a report from that child has already been delivered to the caller, the child's remaining branch wall-clock budget when that child has a budget, and the child's objective. The tool shall be authorized by the bound session and active agent, shall list only the caller's own direct children, and shall not disclose a sibling, a descendant of those children, another agent's children, or the caller's own parent. Reading the roster shall not change workflow state, shall not prompt the model, and shall consume no provider seat beyond the phase the caller already holds; it shall be safe to call repeatedly, and an agent with no children shall receive an empty roster rather than an error.
+VERIFICATION: Spawn two children from one parent and read the roster while one is staged, one is running, and one has settled; assert each field, that the delivered flag flips only after that child's report reaches the caller, and that remaining budget appears only for a budgeted child. Read the roster from a child and assert it cannot see its sibling, its own descendants' siblings, or its parent. Call the tool twice with unchanged state and assert an identical result and no state change, call it from an agent with no children and assert an empty roster, and call it from an unbound session and assert rejection.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verifications RF-SWT-FLOOR-162 and RF-SWT-FLOOR-163 carry the roster fields and its branch scope; no coverage exists yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-083
+TITLE: Return each child to its parent as it settles
+CATEGORY: Functional
+STATEMENT: Refining the delivery timing that RF-SYS-010 states, when any one child settles as complete, failed, blocked, timed out or skipped, FLOOR shall deliver an agent_returned lifecycle event to that child's parent carrying that child's report, and shall not hold the parent for a sibling that has not settled. When several reports became ready while the parent was away, FLOOR shall coalesce them into one delivery ordered by spawn order. The woken parent shall be free to delegate again, to read its roster, or to submit its own goal, and only its own acknowledged submission shall settle the request.
+VERIFICATION: Spawn three children and let the first settle while the others are still running; assert the parent is resumed with the first child's report and without the others', and that it can spawn again or submit. Let two more settle while the parent waits for a seat and assert one coalesced delivery in spawn order. Assert a slow sibling's delay does not postpone the first delivery.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verifications RF-SWT-FLOOR-164, RF-SWT-FLOOR-165 and RF-SWT-FLOOR-170 carry per-child delivery, coalescing and the compatible result shapes; the existing batch-barrier coverage in RF-SWT-FLOOR-025, RF-SWT-FLOOR-068 and RF-SYST-019 still describes the superseded timing.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-084
+TITLE: Admit a woken parent only through the shared scheduler
+CATEGORY: Non-functional (resource use)
+STATEMENT: An agent_returned delivery shall be a readiness signal only. A woken parent shall acquire a provider seat through the shared per-provider scheduler at its request's priority, in arrival order within that priority, exactly like any other waiting phase; it shall not preempt a running phase, overtake an earlier waiter of the same or a higher priority, or be admitted because a child finished. A parent waiting for its children shall issue no model request and hold no seat, and a child settling shall neither consume nor reserve capacity on its parent's behalf.
+VERIFICATION: With a one-seat provider, hold the seat with another request, let a child settle, and assert the woken parent waits without a provider call and without a lease. Enqueue an earlier same-priority waiter and a higher-priority waiter and assert the parent is admitted only after both. Assert the settled child's completion does not reduce the pool's free seats.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verification RF-SWT-FLOOR-166 extends the admission-order coverage of RF-SWT-FLOOR-003 in tests/scheduler.test.mjs to a woken parent; no coverage of the wake-up path exists yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-085
+TITLE: Deliver every child report across a restart
+CATEGORY: Non-functional (durability)
+STATEMENT: FLOOR shall commit a pending spawn intent and each child report durably before the corresponding acknowledgement or wake-up reaches the model, and shall record which reports have been delivered to each parent. After a restart, FLOOR shall recover staged children and undelivered reports from the saved checkpoint and deliver them, shall not replay a completed child's work or a previous tool call, and shall not revive cancelled, skipped or interrupted work.
+VERIFICATION: Stop FLOOR after a child has settled but before its parent is admitted, restart on the same state, and assert the staged siblings survive, the undelivered report is delivered exactly once, no child re-runs, and no tool call is replayed. Repeat with a cancelled request and assert no wake-up is delivered and no work resumes.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verification RF-SWT-FLOOR-167 carries recovery of undelivered reports; RF-SWT-FLOOR-004 covers the existing checkpoint recovery matrix without child-return delivery.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-086
+TITLE: Settle a child that never reports
+CATEGORY: Non-functional (failure containment)
+STATEMENT: A child that ends without an acknowledged submission — through a worker crash, an abort, or branch budget expiry — shall still produce a terminal report for its parent, reported with an outcome that distinguishes it from a submitted report, so that a parent is never left waiting for a child that will never settle. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
+VERIFICATION: Expire a branch budget and crash a worker while its parent waits, and assert the parent receives one terminal report naming the failed child and can continue. Cancel a request with staged and queued children and assert no child reaches the provider, the seats are released, and no wake-up is delivered for the cancelled children.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verification RF-SWT-FLOOR-168 carries the terminal-report path; branch budget expiry already settles a branch as timed_out in source/backend/agent-workflow.ts and RF-SWT-FLOOR-122 covers budget expiry without a parent wake-up assertion.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-087
+TITLE: Label child returns and roster reads as harness events
+CATEGORY: Non-functional (observability)
+STATEMENT: FLOOR shall record each agent_returned delivery and each roster read as a harness event in the managed transcript, carrying the event kind, the child instance identifiers it concerns, and the caller it was delivered to. The session view shall present these events as harness output attributed to the agents that produced them, and shall not present an agent-supplied report, title or objective as an operator instruction or as a coordinator decision.
+VERIFICATION: Run a delegation in which a child reports distinctive text and the parent reads its roster, then read the saved transcript and session detail. Assert one recorded harness event per delivery naming the child and the caller, one for the roster read, and that the child's report text is attributed to the child rather than to the operator or the coordinator.
+EVIDENCE: Pending — implementation is in progress in refAInery-floor. Software verification RF-SWT-FLOOR-169 carries the recorded events; source/backend/session-transcript.ts already separates harness events from model output for child results.

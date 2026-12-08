@@ -1745,3 +1745,102 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-182
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-160
+TITLE: Acknowledge a spawn with a staged receipt and a notification promise
+STATEMENT: In tests/agent-tree.test.mjs drive a spawn round through the assembled workflow and assert the spawn_agent receipt names the child instance, its agent kind and its title, states that the child is staged, and promises an agent_returned notification when that child finishes. Assert the staged child and its pending spawn intent are committed before the receipt is returned, that the caller is not prompted again for that child, and that the caller holds no provider seat while the child is queued. Assert the caller's prompted phase still ends after the spawn round. Pending: the per-child receipt shape is not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-184
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-161
+TITLE: Replay a spawn receipt for an identical repeated call
+STATEMENT: In tests/agent-tree.test.mjs repeat a spawn_agent call under the same session and call identity with unchanged arguments and assert the stored receipt is returned, the child count stays at one, and no second child instance is allocated. Repeat the same identity with a changed goal and assert the call is rejected without allocating a child or altering the staged child. Pending: the receipt-replay assertions for the new staged-receipt shape are not implemented yet.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-185
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-162
+TITLE: Report each direct child's live state through the roster tool
+STATEMENT: In tests/agent-tree.test.mjs spawn two children from one parent and read the roster while one is staged, one is running and one has settled; assert each entry carries the child instance identifier, agent kind, title, lifecycle status, a delivered flag, the objective, and a remaining branch budget only for a budgeted child. Assert the delivered flag turns true only after that child's report reaches the caller, that a second read with unchanged state returns the same result and changes no workflow state, that an agent with no children receives an empty roster rather than an error, and that the read does not end the caller's phase or take a seat. In tests/extension-workflow.test.mjs assert the roster tool is registered for every agent and is read-only. Pending: the roster tool does not exist yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-186
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-163
+TITLE: Limit the roster to the caller's own direct children
+STATEMENT: In tests/agent-tree.test.mjs read the roster from a parent with two children and from one of those children, and assert the parent's roster lists exactly its two direct children while the child's roster lists none of its siblings, none of the grandchildren, and not the parent. Assert a read from an unbound session or an inactive agent is rejected and lists no child. Pending: the roster tool does not exist yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-187
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-164
+TITLE: Resume a waiting parent when the first child settles
+STATEMENT: In tests/agent-tree.test.mjs spawn three children, let the first settle while the other two are still running, and assert the parent is resumed with an agent_returned input carrying the first child's saved report and the configured child-return guidance, and without the other two reports. Assert the parent can then delegate again, read its roster, or submit its own goal, and that submitting while siblings run does not hold the parent for them. In tests/host-pi.mjs assert over a loopback provider that the resumed parent continues in its original session with its earlier tool history. Pending: the whole-batch barrier is still the implemented behaviour, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-188
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-165
+TITLE: Coalesce reports that became ready while the parent was away
+STATEMENT: In tests/agent-tree.test.mjs let two children settle while their parent waits for a provider seat, then admit the parent and assert one agent_returned delivery carrying both reports in spawn order. Assert each delivered report is marked delivered so a later roster read reports it as delivered, that no report is dropped because another was delivered alongside it, and that a report already delivered is not delivered again. Pending: coalescing for per-child delivery is not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-189
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-166
+TITLE: Admit a woken parent only through the shared scheduler
+STATEMENT: In tests/scheduler.test.mjs hold the only seat with another request, settle a child, and assert the woken parent joins the waiting set at its request's priority without a lease and without a provider call. Enqueue an earlier waiter of the same priority and a higher-priority waiter and assert the parent is admitted only after both, in arrival order within its priority. Assert a child settling neither consumes nor reserves a seat on its parent's behalf and that the parent's admission does not preempt a running phase. Pending: the wake-up path is not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-190
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-167
+TITLE: Deliver undelivered child reports after a restart
+STATEMENT: In tests/host-pi.mjs stop the coordinator after a child has settled but before its parent is admitted, restart on the same state, and assert the staged siblings survive, the undelivered report is delivered to the parent exactly once, no completed child re-runs, and no tool call is replayed. Repeat with a cancelled request and assert no wake-up is delivered and no work resumes. In tests/coordinator-state.test.mjs assert the checkpoint records which reports each parent has received. Pending: undelivered-report recovery is not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-191
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-168
+TITLE: Settle a child that never reports with a terminal report
+STATEMENT: In tests/agent-tree.test.mjs expire a branch budget and crash a worker while its parent waits, and assert the parent receives one terminal report naming the failed child, reported with an outcome that distinguishes it from a submitted report, and can continue. In tests/time-bound.test.mjs assert budget expiry settles the branch as timed_out and delivers it to the parent. Assert cancelling a request with staged and queued children aborts them, releases their seats, and delivers no wake-up for the cancelled work. Pending: the parent-facing terminal report for a never-reporting child is not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-192
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-169
+TITLE: Record child returns and roster reads as labeled harness events
+STATEMENT: In tests/host-pi.mjs run a delegation whose child reports distinctive text and whose parent then reads its roster, and read the saved transcript and session detail. Assert one recorded harness event per delivery carrying the event kind, the child instance identifiers and the caller, one for the roster read, and that the child's report text is attributed to the child rather than to the operator or the coordinator. Pending: the roster-read event and the agent_returned event recording are not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-193
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-170
+TITLE: Keep the child-return prompt slot and single-child result shape compatible
+STATEMENT: In tests/agent-prompts.test.mjs assert the configured spawnFinished lifecycle prompt slot still supplies the child-return guidance for an agent_returned delivery and that a configuration using only that slot loads. In tests/host-pi.mjs assert a delivery carrying exactly one report keeps the flat single-child result shape and a delivery carrying several reports keeps the grouped shape. In tests/coordinator-state.test.mjs recover a checkpoint saved before per-child delivery and assert it resumes without replay. Pending: the compatibility assertions are not implemented yet, so no coverage exists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-194
+  ROLE: Verifies

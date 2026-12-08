@@ -121,11 +121,14 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-013
-TITLE: Run each agent in its own conversation and resume the parent
-STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same configured working directory, and resume the original parent once with a spawnFinished lifecycle input containing all saved results from that round.
+TITLE: Run each agent in its own conversation and return each child to its parent
+STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same configured working directory, and return each child to its own parent with an agent_returned lifecycle input as that child settles, without waiting for the remaining children of the same round.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-083
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
@@ -1605,4 +1608,103 @@ STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module cha
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-080
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-184
+TITLE: Acknowledge a spawn with a durable staged receipt and a notification promise
+STATEMENT: The workflow handler shall allocate the child instance, commit the staged child and its pending spawn intent durably, and return a receipt naming the child instance, its agent kind and its title before the tool result reaches the model. The receipt shall state that the child is staged and that the caller will be notified with an agent_returned event when that child finishes. Returning the receipt shall not prompt the model again, acquire a provider seat, or wait for the child to be admitted or to settle.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-081
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-185
+TITLE: Replay a spawn receipt by call identity
+STATEMENT: The workflow handler shall key every workflow receipt by the bound session and the model's call identifier. A repeated spawn_agent call carrying the same identity and identical arguments shall return the stored receipt without allocating another child instance, and the same identity carrying changed arguments shall be rejected without allocating a child instance or altering the staged child.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-081
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-186
+TITLE: Report an agent's own children through a read-only roster tool
+STATEMENT: FLOOR shall register a read-only roster model tool for every agent that returns one entry per direct child carrying the child instance identifier, agent kind, title, lifecycle status of staged, ready, running, waiting, completed, interrupted or skipped, whether a report from that child has already been delivered to the caller, the child's remaining branch wall-clock budget when that child has a budget, and the child's objective. The tool shall not alter workflow state, prompt the model, end the caller's phase, or consume a provider seat beyond the phase the caller already holds, shall be safe to call repeatedly with the same result while state is unchanged, and shall return an empty roster rather than an error for an agent with no children.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-082
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-187
+TITLE: Limit the roster to the caller's own direct children
+STATEMENT: The roster tool shall be authorized by the bound session and the active agent and shall list only children whose recorded parent is the calling agent. It shall not disclose a sibling of the caller, a descendant of those children, another agent's children, or the caller's own parent, and a call from an unbound session or an inactive agent shall be rejected without listing any child.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-082
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-188
+TITLE: Resume a waiting parent as soon as one child settles
+STATEMENT: The runner shall resume a waiting parent with an agent_returned lifecycle input as soon as a delivery for that parent becomes available, and shall not await the remaining children of the spawn round before doing so. The delivery shall carry the configured child-return guidance and the settled child's saved report, and a parent that submits its own goal while siblings are still running shall not be held for them.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-083
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-189
+TITLE: Coalesce reports that became ready while the parent was away
+STATEMENT: When more than one report for a waiting parent became ready before that parent is resumed, FLOOR shall deliver all of them in one agent_returned input ordered by spawn order, and shall mark each delivered report as delivered to the caller so a later roster read reports it as delivered. A report shall be delivered to a parent at most once, and no report shall be dropped because another report was delivered alongside it.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-083
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-190
+TITLE: Admit a woken parent only through the shared scheduler
+STATEMENT: An agent_returned delivery shall place the parent in the shared per-provider scheduler's waiting set at its request's priority and shall not admit it directly. The woken parent shall acquire its seat in arrival order within its priority, shall not preempt a running phase or overtake an earlier waiter, and shall issue no model request while waiting. A child settling shall neither consume nor reserve a seat on its parent's behalf.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-084
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-191
+TITLE: Deliver undelivered child reports after recovery
+STATEMENT: The workflow checkpoint shall record, per parent, which child reports have been delivered. FLOOR shall recover staged children and undelivered reports from the saved checkpoint on startup and deliver the undelivered reports to the parent after recovery, without replaying a completed child's work or a previous tool call, and without reviving cancelled, skipped or interrupted work. A restart shall not lose a staged child, an undelivered report, or the ability to wake the parent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-085
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-192
+TITLE: Settle a child that never reports with a terminal report
+STATEMENT: A child that ends without an acknowledged submission — through a worker crash, an abort, or branch budget expiry — shall be settled with a terminal report delivered to its parent through the normal agent_returned path, reported with an outcome that distinguishes it from a submitted report. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-086
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-193
+TITLE: Record child returns and roster reads as harness events
+STATEMENT: FLOOR shall record each agent_returned delivery and each roster read as a harness event in the managed transcript, carrying the event kind, the child instance identifiers it concerns and the caller it was delivered to. The session view shall present these events as harness output attributed to the agents that produced them and shall not present an agent-supplied report, title or objective as an operator instruction or a coordinator decision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-087
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-194
+TITLE: Keep the child-return prompt slot and single-child result shape compatible
+STATEMENT: A checkpoint saved before per-child delivery shall remain compatible and shall resume without replay, and the configured spawnFinished lifecycle prompt slot shall continue to supply the child-return guidance for an agent_returned delivery. A delivery carrying exactly one report shall keep the flat single-child result shape, and a delivery carrying several reports shall keep the grouped shape.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-083
   ROLE: Refines
