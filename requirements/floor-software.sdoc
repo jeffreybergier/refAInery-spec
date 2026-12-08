@@ -1631,7 +1631,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-186
 TITLE: Report an agent's own children through a read-only roster tool
-STATEMENT: FLOOR shall register a read-only roster model tool for every agent that returns one entry per direct child carrying the child instance identifier, agent kind, title, lifecycle status of staged, ready, running, waiting, completed, interrupted or skipped, whether a report from that child has already been delivered to the caller, the child's remaining branch wall-clock budget when that child has a budget, and the child's objective. The tool shall not alter workflow state, prompt the model, end the caller's phase, or consume a provider seat beyond the phase the caller already holds, shall be safe to call repeatedly with the same result while state is unchanged, and shall return an empty roster rather than an error for an agent with no children.
+STATEMENT: FLOOR shall register a read-only roster model tool named list_agents for every agent that returns one entry per direct child carrying the child instance identifier, agent kind, title, lifecycle status of staged, ready, running, waiting, completed, interrupted or skipped, whether a report from that child has already been delivered to the caller, the child's remaining branch wall-clock budget when that child has a budget, and the child's objective. The tool shall not alter workflow state, prompt the model, end the caller's phase, or consume a provider seat beyond the phase the caller already holds, shall be safe to call repeatedly with the same result while state is unchanged, and shall return an empty roster rather than an error for an agent with no children.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-082

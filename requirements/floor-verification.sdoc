@@ -246,7 +246,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-025
 TITLE: Resume the delegating parent with the child's saved report
-STATEMENT: Run a native delegation in which a parent spawns a child that returns a distinctive report. Assert exactly two native session files, one tagged to each agent, and that the parent conversation stays open. Assert the parent's next provider call carries the configured spawn-finished guidance, the child's verbatim saved report and the parent's earlier tool history, and that the run completes.
+STATEMENT: Run a native delegation in which a parent spawns a child that returns a distinctive report. Assert exactly two native session files, one tagged to each agent, and that the parent conversation stays open. Assert that as the child settles the parent is woken and its next provider call carries the configured spawn-finished guidance, the child's verbatim saved report and the parent's earlier tool history, and that the run completes.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-013
@@ -633,7 +633,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-068
 TITLE: Admit staged children only after the parent tool round releases capacity
-STATEMENT: Run two spawn calls and a gated Bash tool in a native parent round. Assert the parent remains running and both children stay staged while Bash is held. On release, verify both children overlap if two seats are free, or a child is held without starting a Pi session if another goal holds a seat. Complete the second child first and assert the parent resumes once, with both saved reports and no intervening inference. In a separate run, cancel the held Bash round and verify no child gets a provider call.
+STATEMENT: Run two spawn calls and a gated Bash tool in a native parent round. Assert the parent remains running and both children stay staged while Bash is held. On release, verify both children overlap if two seats are free, or a child is held without starting a Pi session if another goal holds a seat. Complete the second child first and assert the parent is woken as each child settles with that child's saved report, reports that became ready at that instant coalesced into one delivery, and no intervening inference before the parent's next provider call. In a separate run, cancel the held Bash round and verify no child gets a provider call.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-013
@@ -645,7 +645,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-019
 TITLE: Yield a complete mixed spawn round and join its children
-STATEMENT: Run a real Pi parent against a two-seat loopback provider and issue two spawns alongside a gated shell command. Observe no child activity during the command, two concurrent children with spare seats, a queued child with a contending goal, and a single parent wakeup carrying both reports. In a separate run, cancel the round before releasing the command and assert neither child launches.
+STATEMENT: Run a real Pi parent against a two-seat loopback provider and issue two spawns alongside a gated shell command. Observe no child activity during the command, two concurrent children with spare seats, a queued child with a contending goal, and the parent woken as each child settles with that child's report, reports that became ready at that instant coalesced into one delivery. In a separate run, cancel the round before releasing the command and assert neither child launches.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
