@@ -1649,7 +1649,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-188
 TITLE: Resume a waiting parent as soon as one child settles
-STATEMENT: The runner shall resume a waiting parent with an agent_returned lifecycle input as soon as a delivery for that parent becomes available, and shall not await the remaining children of the spawn round before doing so. The delivery shall carry the configured child-return guidance and the settled child's saved report, and a parent that submits its own goal while siblings are still running shall not be held for them.
+STATEMENT: The runner shall enqueue a waiting parent for an agent_returned lifecycle input as soon as a child report is ready, without awaiting the rest of the spawn round. The delivery shall carry the configured child-return guidance and the saved report. If the parent ends its turn without submitting while child reports remain outstanding, FLOOR shall park it without a provider seat until another report is ready. A submitting parent shall not be held for unfinished children.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-083
@@ -1676,7 +1676,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-191
 TITLE: Deliver undelivered child reports after recovery
-STATEMENT: The workflow checkpoint shall record, per parent, which child reports have been delivered. FLOOR shall recover staged children and undelivered reports from the saved checkpoint on startup and deliver the undelivered reports to the parent after recovery, without replaying a completed child's work or a previous tool call, and without reviving cancelled, skipped or interrupted work. A restart shall not lose a staged child, an undelivered report, or the ability to wake the parent.
+STATEMENT: The workflow checkpoint shall record, per parent, which child reports are owed and which were selected for a prompt. On recovery, FLOOR shall verify selected reports against the bound Pi session's active branch, requeue reports not recorded there, and retain those already recorded without replay. FLOOR shall recover staged children and undelivered reports without replaying a completed child's work or a previous tool call, and without reviving cancelled, skipped or interrupted work.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-085
@@ -1707,4 +1707,13 @@ STATEMENT: A checkpoint saved before per-child delivery shall remain compatible 
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-083
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-195
+TITLE: Retire unfinished branches with the acknowledged root outcome
+STATEMENT: FLOOR shall atomically persist an acknowledged root outcome and retire its unfinished descendants. It shall clear their pending actions and deliveries, mark descendants that began inference interrupted and other unfinished descendants skipped, and preserve existing reports. The runner shall abort retired branches and close their worker processes and scheduler reservations without waiting for a report from them. Recovery shall not resume a terminal workflow.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-088
   ROLE: Refines
