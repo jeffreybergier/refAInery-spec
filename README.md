@@ -122,12 +122,33 @@ mode of the native service, which accepts submissions after successful startup.
 From this repository:
 
 ```sh
+./check
+```
+
+The launcher uses Python 3 and Git on the host. It runs StrictDoc from a host
+install when one is on `PATH`, following the `strictdoc` command to its
+interpreter so a pipx venv, a virtualenv and a system install all work:
+
+```sh
+pipx install strictdoc==0.30.1
+```
+
+Pin the version to match the `Containerfile`. The check imports StrictDoc
+internals (`strictdoc.core.*`), which are not a stable API; 0.30.1 and 0.33.0
+were both verified to produce identical `out/coverage.json`, but a different
+release may not.
+
+With no host install it falls back to the container, which is what the CI jobs
+do — they build the image and set `CONTAINER_ENGINE`. To use it yourself:
+
+```sh
 podman build -f Containerfile -t refainery-spec:pilot .
 ./check
 ```
 
-The launcher uses Python 3 and Git on the host. For Docker, use `docker build`
-in the first command and `CONTAINER_ENGINE=docker ./check` in the second.
+For Docker use `docker build` in the first command and
+`CONTAINER_ENGINE=docker ./check` in the second. `./check` prints which of the
+two it used.
 
 `components.json` defines the stable component IDs, default checkout locations,
 production roots, file extensions and test files to trace; it currently lists
@@ -142,7 +163,7 @@ explicitly scoped run or an alternate checkout:
 
 The launcher copies only in-scope Git-tracked files and the listed test files
 into a temporary snapshot. It uses their working-tree contents, excluding
-untracked files. The container runs offline with read-only inputs and publishes:
+untracked files. The check publishes:
 
 - `out/html/index.html`: StrictDoc requirements and clickable source traces.
   It includes source excerpts or files, so review before sharing it.
