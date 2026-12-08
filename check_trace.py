@@ -1,6 +1,7 @@
 """Check the pilot and report coverage in both directions using StrictDoc."""
 
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -10,9 +11,11 @@ from strictdoc.core.traceability_index_builder import TraceabilityIndexBuilder
 from strictdoc.helpers.parallelizer import NullParallelizer
 
 
-DOCS = "/spec/requirements"
-OUTPUT = "/out"
-INPUTS = Path("/inputs")
+# Defaults are the paths the Containerfile binds. "check" overrides them when it
+# runs StrictDoc on the host instead of in the image.
+DOCS = os.environ.get("SPEC_DOCS", "/spec/requirements")
+OUTPUT = os.environ.get("SPEC_OUTPUT", "/out")
+INPUTS = Path(os.environ.get("SPEC_INPUTS", "/inputs"))
 MARKER_LINE = re.compile(r"\s*(?://|#|/\*|\*|<!--)\s*@relation\([^\r\n]*\)\s*(?:\*/|-->)?\s*")
 SYSTEM = "RF-SYS-001"
 SOFTWARE = "RF-SW-FLOOR-001"

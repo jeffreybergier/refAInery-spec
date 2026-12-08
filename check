@@ -19,6 +19,38 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args])
 
 
+def host_strictdoc():
+    """Return (python, cli_dir) when StrictDoc is installed on this host.
+
+    check_trace.py imports StrictDoc internals, so the interpreter has to be the
+    one that owns them. Rather than assume a particular install method, follow the
+    `strictdoc` command on PATH to its shebang; that finds a pipx venv, a virtualenv
+    and a system install alike. Returns None when there is no usable install, which
+    sends the caller to the container.
+    """
+    cli = shutil.which("strictdoc")
+    if not cli:
+        return None
+    try:
+        with open(cli, "rb") as handle:
+            shebang = handle.readline().decode("utf-8", "replace").strip()
+    except OSError:
+        return None
+    if not shebang.startswith("#!"):
+        return None
+    parts = shebang[2:].split()
+    if not parts:
+        return None
+    python = parts[0]
+    # pipx writes ".../bin/python -E"; anything past the interpreter is a flag.
+    if not Path(python).is_file():
+        return None
+    if subprocess.run([python, "-c", "import strictdoc"],
+                      capture_output=True).returncode != 0:
+        return None
+    return python, str(Path(cli).parent)
+
+
 def snapshot(repo, config, dest):
     if not repo.is_dir():
         raise ValueError(f"checkout directory does not exist: {repo}")
@@ -87,6 +119,7 @@ def main():
     if overrides.keys() - set(selected):
         parser.error("checkout overrides must name a selected component")
 
+    host = host_strictdoc()
     engine = os.environ.get("CONTAINER_ENGINE") or "podman"
     command = [engine, "run", "--rm", "--network", "none"]
     if Path(engine).name == "docker":
@@ -109,14 +142,28 @@ def main():
             "configured_components": sorted(inventory),
             "components": components,
         }))
-        for src, dst, options in (
-            (SPEC / "requirements", "/spec/requirements", ",ro"),
-            (SPEC / "check_trace.py", "/spec/check_trace.py", ",ro"),
-            (inputs, "/inputs", ",ro"),
-            (generated, "/out", ""),
-        ):
-            command += ["--mount", f"type=bind,src={src},dst={dst}{options}"]
-        subprocess.run([*command, "refainery-spec:pilot"], check=True)
+        if host:
+            python, cli_dir = host
+            print(f"StrictDoc: host install ({python})", flush=True)
+            # check_trace.py also shells out to the `strictdoc` CLI, which has to
+            # be findable independently of the interpreter we are about to use.
+            env = {**os.environ,
+                   "PATH": f"{cli_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+                   "SPEC_DOCS": str(SPEC / "requirements"),
+                   "SPEC_SOURCES": str(inputs / "components"),
+                   "SPEC_INPUTS": str(inputs),
+                   "SPEC_OUTPUT": str(generated)}
+            subprocess.run([python, str(SPEC / "check_trace.py")], check=True, cwd=generated, env=env)
+        else:
+            print(f"StrictDoc: container {engine} (no host install found)", flush=True)
+            for src, dst, options in (
+                (SPEC / "requirements", "/spec/requirements", ",ro"),
+                (SPEC / "check_trace.py", "/spec/check_trace.py", ",ro"),
+                (inputs, "/inputs", ",ro"),
+                (generated, "/out", ""),
+            ):
+                command += ["--mount", f"type=bind,src={src},dst={dst}{options}"]
+            subprocess.run([*command, "refainery-spec:pilot"], check=True)
         if (output / "html").exists():
             shutil.rmtree(output / "html")
         (Path(generated) / "html").replace(output / "html")
