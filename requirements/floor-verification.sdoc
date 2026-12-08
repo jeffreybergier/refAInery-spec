@@ -1685,8 +1685,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-153
-TITLE: Deliver desk steering across a live tree and report per-agent delivery (partial)
-STATEMENT: In tests/host-pi.mjs steer a live managed run with a running child holding an in-flight tool, a capacity-queued sibling, and their waiting root: assert acceptance is replayed identically, conflicting content is refused with 409, targets start pending and end delivered only when the instruction reaches the model context, a new branch assigned after acceptance never sees the instruction, and a turn that settles before delivery is reported not-delivered. Runs under npm run test:extended with a host Pi and NOC; skipped otherwise. PARTIAL evidence: the delivery mechanism is exercised end to end, while the checkpointed target bookkeeping is observed through the Goal Desk projection rather than the store directly.
+TITLE: Deliver a per-agent steer exactly once from the durable store
+STATEMENT: In tests/steering.test.mjs open the checkpointed coordinator database and drive the real dispatcher: a steer addresses exactly one unfinished agent and leaves every other agent offered nothing; an identical retry replays the stored receipt, appends no second steering entry, and a resumed workflow offers the instruction once; reusing the operation identifier with different content or a different target is refused as a conflict that commits nothing while the original identity still resolves to its receipt; two distinct identifiers each deliver once and never coalesce; a target is recorded delivered only at the model-boundary acknowledgement while a non-boundary acknowledgement confirms nothing; an agent that settles before a pending steer reaches it is recorded not-delivered; unknown agent, settled agent and unsteerable request are refused with 400 and 409 before anything commits; wrap-up keeps whole-tree targets and skips its unstarted child while closing the door to further per-agent steers; and the per-request steering limit holds.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-179
@@ -1852,4 +1852,31 @@ STATEMENT: In tests/agent-tree.test.mjs settle complete, failed and blocked root
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-195
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-172
+TITLE: Steer one named agent through a live tree without touching the rest
+STATEMENT: In tests/host-pi.mjs steer one named running child of a live managed run through its per-agent route while an in-flight tool, a capacity-queued sibling and a waiting root exist: assert acceptance echoes the addressed agent, an identical retry replays it, reuse with different content is refused, and an unknown agent is refused; assert the running tool is not interrupted, the addressed child's next model input carries the instruction, and the queued sibling, the waiting root and a later branch receive nothing; a finished request steers no agent again, and a turn that settles before delivery is reported not-delivered. In tests/harness-notices.test.mjs assert a steer-kind harness notice renders under the operator-steering title and a resumed worker neither re-mirrors nor double-confirms a per-agent steer instruction already in its history. Runs under npm run test:extended with a host Pi and NOC; skipped otherwise.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-179
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-173
+TITLE: Route and relay agent-addressed steering through the NOC hub
+STATEMENT: In tests/intake.test.mjs assert the per-agent steer route carries the addressed agent to floor.steer as agentInstanceId, the retired whole-tree steer route answers 404, a malformed agent identifier is refused, wrap-up rejects agent addressing, and the PAT, origin and content-type gates still protect the route. In tests/floor-hub.test.mjs assert a steer receipt is accepted only when it echoes the addressed agent, and a receipt addressing another agent, another operation, or reporting non-acceptance is not. In tests/durable-operations.test.mjs assert the per-agent route relays the caller's operation identifier unchanged, an identical retry replays the original acceptance, reuse with different content conflicts, and a silent peer answers the unknown outcome exactly once.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-179
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-174
+TITLE: Offer steering on the agent timeline and drop the Desk broadcast dialog
+STATEMENT: In tests/browser-detail.test.mjs assert an unfinished agent of a running request offers a steering form on its own timeline page that posts to the per-agent route, saves the unconfirmed command before it could be mistaken for delivered, and replays the exact saved bytes under the same operation identifier after a lost reply, while ordinary, settled and cancelling cases offer no form. In tests/desk.test.mjs assert the Goal Desk no longer offers a job-wide Steer dialog and points the operator at the agent timeline pages instead, and that a steer delivery displays as its single addressed target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-179
   ROLE: Verifies

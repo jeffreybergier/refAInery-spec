@@ -19,6 +19,7 @@
       "tests/extension-workflow.test.mjs",
       "tests/fake-pi.mjs",
       "tests/followup-cap.test.mjs",
+      "tests/harness-notices.test.mjs",
       "tests/host-adapter.test.mjs",
       "tests/host-conversation.test.mjs",
       "tests/host-model-discovery.test.mjs",
@@ -45,6 +46,7 @@
       "tests/session-read-state.test.mjs",
       "tests/session-rollup.test.mjs",
       "tests/session-statistics.test.mjs",
+      "tests/steering.test.mjs",
       "tests/time-bound.test.mjs",
       "tests/tool-only-rounds.test.mjs",
       "tests/web-requests.test.mjs"
@@ -55,6 +57,7 @@
     "production_roots": ["source"],
     "extensions": [".js", ".css", ".html"],
     "test_files": [
+      "tests/browser-detail.test.mjs",
       "tests/desk.test.mjs",
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",
