@@ -21,15 +21,19 @@ are separate from the internal module protocol.
 
 NOC is now traced: [`requirements/noc-software.sdoc`](requirements/noc-software.sdoc)
 clarifies existing NOC system obligations as software requirements
-(`RF-SW-NOC-001`..`012`) and
+(`RF-SW-NOC-001`..`016` and `RF-SW-NOC-020`..`022`) and
 [`requirements/noc-verification.sdoc`](requirements/noc-verification.sdoc)
 records the executable evidence in `refAInery-noc/tests` as software tests
-(`RF-SWT-NOC-001`..`009`) and system tests (`RF-SYST-020`..`028`). Most NOC
+(`RF-SWT-NOC-001`..`019` and `RF-SWT-NOC-024`..`025`) and system tests
+(`RF-SYST-020`..`028`, `RF-SYST-031`..`037`). Most NOC
 tests drive a protocol-level FLOOR fixture rather than an assembled FLOOR, so
 every NOC system-test record is labeled **partial** and says which clause it
-does not reach. NOC production code carries no `Implementation` markers for
-`RF-SW-NOC-*`, so those requirements are honestly unlinked in the
-`software_implementation` count. Deployment topology and any
+does not reach. NOC production code carries inline `Implementation` markers
+for every `RF-SW-NOC-*` requirement, and `RF-SWT-NOC-024` and `025` carry
+`Test` markers in `tests/browser-detail.test.mjs`. A resolved link is not a
+test result, and a linked requirement is not thereby verified; the toolbar
+tests run against a DOM stub, so its pinned layout and 375 CSS pixel behavior
+remain unverified in a real browser. Deployment topology and any
 durable inter-module event replay contract remain open.
 
 `RF-SYS-051` specifies resumable incremental sync for future client apps:

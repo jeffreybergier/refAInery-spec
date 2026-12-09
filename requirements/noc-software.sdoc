@@ -187,3 +187,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-042
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-020
+TITLE: State the viewed run's status once, in the bottom toolbar
+STATEMENT: The session view shall render the state of the viewed run in the bottom toolbar as the page's only statement of that state: no header, badge, card or other body element shall also state the viewed run's state. The toolbar statement shall name the run's current state from the authoritative session and job state — running right now, succeeded, failed or cancelled — drawn from the existing queued, starting, waiting, cancelling, blocked and interrupted vocabulary, and shall track the run as the existing detail stream updates it. A session without a run shall state that plainly rather than leave the status region implying a run. This relocates the status the page already derives; it adds no new state source and changes no protocol or API.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-021
+TITLE: Serve steering and follow-up from one composer in the toolbar
+STATEMENT: The session view shall present exactly one message box with one submit control in the bottom toolbar, replacing the separate follow-up and steering forms. The composer shall deliver the operator's text through the existing follow-up route for an ordinary Pi session and through the existing per-agent steering route for a managed agent, keeping each route's delivery semantics unchanged: the retry-safe operation identifier, the same HTTP routes and the same conflict and unknown-outcome handling under RF-SW-NOC-012 and RF-SW-FLOOR-179. The composer shall offer only the delivery the viewed session supports, retain the draft on error and clear it on success only when it still matches the sent text as under RF-SW-FLOOR-052, and stay disabled while a send or response is outstanding. Pinning the composer to the bar refines the live-end placement clause of RF-SW-FLOOR-052 for the session view; that record's visibility, disabling and draft clauses are unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-022
+TITLE: Pin the toolbar, reserve its space and group the view settings
+STATEMENT: The session view shall pin the toolbar to the bottom of the viewport so it stays visible while the transcript scrolls, and shall reserve the space the toolbar occupies so no transcript content is ever covered. The view settings — the detail tier, the sort order, the branch selection and the saved-failure and usage overrides — shall be grouped behind one compact settings affordance on the bar, keeping the URL-restoration and filtering behavior of RF-SW-FLOOR-056 and the narrow-viewport behavior of RF-SW-FLOOR-078 and RF-SYS-041, which this relocation refines rather than replaces. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
