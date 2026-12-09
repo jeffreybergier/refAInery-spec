@@ -1717,3 +1717,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-088
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-196
+TITLE: Refresh spawn-time Pi resources when resuming a run
+STATEMENT: When a saved run resumes, the runner shall refresh each resumed agent's granted skill set and instructions from the currently loaded agent configuration for every agent that the live configuration still carries, resolving the working-directory marker in the refreshed instructions. The saved configuration shall keep the structural fields the verified session and its bindings were established with, including the tool grants, the model binding and the lifecycle prompts. An agent the live configuration no longer carries shall resume with its saved definition.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-023
+  ROLE: Refines

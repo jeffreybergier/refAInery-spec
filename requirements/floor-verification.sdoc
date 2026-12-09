@@ -1916,3 +1916,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-018
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-179
+TITLE: Resume a run with the live skill grant and instructions
+STATEMENT: In tests/host-pi.mjs dispatch a goal whose agent configuration closes its skill set, hold the run mid-flight, stop the coordinator, then move the live agent configuration to a new instruction text, grant a profile skill and add a tool grant the saved session never had. Restart and assert the resumed run completes in its saved session, the post-restart provider requests carry the refreshed instructions and the granted skill, and the declared tool loadout still matches the saved grant without the newly added tool.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-196
+  ROLE: Verifies
