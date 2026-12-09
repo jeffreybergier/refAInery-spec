@@ -1726,3 +1726,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-023
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-197
+TITLE: Resume a terminal job as a fresh intake
+STATEMENT: The dispatcher shall resume a job only from the interrupted or cancelled terminal state and shall refuse any other state as a conflict. Resuming shall re-accept the saved goal text, root agent, priority, time bound and thinking overrides as a new request under a fresh identity, link the new request to the resumed request through its source key together with the caller's operation identifier, and leave the terminal row unchanged. A retry with the same operation identifier and unchanged content shall return the same new request without inserting a second, and an unknown request shall be refused as not found.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines

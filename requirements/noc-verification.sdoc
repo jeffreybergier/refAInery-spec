@@ -506,3 +506,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-019
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-028
+TITLE: Resume a terminal job through the web surface and the session page
+STATEMENT: In tests/intake.test.mjs assert the resume route is PAT-gated, requires same-origin JSON with a resume action header and an operation identifier, relays the request identifier, operation identifier and source to the FLOOR hub unchanged, and acknowledges with 202 only from the hub's application receipt. In tests/browser-detail.test.mjs assert the session page offers the resume action only for a managed job reporting interrupted or cancelled, sends the operation identifier under the resume action header, saves an unconfirmed outcome under its operation identifier, and replays the exact saved command on retry without generating a second identifier.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-025
+  ROLE: Verifies

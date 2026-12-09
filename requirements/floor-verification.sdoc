@@ -1937,3 +1937,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-034
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-181
+TITLE: Resume restarts a terminal job through intake
+STATEMENT: In tests/web-requests.test.mjs cancel a queued job against a real coordinator holding the only seat, resume it over the same-origin HTTP surface and assert a new queued request carries the goal, root, priority and bound unchanged, is linked to the cancelled row through the operation-keyed source identifier, that the cancelled row stays cancelled, that a retry of the same operation identifier replays the same new request without inserting a second, that resuming an active job is refused as a conflict, an unknown request as not found, and an unguarded POST never reaches the command. In tests/host-pi.mjs cancel a queued job of a running fixture, resume it end to end and assert the fresh run completes the same goal in a new request while the cancelled row stays cancelled with the resume provenance in its source key.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-197
+  ROLE: Verifies

@@ -232,3 +232,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-091
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-025
+TITLE: Offer resume for a terminal managed job
+STATEMENT: NOC shall accept a resume command for a request identifier and the caller's operation identifier, relay it to the FLOOR module method unchanged together with the caller's source, and acknowledge it only from FLOOR's application receipt as a durable command. The session page shall offer the resume action only for a managed session whose job reports interrupted or cancelled, keep an unconfirmed outcome under its operation identifier so a retry replays the exact command, and never present resume for a job that is not terminal.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
