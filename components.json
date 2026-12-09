@@ -11,14 +11,17 @@
       "tests/asset-cache.test.mjs",
       "tests/browser-sessions.mjs",
       "tests/browser-ui.test.mjs",
+      "tests/child-outcome-matrix.test.mjs",
       "tests/cli-intake.test.mjs",
       "tests/config-view.test.mjs",
       "tests/control-surface.test.mjs",
+      "tests/coordinator-owner-process.test.mjs",
       "tests/coordinator-state.test.mjs",
       "tests/dispatch-lifecycle.test.mjs",
       "tests/extension-workflow.test.mjs",
       "tests/fake-pi.mjs",
       "tests/followup-cap.test.mjs",
+      "tests/followup-key-serialization.test.mjs",
       "tests/harness-notices.test.mjs",
       "tests/host-adapter.test.mjs",
       "tests/host-conversation.test.mjs",
@@ -49,7 +52,8 @@
       "tests/steering.test.mjs",
       "tests/time-bound.test.mjs",
       "tests/tool-only-rounds.test.mjs",
-      "tests/web-requests.test.mjs"
+      "tests/web-requests.test.mjs",
+      "tests/worker-tool-gating.test.mjs"
     ]
   },
   "NOC": {

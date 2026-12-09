@@ -1880,3 +1880,39 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-179
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-175
+TITLE: Serialize follow-up sends per key through reservation, spawn, stdin and close
+STATEMENT: In tests/followup-key-serialization.test.mjs drive SessionFollowups directly against a disposable recording fake Pi worker. Assert the session key is reserved before target resolution completes and Pi starts, a concurrent second send on the same key is refused with HTTP 409 without resolving its target or spawning a worker, and a different key stays independent. Assert each key spawns exactly one worker with --print --session on the resolved session file, runs in the session's saved working directory, and receives the literal follow-up, including its at-sign, newlines and trailing spaces, on stdin unchanged. Assert the reservation closes with the child: a zero exit settles the key idle and re-admits a new send, and a nonzero exit settles it failed. The four-concurrent follow-up cap itself is covered by tests/followup-cap.test.mjs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-176
+TITLE: Gate worker tool calls in the registered extension hooks
+STATEMENT: In tests/worker-tool-gating.test.mjs load the managed Pi extension against its registered hooks with a fake Pi surface and the real worker socket protocol. Assert a mixed assistant tool batch containing update_goal together with any other call blocks every call in the batch regardless of order, a lone update_goal passes, and a mixed batch without update_goal passes. Assert the batch check reads only the last assistant message of the branch, that a newer mixed batch blocks even when an earlier one was a lone submission, and that with no assistant message there is no batch to inspect. Assert a lone bash call receives the 30 s default timeout the same handler applies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-016
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-177
+TITLE: Refuse a cross-process coordinator claim against a live owner
+STATEMENT: In tests/coordinator-owner-process.test.mjs hold an owner claim in the test process and attempt the same claim from a disposable Node process opened against the same state directory: assert the child fails with the ownership error "Another coordinator owns the state directory" and exits nonzero without opening the database. Assert that after the test process releases the claim, a fresh process opens the same directory cleanly. This completes the in-process coverage of dead-PID reclamation and competing claims in tests/coordinator-state.test.mjs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-035
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-178
+TITLE: Retire every child outcome verbatim and wake its waiting parent
+STATEMENT: In tests/child-outcome-matrix.test.mjs drive the workflow handler against a real coordinator database in temporary state for each allowed child outcome. Assert a child reporting complete, failed or blocked retires as a settled completed instance carrying that outcome and its report verbatim, reactivates its waiting parent through the delivery queue with the report unchanged, delivers each report at most once, and never finalizes the request or its coordinator row. Assert reports that settle while the parent is away coalesce into one wake-up in spawn order rather than settlement order. This completes the root outcome mapping and single completed child coverage of tests/admission-and-settlement.test.mjs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-018
+  ROLE: Verifies
