@@ -527,3 +527,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-003
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-030
+TITLE: Acknowledge a submitted goal only by a queued acceptance receipt
+STATEMENT: In tests/floor-hub.test.mjs use NOC's real module hub with a protocol-level FLOOR peer and assert a floor.submit submission is acknowledged only by an acceptance receipt that queues the request: 503 with no peer connected so nothing is sent, 504 outcome-unknown when the dispatching peer is lost before any reply arrives, and resolution from the replacement peer's receipt. Assert a reply that is not a queued acceptance is not an acknowledgment: a runId that is not null, a status other than queued, a request id that is malformed or names a run instead of a request, and an empty or null receipt are each answered with 504, drop the peer, and leave the hub reporting the module unavailable rather than connected, while the valid acceptance is relayed to the caller verbatim so NOC neither rewrites nor synthesises FLOOR's answer. PARTIAL evidence: the peer is a wire-level fixture rather than an assembled FLOOR, so FLOOR's own durable intake of a submitted request and its synthesis of the acceptance receipt are not observed; and because a submission carries no request identifier of its own, a receipt whose request id is well formed but belongs to a different request has no reference at the hub to be checked against, so that reading of the naming clause of RF-SW-NOC-007 is observable only where the command itself names the request or operation, as RF-SWT-NOC-006 does for cancel and steer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-007
+  ROLE: Verifies
