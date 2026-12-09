@@ -386,3 +386,30 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-016
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-020
+TITLE: Reject invalid goal text on the HTTP intake and relay valid goals verbatim
+STATEMENT: In tests/surface-guards.test.mjs, against both the PAT-free local listener and the PAT-protected listener on one recording hub stub, assert that a missing goal, a numeric or null goal, an empty and a whitespace-only goal, goals one unit over the 65,536 UTF-16 code unit ceiling in ASCII and in supplementary characters, a malformed and a missing operation id, a root outside the identifier grammar and a non-string root, and a priority outside the enum are each refused with 400 and dispatch nothing to the hub, and that a body far past the intake ceiling is refused with 413 at the HTTP layer. Assert a goal at the ceiling and a supplementary goal just below it are accepted with 202, and that for a valid multiline Unicode goal the goal text, root, priority and the caller's operation id are relayed verbatim with the web intake source on both listeners. In-process software test only: the receiving side is a recording hub stub rather than an assembled FLOOR, so queue entries and real acceptance are not observed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-017
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-021
+TITLE: Serve only declared routes on both web listeners and never expose application files
+STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both the PAT-free local listener and the PAT-protected listener and assert that an unknown API path, source-tree paths, traversal and percent-encoded traversal paths, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route and asset still answer 200 on the same listener, and that only the defined route reaches the hub for all the refused paths. In-process software test only: the hub is a recording stub rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-018
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-022
+TITLE: Enforce the module hub's registration and framing contract before any operation
+STATEMENT: In tests/surface-guards.test.mjs, over raw WebSocket peers on NOC's real module hub, assert that a registration frame that is not the bare contract request, carrying a non-string id or params, is dropped without ever leaving a module, that a registered peer which replays a response id after answering a NOC request is dropped and applies nothing further, that a floor.status result that is not three booleans is dropped and never presented as available, that an inbound frame over the peer's frame limit is dropped rather than queued, and that a peer which never completes registration is not a module and is disconnected on its own. This complements RF-SWT-NOC-016, which covers credential, protocol-version and duplicate-role clauses; these are the framing-contract clauses that record does not reach. In-process software test only: the peers are raw protocol fixtures rather than an assembled FLOOR.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-013
+  ROLE: Verifies

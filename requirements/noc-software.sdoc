@@ -166,3 +166,24 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-017
+TITLE: Validate goal text on the HTTP intake and preserve it verbatim
+STATEMENT: NOC's HTTP intake clarifies the goal-text obligation of RF-SYS-038 and the preservation clauses of RF-SYS-002 for the web interface: it shall reject missing, non-string, or whitespace-only goals and goals above 65,536 UTF-16 code units before any dispatch, enforce the root identifier grammar, the priority enum and the mandatory durable operation identifier, and relay a valid goal, root, priority and the caller's operation id verbatim with the web intake source on every listener.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-038
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-018
+TITLE: Resolve web requests only from the declared route table
+STATEMENT: NOC's web listeners clarify the content-isolation obligation of RF-SYS-042: they shall resolve requests only from the declared route table, answering 404 for unknown, retired, traversed or percent-encoded paths and for methods outside GET, HEAD and POST, and shall never serve application or dependency files.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-042
+  ROLE: Refines

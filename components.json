@@ -64,7 +64,8 @@
       "tests/intake.test.mjs",
       "tests/session-feed.test.mjs",
       "tests/session-operations.test.mjs",
-      "tests/startup.test.mjs"
+      "tests/startup.test.mjs",
+      "tests/surface-guards.test.mjs"
     ]
   }
 }
