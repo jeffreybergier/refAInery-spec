@@ -1925,3 +1925,15 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-196
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-180
+TITLE: Refuse every faulted durable-evidence injection at the sync boundary
+STATEMENT: In tests/pi-persistence.test.mjs drive the real workflow and coordinator against a real state database in temporary state, with a synthetic native transcript file standing in for the bound Pi session and a second database connection observing the committed checkpoint. Inject at the durable sync boundary no persisted result, a record truncated before its trailing newline, an errored tool result, a mismatched call identifier, mismatched payload details, and a complete result under a foreign session identifier and under a foreign working directory; assert each is refused at the read or settlement, that the parent stays running, the staged child is never promoted or dispatched, and the committed checkpoint keeps the pending assignment and its receipt. Assert the complete matching result yields exactly one transition after the sync succeeds: the assignment settles once, the parent waits, the child becomes ready and dispatchable, and a repeated settlement or dispatch never transitions twice. PARTIAL against RF-SYS-024: the injection drives the workflow classes directly, not the live coordinator over a running service; the assembled-service progression is covered by tests/host-pi.mjs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-033
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-034
+  ROLE: Verifies
