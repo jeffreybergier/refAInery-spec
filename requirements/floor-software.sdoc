@@ -227,7 +227,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-024
 TITLE: Emit usage once at the correct tier and group edge
-STATEMENT: The transcript projector shall emit at most one usage card from an eligible usage-bearing record, starting at the least detailed tier that shows the response unless the usage override applies. It shall append the usage card to the source group in ascending order and prepend it in descending order.
+STATEMENT: The transcript projector shall emit at most one usage card from an eligible usage-bearing record, starting at the activity tier (or at the thinking tier for a response whose content is exclusively thinking) unless the usage override applies. It shall append the usage card to the source group in ascending order and prepend it in descending order.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-017
