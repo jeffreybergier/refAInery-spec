@@ -536,3 +536,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-007
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-031
+TITLE: Refuse a module key file that is not private and holds exactly 64 lowercase hex digits
+STATEMENT: In tests/startup.test.mjs run the real main.js against a module key file the test builds in its own temporary directory and assert that each privacy and content refusal of the FLOOR module key stops startup with the fixed private-key failure rather than with a bare nonzero exit: a key file carrying a group or an other permission bit, a symlink whose target is a perfectly private and otherwise valid key file so the refusal can only come from the no-follow open, a directory sitting at the configured path, an empty file, content of 63 lowercase hex digits, content whose 64 digits are all upper case, content with one digit that is not hexadecimal, content whose digits end in a bare carriage return rather than a newline, and a file one byte past the 65 bytes a 64-digit key plus one trailing newline occupies. Assert each refusal happens before any listener binds: the process prints no listener line and never creates the configured control socket. Assert the contrast in the other direction with a private key file holding the same 64 digits plus one trailing newline, which NOC accepts and starts on explicitly ephemeral loopback ports that are asserted distinct from the production ones, so that every refusal above is attributable to its own clause and not to a blanket rejection of all key files. PARTIAL evidence: the ownership clause needs a second uid, so the check that the key file is owned by the running uid is not exercised here — every fixture is owned by the uid running the test and presenting a file owned by another uid would need root; and the regular-file and 65-byte size clauses are pinned only by their observable refusal, because on Linux a directory descriptor fails on read and an oversized file fails the digit check anyway, so these tests cannot show which of the two clauses produced the fixed message. The synthetic ports stand in for the production port assignments as under RF-SWT-NOC-018.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-015
+  ROLE: Verifies
