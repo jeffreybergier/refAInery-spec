@@ -21,10 +21,11 @@ are separate from the internal module protocol.
 
 NOC is now traced: [`requirements/noc-software.sdoc`](requirements/noc-software.sdoc)
 clarifies existing NOC system obligations as software requirements
-(`RF-SW-NOC-001`..`012`) and
+(`RF-SW-NOC-001`..`016` and `RF-SW-NOC-020`..`022`) and
 [`requirements/noc-verification.sdoc`](requirements/noc-verification.sdoc)
 records the executable evidence in `refAInery-noc/tests` as software tests
-(`RF-SWT-NOC-001`..`009`) and system tests (`RF-SYST-020`..`028`). Most NOC
+(`RF-SWT-NOC-001`..`019` and `RF-SWT-NOC-024`..`025`) and system tests
+(`RF-SYST-020`..`028`, `RF-SYST-031`..`037`). Most NOC
 tests drive a protocol-level FLOOR fixture rather than an assembled FLOOR, so
 every NOC system-test record is labeled **partial** and says which clause it
 does not reach. NOC production code carries no `Implementation` markers for

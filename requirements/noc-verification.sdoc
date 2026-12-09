@@ -386,3 +386,24 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-016
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-024
+TITLE: Render the toolbar run status once and track it from the live state (partial)
+STATEMENT: In tests/browser-detail.test.mjs, load the real session-view scripts against the DOM stub and assert that the bottom toolbar renders the viewed run's state as the page's only statement of it — no header, badge or body element states the run's state — that the statement names the current state from the authoritative job state and tracks it as live updates carry running, succeeded, failed, cancelled and the existing queued, starting, waiting, cancelling, blocked and interrupted vocabulary, and that a session without a run states that plainly. PARTIAL evidence: the toolbar is not implemented yet, so this record declares the assertions the browser-script pass will add once the UI lands; the page scripts it will exercise are covered today only for the controls being relocated, under RF-SWT-FLOOR-174.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-025
+TITLE: Drive both deliveries from the one toolbar composer and keep its controls operable (partial)
+STATEMENT: In tests/browser-detail.test.mjs, load the real session-view scripts against the DOM stub and assert that the toolbar carries exactly one message box with one submit control, that it delivers a steering instruction through the existing per-agent route and a follow-up prompt through the existing follow-up route with the unchanged operation-identifier, conflict and unknown-outcome behavior, that it offers only the delivery the viewed session supports, and that the tier, order, branch and override controls sit behind one settings affordance on the bar, remain usable at a 375 CSS pixel viewport and are reachable and labeled for keyboard and assistive-technology operation. PARTIAL evidence: the toolbar is not implemented yet, so this record declares the assertions the browser-script pass will add once the UI lands; the routes it will drive are verified today under RF-SWT-NOC-005 and RF-SWT-FLOOR-174, and the pinned, non-obscuring layout still needs a real-browser check.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-021
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-022
+  ROLE: Verifies
