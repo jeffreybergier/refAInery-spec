@@ -62,6 +62,7 @@
     "extensions": [".js", ".css", ".html"],
     "test_files": [
       "tests/browser-detail.test.mjs",
+      "tests/browser-sessions-toolbar.test.mjs",
       "tests/desk.test.mjs",
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",

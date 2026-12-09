@@ -604,8 +604,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-064
-TITLE: Show active goals independently of session rows
-STATEMENT: The home page shall render each active goal using the supplied title, state, root and priority, even when its root session is absent. When the session list includes that goal's managed root session, the row shall link to it. A stale HTTP refresh shall not replace a newer queue event.
+TITLE: Show each active managed run in the managed run row only
+STATEMENT: NOC's sessions page shall render each active managed run in its managed run row and nowhere else on that page: no separate active-goal strip, panel or list shall also render it. The row shall use the supplied title, state, root and priority, and shall render the run even when its root session is absent from the session list; when the list does include that run's managed root session, the row shall link to it. A stale HTTP refresh shall not replace a newer queue event. This relocates the active-goal rendering the sessions page already performs into the run row and adds no new state source, and it changes no FLOOR behaviour, route or protocol: FLOOR's standalone home page keeps rendering its own active goals, under these same title, state, root, priority, session-link and stale-refresh obligations, exactly as it does today. The Wrap up and Cancel controls that row carries are specified under RF-SW-NOC-024.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-005
@@ -616,8 +616,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-065
-TITLE: Submit cancellation from the active goal row
-STATEMENT: The active goal UI shall send a cancellation for the row's request ID, disable its control while pending or when the coordinator reports cancellation requested, and show success or error feedback before refreshing the queue.
+TITLE: Submit cancellation from the active managed run row
+STATEMENT: The active managed run row shall send a cancellation for that row's request ID, disable its Cancel control while the command is pending or when the coordinator reports cancellation requested, and show success or error feedback before refreshing the queue. On NOC's sessions page that row is the managed run row of RF-SW-NOC-024; FLOOR's standalone home page keeps cancelling from its own active-goal strip, with the same request identity, the same disabling rule and the same feedback before the queue refresh, and this relocation changes no FLOOR behaviour, route or protocol. The confirmation the row asks before cancelling is specified under RF-SW-NOC-024; the request identity, the disabling rules and the feedback ordering are unchanged.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-006
@@ -1550,7 +1550,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-177
 TITLE: Validate, store, and echo the goal time bound on every intake path
-STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, NOC HTTP intake and the NOC CLI shall accept an optional goal time bound of 2h, 4h, 8h, or unbound and reject any other value before entering or dispatching to the coordinator. The coordinator store shall persist the bound with the request, defaulting an omitted bound to 8h, include it in retry-key identity and the durable submit receipt, and return it in acceptance and request status projections. The NOC Goal Desk shall preselect 8 hours, carry the choice into the saved retry, and show the bound, remaining budget, soft Wrap up, hard Wrap up and remaining cancellation grace as applicable. The watched request shall identify time-bound cancellation separately from operator cancellation. The projection shall continue to distinguish whether expiry initiated the hard Wrap up.
+STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, NOC HTTP intake and the NOC CLI shall accept an optional goal time bound of 2h, 4h, 8h, or unbound and reject any other value before entering or dispatching to the coordinator. The coordinator store shall persist the bound with the request, defaulting an omitted bound to 8h, include it in retry-key identity and the durable submit receipt, and return it in acceptance and request status projections. The NOC Goal Desk toolbar shall preselect 8 hours and carry the choice into the saved retry, and NOC's sessions page shall show the bound, the remaining budget, soft Wrap up, hard Wrap up and the remaining cancellation grace as applicable on each active managed run's row: that per-run display is NOC's own presentation, FLOOR's standalone home page keeps its own active-goal rendering and gains no time-bound display from it, and no FLOOR behaviour, route or protocol changes. The watched request shall identify time-bound cancellation separately from operator cancellation. The projection shall continue to distinguish whether expiry initiated the hard Wrap up.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-076
