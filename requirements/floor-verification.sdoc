@@ -1946,3 +1946,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-197
   ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-044
+TITLE: Retire the whole tree, release its seats, and stay retired across restart (partial)
+STATEMENT: In tests/host-pi.mjs run a managed goal whose root spawns a fast child and a held child on a two-seat fixture, settle the root with each of complete, failed and blocked, and assert the run reaches that status, the held child's provider connection closes while it is still parked and is never reached, an unrelated goal then acquires the freed capacity and completes, no further provider request comes from the retired child, and after the coordinator is stopped and restarted the terminal status is unchanged with no request replayed. In tests/agent-tree.test.mjs build a root with a settled child, a parent that began inference and spawned a nested grandchild that also began inference, and a queued sibling that never started, settle the root with each outcome and read the checkpoint back from the store: assert the mapped status, both settled reports preserved verbatim, the pending map cleared, no agent left waiting, delivering or in handoff, the parent and the grandchild recorded interrupted, the never-started sibling recorded skipped with no session, and nothing left active for the request. PARTIAL evidence: the runner, the native workers and the provider seats are real in tests/host-pi.mjs, but only one direct child is held across a root outcome; the nested and never-started descendants are retired only in tests/agent-tree.test.mjs, where the workflow is driven directly against an in-memory coordinator with no scheduler, so the obligation's "including nested agents" clause is reached at the checkpoint level and seat release for a nested descendant is inferred from the workflow result rather than observed over a live provider connection. tests/host-pi.mjs runs under npm run test:host or npm run test:extended and needs a host Pi binary.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-088
+  ROLE: Verifies
