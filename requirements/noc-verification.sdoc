@@ -515,3 +515,15 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-025
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-029
+TITLE: Refuse a PAT revoked while an operation is in flight and keep nothing of the caller's data in the answer
+STATEMENT: In tests/session-operations.test.mjs, drive NOC's real HTTP listener with a fixture hub whose reply the test can withhold and a PAT snapshot the test can empty, and assert that a credential revoked while an operation is in flight stops being served at the re-check after the relay has begun, without anything of the caller's reaching the answer. Withhold the hub reply of a session detail read behind a promise gate the test controls, revoke the read's PAT and refresh the snapshot while the floor.sessionOperation call is outstanding, then release the gate carrying a transcript payload and assert the caller is answered 401 with the Bearer challenge and the fixed PAT-required body, that none of the withheld payload appears in the answer, and that the operation was still relayed to FLOOR; the same route answers a PAT that is never revoked with the relayed detail, so the refusal is the revocation and not a blanket 401. Deliver a goal submission body in two writes over one raw connection and assert that a PAT revoked between the writes is refused with the same 401 challenge after the body has been read and before the command is relayed — FLOOR is never asked for it — while the same submission with a PAT that is never revoked is accepted with 202 and relayed verbatim with the web intake source. PARTIAL evidence: the module side of every assertion is the fixture hub stub answering NOC's own listener rather than an assembled FLOOR, so FLOOR's own handling and acceptance of the relayed session operation and mutation is not observed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-002
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-003
+  ROLE: Verifies
