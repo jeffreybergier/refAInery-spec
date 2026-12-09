@@ -161,7 +161,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-016
 TITLE: Offer per-agent thinking choices on the Goal Desk
-STATEMENT: The Goal Desk shall derive the spawnable agent tree from the selected root agent through the FLOOR agent catalog and present one thinking-level choice per reachable agent kind the catalog offers levels for, preselecting the configured or model default and never offering a level the bound model does not provide. The operator's choices shall survive page refreshes and root switches for kinds that stay reachable, ride along on the submitted override map and in the saved retry, and be disabled while a command outcome is unknown. NOC intake shall shape-validate the override map and relay it to FLOOR unchanged. The Goal Desk shall present the intake form and active goals as a compact two-panel layout.
+STATEMENT: The Goal Desk shall derive the spawnable agent tree from the selected root agent through the FLOOR agent catalog and present one thinking-level choice per reachable agent kind the catalog offers levels for, preselecting the configured or model default and never offering a level the bound model does not provide. The operator's choices shall survive page refreshes and root switches for kinds that stay reachable, ride along on the submitted override map and in the saved retry, and be disabled while a command outcome is unknown. NOC intake shall shape-validate the override map and relay it to FLOOR unchanged. The Goal Desk shall no longer present the intake form and active goals as a compact two-panel layout: its intake becomes the one composer on the pinned toolbar of RF-SW-NOC-023, with the root, the priority, the time bound and the thinking-level choices behind that toolbar's single settings affordance, and it renders no active goals at all, because each active managed run belongs to its managed run row under RF-SW-NOC-024 and RF-SW-FLOOR-064.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
@@ -213,4 +213,22 @@ STATEMENT: The session view shall pin the toolbar to the bottom of the viewport 
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-023
+TITLE: Keep the goal intake in a pinned toolbar on the sessions page
+STATEMENT: The sessions page shall move the Goal Desk out of the page body into one toolbar pinned to the bottom of the viewport, modelled on the session view toolbar under RF-SW-NOC-020 to RF-SW-NOC-022, and shall retire the Goal Desk tab and its full-page view. The toolbar shall carry the FLOOR availability status as one chip on its left, exactly one goal composer in its centre, and the entire intake — the selected root, the priority, the time bound and the per-agent-kind thinking levels of RF-SW-NOC-016 — behind one compact settings affordance that opens a single popover. It shall stay visible while the session list scrolls and shall reserve the space it occupies so no list content is ever covered. The `?tab=desk` query and the `/goals` redirect shall open that settings popover instead of a retired page. This relocates the status and the intake the page already renders: it adds no new state source, no new intake field and changes no protocol or API, and it leaves every clause of RF-SW-NOC-016 and of RF-SW-FLOOR-177 unchanged — the agent tree derived from the selected root, one choice per reachable agent kind, the preselection, survival of the operator's choices across refreshes and root switches, riding along on the override map and the saved retry, the disabling while a command outcome is unknown, the shape validation and the verbatim relay, and the time-bound preselection. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-091
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-024
+TITLE: Give each active managed run one row with its own actions
+STATEMENT: The sessions page shall render each active managed run in its managed run row and nowhere else: the always-visible active-goals strip and the Goal Desk's active-goals panel shall both go, leaving that row the page's only statement of an active run. The row shall carry one running indicator drawn from the existing status vocabulary — the queued, starting, running, waiting, cancelling, blocked and interrupted labels already used by the session rows, with the live pulse only for a run that is running right now — and shall carry that run's Wrap up and Cancel actions, offered only under the capability flags the active-request projection serves for it, `canWrapUp` for Wrap up and `canCancel` for Cancel, so that no row offers an action its own state forbids. Cancel shall ask for confirmation before it sends, and Wrap up shall keep the confirmation it already asks. A row whose cancellation is requested shall read Cancelling from that same vocabulary and shall disable its Cancel control while the command is pending or cancellation is already requested, as under RF-SW-FLOOR-065. The actions shall keep the existing routes, the retry-safe operation identifier, the saved retry of RF-SW-FLOOR-066 and the success or error feedback before the queue is refreshed. This relocates controls the page already has and adds no new state source: the actions send the same Wrap up and cancellation commands to the same routes under the same retry-safe operation identifier and read the same active-request projection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-091
   ROLE: Refines

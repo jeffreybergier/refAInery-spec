@@ -434,3 +434,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-022
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-026
+TITLE: Pin the sessions-page toolbar and keep the whole intake behind one affordance
+STATEMENT: In tests/browser-sessions-toolbar.test.mjs, load the real sessions-page scripts against the DOM stub and assert that the Goal Desk tab and its full-page panel are gone, that the toolbar is pinned and carries the FLOOR availability chip, exactly one goal composer and one settings toggle, and that the root, priority, time bound and thinking-level controls live inside that one popover and nowhere in the page body. Assert that `?tab=desk` and the `/goals` redirect open the popover rather than a retired view, that Escape closes it and returns focus to the toggle, that the toggle reports aria-expanded and aria-controls, and that the page measures the toolbar's own height into a reserved-space custom variable on load, on resize and through its ResizeObserver so no list content sits under it. Assert the composer still submits the same override map, keeps the preselected time bound and the saved retry, and disables the intake while a command outcome is unknown, and that the page markup keeps the composer and the intake controls exactly once. PARTIAL evidence: the DOM stub carries no layout and no assistive technology, so the pinned non-obscuring toolbar, the reserved space and the 375 CSS pixel viewport of RF-SYS-041 are not verified here and still need a real-browser check, and keyboard and assistive-technology operation is asserted only through the ARIA state and focus calls the scripts make; the relocated intake keeps its evidence under RF-SWT-NOC-019 and the time bound under RF-SWT-FLOOR-122.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-023
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-027
+TITLE: Render each active managed run once in its run row with its own actions
+STATEMENT: In tests/browser-sessions-toolbar.test.mjs, load the real sessions-page scripts against the DOM stub and assert that an active managed run renders in exactly one place — its managed run row — with no active-goals strip and no Goal Desk active-goals panel in the markup, and that the row shows the run's title, state, root and priority even while its root session is absent from the list and gains its session link once the list includes it. Assert the row's indicator reads Cancelling for a cancellation-requested run and pulses only for a run running right now, that Wrap up and Cancel are offered only under the row's own capability flags, that Cancel asks for confirmation and sends nothing when it is declined, that the Cancel control is disabled while its command is pending or cancellation is already requested, and that success or error feedback is shown before the queue is refreshed. Assert a queue event newer than an in-flight HTTP refresh survives the late stale response. PARTIAL evidence: the DOM stub has no layout, so the pinned toolbar and the 375 CSS pixel viewport are not verified here, and the receiving side is a scripted `/api/requests` fixture rather than an assembled FLOOR; the relocated controls keep their evidence under RF-SWT-FLOOR-133, RF-SWT-FLOOR-132 and RF-SWT-FLOOR-148.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-024
+  ROLE: Verifies
