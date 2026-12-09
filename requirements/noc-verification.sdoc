@@ -497,3 +497,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-024
   ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-043
+TITLE: Signal a keyed detail stream only for its selected session (partial)
+STATEMENT: In tests/session-feed.test.mjs open a keyed detail stream on NOC's real HTTP event surface and assert the obligation's second sentence in both directions: that a key outside the session grammar — two non-hexadecimal characters, a 63-character key, a 65-character key and an upper-case 64-character key — is each refused with 400 and the fixed invalid-request body, registers no viewer and switches no session monitoring; that a well-formed key is admitted and opens on its selected session's availability rather than on a list snapshot; that a change upserting an unrelated session emits no frame at all on the keyed stream while an unkeyed browser viewer on the same feed is patched with that upsert, so the silence is the keyed branch's and not a quiesced feed; that a change to the selected session emits exactly one availability frame reporting it available and nothing further; that removing an unrelated session is silent on the keyed stream while the unkeyed viewer is patched with the removal; and that removing the selected session emits one availability frame reporting it unavailable while the unkeyed viewer is patched with that removal too. The obligation's first sentence is carried by other evidence and is not re-exercised here: the baseline-snapshot assertions of this file pin the sessions and the request list a newly connected viewer receives, and tests/durable-operations.test.mjs pins a non-empty active-queue projection in a reconciled baseline. Its third sentence is carried by the fresh-baseline assertions of RF-SYST-038 and of the module-outage test under RF-SYST-034. PARTIAL evidence: no NOC test commits a change to the active-request list, so the obligation's requirement that a viewer then receive updates as they change, and its verification step committing a queue change, are reached only through the session projection and never through a committed queue frame; and the module side is a recording hub stub behind NOC's own listener rather than an assembled FLOOR, so FLOOR's own session and request projection is not observed.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Verifies
