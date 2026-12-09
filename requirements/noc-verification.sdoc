@@ -434,3 +434,48 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-022
   ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-038
+TITLE: Stop viewer-driven session monitoring with the last viewer (partial)
+STATEMENT: In tests/session-feed.test.mjs open a live viewer on NOC's real HTTP event surface and assert its first frame is a baseline snapshot while NOC has asked the module to monitor sessions exactly once, then close the only viewer and assert the module is asked to stop monitoring, that changing the module's state and waiting past the feed interval schedules no further snapshot scan, and that reopening the surface returns a fresh baseline carrying the changed rows rather than a replay. PARTIAL evidence: the module side is a recording hub stub behind NOC's own listener rather than an assembled FLOOR, so that FLOOR really stops its own background scanning is not observed, and the obligation's allowance that a scan already in flight may finish is not exercised because no scan is outstanding when the last viewer leaves.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-034
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-039
+TITLE: Validate goal text at both the web and the CLI intake boundary (partial)
+STATEMENT: In tests/surface-guards.test.mjs assert over both of NOC's real web listeners that a missing goal, a numeric goal, a null goal, an empty goal, a whitespace-only goal, a goal one ASCII unit and a supplementary goal one character over the 65,536 UTF-16 code unit ceiling, a malformed or missing operation identifier, a root outside the identifier grammar, a numeric root and a priority outside the enum are each refused with 400 and dispatch nothing, that a goal at the ceiling and a supplementary goal of 65,534 ASCII units plus one supplementary character are both eligible with 202, that a body far past the intake ceiling is refused with 413, and that a valid multiline Unicode goal reaches the module with its text, root, priority, operation identifier and web source unchanged. In tests/intake.test.mjs drive the real CLI process and assert the same boundary from the local control protocol: a multiline Unicode goal is relayed byte-for-byte with the CLI source, a goal at the ceiling is eligible, and a goal one unit over the ceiling and a submission without an operation identifier are both refused locally before any control connection is opened, while a whitespace-only goal is refused and dispatches nothing. PARTIAL evidence: the peer behind both interfaces is a recording hub stub rather than an assembled FLOOR, so the obligation's queue entries and real acceptance are not observed, and the CLI interface cannot express a missing or non-string goal because it reads its goal from a file, so those two rejections are exercised on the web interface alone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-038
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-040
+TITLE: Serve only the defined routes and never expose application files on either listener (partial)
+STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both of NOC's real web listeners and assert that an unknown API path, source-tree paths, plain and percent-encoded traversal paths, a public-directory script, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route and asset still answer 200 on the same listener, and that only the defined route reached the module hub for all the refused paths. PARTIAL evidence: NOC's tree holds no retired dashboard or private fixture file to request, so the obligation's "prior dashboards or fixture data" clause is exercised only as source-tree, dependency-manifest and traversal paths, and the listener is served in-process against a stub hub rather than in an assembled deployment.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-042
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-041
+TITLE: Relocate the session-view controls into one persistent toolbar (partial)
+STATEMENT: In tests/browser-detail.test.mjs load NOC's real session-view scripts and page markup and assert that the bottom toolbar renders the viewed run's state as one colour-coded chip drawn from the shared status vocabulary — running, starting, completed, failed, blocked, cancelled, Cancelling for a run whose cancellation was requested, and "No run" for a session with no run — that only an active, non-cancelling run pulses, that a settled outcome replaces the chip once while an unchanged status re-renders nothing, and that the page header states none of it while keeping the agent identifier, the modified time, the read receipt and the working directory. Assert the toolbar carries exactly one message box per session kind, that an empty box is not sendable and the submit control locks while a reply is in flight, that the follow-up posts to the existing prompt route with its request-integrity header and clears the box, and that a steering instruction posts to the existing per-agent route under an operation identifier a lost reply saves and replays byte-for-byte until it is accepted. Assert the tier, order and override controls sit behind one settings toggle that closes on Escape with focus returned to the button and on a press outside the view cluster but not inside it while still driving the request filters and the URL, that the toolbar measures its own height into the reserved page-space custom property on load, on resize and through its resize observer, and that the page markup keeps every relocated control exactly once inside the toolbar with the composer forms outside the settings popover and the toggle wired with aria-expanded and aria-controls. PARTIAL evidence: the DOM stub carries no layout and no assistive technology, so the obligation's pinned, non-obscuring toolbar, the space the page really reserves for it, its usability at a 375 CSS pixel viewport under RF-SYS-041 and keyboard and assistive-technology operation are asserted only through the measured-height custom property, the markup containment and the ARIA state and focus calls the scripts make; no real browser renders the page.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-042
+TITLE: Host the web and CLI service endpoints and keep the module listener off the client surface (partial)
+STATEMENT: In tests/intake.test.mjs start NOC's own web surface on one module hub and assert that NOC hosts both client interfaces there: the PAT-free loopback listener serves goal intake, the active-goal list, one request's status row and a durable state read without a credential and relays every read to its own FLOOR module method, the PAT-protected listener answers the same reads 401 with a Bearer challenge and dispatches nothing, and a request identifier outside the route grammar is refused 404 without reaching FLOOR. Run the real CLI process against NOC's Unix-socket control endpoint and assert that it reads a PAT file and reaches the module hub's status and a durable cancellation result. In tests/floor-hub.test.mjs assert that NOC's internal module listener is not a client surface: /, /api/status, /api/requests, /sessions and /modules/floor each answer 404 there. PARTIAL evidence: the obligation's second sentence, that no other refAInery module exposes a user-facing web or CLI service endpoint, is not exercised because the only peer in these tests is NOC's own hub and no second product module is deployed, and the verification's assembled NOC and FLOOR deployment in which both clients connect only to NOC is not reached.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Verifies
