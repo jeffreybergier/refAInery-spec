@@ -596,7 +596,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-063
 TITLE: Offer per-session and bulk read actions in the list
-STATEMENT: The list page shall display an unread indicator and a Mark read control only on unread rows. It shall expose Mark all read whenever any listed session is unread, including sessions filtered out of view, and refresh via HTTP after a successful mark if the live stream is not ready.
+STATEMENT: The list page shall display an unread indicator only on unread rows. It shall offer a per-row Mark read control only on unread rows, except that managed subagent rows shall not repeat the control in NOC; their details retain the individual action. It shall expose Mark all read whenever any listed session is unread, including sessions filtered out of view, and refresh via HTTP after a successful mark if the live stream is not ready.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-018
