@@ -1735,3 +1735,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-198
+TITLE: Project each managed row's latest answer and lifetime digest inside the existing parse
+STATEMENT: For each managed session, the session index shall project, inside the same single transcript parse that already produces the row summary, the latest answer the session's own agent saved on the selected branch — walking the entry graph back from the latest entry and falling back to file order for a legacy linear transcript — clipped to a bounded plain-text excerpt, and a bounded digest holding the assistant-response, tool-call and tool-error counts, the first and last activity timestamps, and a sparkline bucketed over response and tool-call events with the detail chart's own lifetime math. Untimed records shall count toward the counters and stay out of the sparkline, exactly as the detail chart leaves them unplotted. The projection shall add no file read, no SQL query and no endpoint: an unchanged transcript keeps its cached projection, and the pre-digest cache shall be retired so every row backfills on the first scan of the new cache. An unmanaged session shall carry neither field, and the detail summary shall stay byte-identical to its list row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-015
+  ROLE: Refines

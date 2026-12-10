@@ -545,3 +545,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-015
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-032
+TITLE: Pin the submission-ordered managed timeline with rails, digests and visible subagents
+STATEMENT: In tests/browser-sessions-toolbar.test.mjs load the page's real scripts in the DOM-stub harness and assert the managed timeline orders runs by the goal context's receivedAt regardless of file modification time, that a later stream upsert updates a row without reordering it, that a run with no request record falls back to its digest's first activity, that a phantom active row leads as the newest submission, and that the Pi scope keeps the modified ordering. Assert no status section renders, that a queued and a finished run each carry a non-live status rail matching their state, and that a live run's rail pulses with the badge. Assert a run row with a digest renders the agent's own latest-answer line, the response, tool-call, tool-error and span chips, and a sparkline with one column and two bars per bucket carrying an accessible summary label; that a finished run's outcome report replaces the latest line; and that a row without a digest renders no digest zone. Assert spawned subagent rows render visible under the parent with their own rails and unlabeled latest updates, and that a run spawning five subagents shows three behind one expander that reveals the rest without a fetch. PARTIAL evidence: the harness is a DOM stub rather than a real browser, so the narrow-viewport stacking, the rail and badge pulse animations and the sparkline's rendered geometry remain unverified in a real browser, as under the toolbar tests of RF-SWT-NOC-024 and RF-SWT-NOC-025; and the digest values themselves are fixture data here — their projection from real transcripts is pinned by RF-SWT-FLOOR-182, not by this file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-026
+  ROLE: Verifies

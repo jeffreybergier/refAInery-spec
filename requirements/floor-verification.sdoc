@@ -1955,3 +1955,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-088
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-182
+TITLE: Pin the managed row digest and latest answer inside the one parse
+STATEMENT: In tests/pi-session-index.test.mjs index the managed fixture with its branched transcript, append a tool round, a failed tool result and a final answer at distinct timestamps, and assert the row's latest answer is the final answer on the current branch, that the digest counts responses, tool calls and tool errors across the saved session, that the first and last activity timestamps bracket the appended records, and that the sparkline's bucket width, bucket count and per-bucket totals match the detail chart's lifetime math. Assert an unmanaged session carries neither the digest nor the latest answer, that the detail summary stays byte-identical to the list row, that a legacy linear managed transcript falls back to its file-order answer with its untimed answer counted but unplotted, and that the index caches under the post-digest cache file which, once removed, backfills every row again on the next scan.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-198
+  ROLE: Verifies

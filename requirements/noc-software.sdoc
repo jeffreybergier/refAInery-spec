@@ -241,3 +241,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-026
+TITLE: Order the managed timeline by submission and give each row its digest
+STATEMENT: The sessions page shall retire the Needs attention, In progress and Recent runs sections and render managed runs as one list ordered by submission time — the row's goal-context receivedAt, falling back to its digest's first activity and then to the file modification time — newest first with an identifier tie-breaker, so neither a transcript write nor a stream patch ever reorders an existing row; the Pi sessions and All views shall keep the modified-time ordering. Each managed run row shall state the input goal as its heading, exactly one update line — the finished run's outcome report, otherwise the latest answer the run's own agent saved — a status badge from the shared status vocabulary together with a status-colored left rail whose live pulse rides only the live states, and a digest zone carrying chips for the response, tool-call and tool-error counts and the active span, plus a sparkline across the session's lifetime built only from the row's own digest projection with one labeled column per bucket. Spawned subagent rows shall render always visible under their parent on the existing indent rail, each with its status badge, rail, an unlabeled one-line latest update and its updated time, and a run spawning more than a small default shall collapse the rest behind one client-side expander that requests nothing. The run's one disclosure shall open only the ledger detail. The page shall stay responsive at narrow viewports by stacking the sparkline under the chips, and shall add no request, polling or per-row query: everything rendered comes from the session snapshot the feed already serves.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-092
+  ROLE: Refines
