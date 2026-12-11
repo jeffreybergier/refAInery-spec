@@ -250,3 +250,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-092
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-027
+TITLE: Keep the detail transcript live without loading hidden child transcripts or repeating analytics
+STATEMENT: The initial keyed stream frame shall start the root transcript read, with a direct read if the stream fails or stalls. A reconnect shall retain the cursor and catch up. The delegated goal and available child status and report preview shall be visible before opening an inline child transcript. Only open child transcripts shall fetch first pages or live deltas; collapsing shall abort outstanding reads and release the transcript cards. Statistics shall be handled separately from transcript deltas, with one request outstanding and changed revisions coalesced to one start per ten seconds after the initial read, except that an updated final revision shall refresh promptly when execution settles.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-019
+  ROLE: Refines

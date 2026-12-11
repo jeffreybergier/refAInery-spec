@@ -554,3 +554,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-026
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-033
+TITLE: Reconcile live detail with on-demand children and coalesced statistics
+STATEMENT: In tests/browser-detail.test.mjs load the detail scripts with a scripted transcript feed and timer. Assert exactly one read for the first stream frame, cursor catch-up across several batches after reconnect, and replacement on branch reset. Assert a delegation card starts collapsed without a child request, opens its transcript on demand, consumes live deltas without rereading an unchanged revision, and drops the cards without fetching again when collapsed. Assert that statistics revisions do not abort the in-flight request, burst updates coalesce across the ten-second interval and settlement flushes the last revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-027
+  ROLE: Verifies
