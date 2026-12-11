@@ -209,7 +209,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-022
 TITLE: Adapt the pinned detail toolbar to the available width
-STATEMENT: The session view shall pin the toolbar to the bottom of the viewport so it stays visible while the transcript scrolls, and shall reserve the space the toolbar occupies so no transcript content is ever covered. The detail toolbar shall share the Sessions toolbar's breakpoint, visual treatment, and popover dismissal behavior. At 66rem and wider, detail tier and order shall be inline, with branch selection and saved-failure and usage overrides under Advanced. At narrower widths the same controls shall be grouped under View. The saved-failure and usage overrides shall default to unchecked unless explicitly enabled in the URL. On very narrow screens an available composer shall occupy its own row below status and View. The composer region shall not reserve space when no action is available. Resizing shall preserve drafts, selections and focus, moving focus to a related control if a trigger disappears, without fetching a transcript or changing the URL. This keeps the URL-restoration and filtering behavior of RF-SW-FLOOR-056 and the narrow-viewport behavior of RF-SW-FLOOR-078 and RF-SYS-041. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
+STATEMENT: The session view shall pin the toolbar to the bottom of the viewport so it stays visible while the transcript scrolls, and shall reserve the space the toolbar occupies so no transcript content is ever covered. The detail toolbar shall share the Sessions toolbar's breakpoint, visual treatment, and popover dismissal behavior. At 66rem and wider, detail tier and order shall be inline, with branch selection and tier help under Advanced. At narrower widths the same controls shall be grouped under View. On very narrow screens an available composer shall occupy its own row below status and View. The composer region shall not reserve space when no action is available. Resizing shall preserve drafts, selections and focus, moving focus to a related control if a trigger disappears, without fetching a transcript or changing the URL. This keeps the URL-restoration and filtering behavior of RF-SW-FLOOR-056 and the narrow-viewport behavior of RF-SW-FLOOR-078 and RF-SYS-041. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
@@ -258,4 +258,13 @@ STATEMENT: The initial keyed stream frame shall start the root transcript read, 
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-028
+TITLE: Explain session-ending failures independently of transcript tier
+STATEMENT: NOC's detail view shall not offer the legacy saved-failure or usage overrides. Tool and shell failures, recoverable provider diagnostics, and inline usage shall follow their normal tiers; Session Statistics shall remain independent of transcript filters. A terminal failure, interruption, timeout or cancellation recorded for the viewed session shall remain visible regardless of tier or pagination. The view shall include the selected branch's saved terminal response reason or the recorded coordinator reason when present, distinguish cancellation from failure, and never attribute the parent request's outcome to a child or to a historical branch. When no coordinator outcome is known, a saved response error, abort or limit at the end of the selected conversation shall be described as a response stop, not a failed run. A superseded failure or diagnostic on a successful response shall not be promoted. Status-only live updates shall refresh the notice without disrupting the transcript. The existing run status indicator shall remain authoritative; when it already shows the outcome, the notice shall present only its explanation, if any.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
   ROLE: Refines
