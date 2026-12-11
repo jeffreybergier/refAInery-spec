@@ -235,8 +235,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-025
-TITLE: Offer resume for a terminal managed job
-STATEMENT: NOC shall accept a resume command for a request identifier and the caller's operation identifier, relay it to the FLOOR module method unchanged together with the caller's source, and acknowledge it only from FLOOR's application receipt as a durable command. The session page shall offer the resume action only for a managed session whose job reports interrupted or cancelled, keep an unconfirmed outcome under its operation identifier so a retry replays the exact command, and never present resume for a job that is not terminal.
+TITLE: Offer a managed reply from the saved session timeline
+STATEMENT: NOC shall relay the session key, operation identifier and literal reply text to FLOOR under the same credential and request-integrity guards as goal intake, and acknowledge only from FLOOR's receipt. The timeline shall show Reply in the existing composer when FLOOR reports it is available on the latest branch. It shall retain the exact message and operation identifier on an unknown outcome for resend and shall not offer the former fresh-goal Retry action.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002

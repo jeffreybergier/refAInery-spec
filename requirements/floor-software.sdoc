@@ -1729,8 +1729,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-197
-TITLE: Resume a terminal job as a fresh intake
-STATEMENT: The dispatcher shall resume a job only from the interrupted or cancelled terminal state and shall refuse any other state as a conflict. Resuming shall re-accept the saved goal text, root agent, priority, time bound and thinking overrides as a new request under a fresh identity, link the new request to the resumed request through its source key together with the caller's operation identifier, and leave the terminal row unchanged. A retry with the same operation identifier and unchanged content shall return the same new request without inserting a second, and a resume under a different operation identifier while that successor has not settled shall return the same successor instead of starting another copy of the live job. An unknown request shall be refused as not found.
+TITLE: Accept a new managed turn on a saved session in place
+STATEMENT: FLOOR shall accept a literal operator reply only for a verified saved agent session of a terminal managed request. It shall reopen the same request, run, agent and Pi transcript through the managed scheduler and worker, using the original working directory, current managed grants and saved request overrides, with a fresh time budget. Acceptance and the operation receipt shall commit together. A repeated identical operation shall return its receipt; reuse with changed input or a different operation on an already active request shall conflict. The new turn shall preserve the previous outcome and shall not reopen prior child work, replay old steering or repeat old tool calls. Recovery shall not resend a reply whose delivery cannot be verified after dispatch began.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002

@@ -509,8 +509,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-NOC-028
-TITLE: Resume a terminal job through the web surface and the session page
-STATEMENT: In tests/intake.test.mjs assert the resume route is PAT-gated, requires same-origin JSON with a resume action header and an operation identifier, relays the request identifier, operation identifier and source to the FLOOR hub unchanged, and acknowledges with 202 only from the hub's application receipt. In tests/browser-detail.test.mjs assert the session page offers the resume action only for a managed job reporting interrupted or cancelled, sends the operation identifier under the resume action header, saves an unconfirmed outcome under its operation identifier, and replays the exact saved command on retry without generating a second identifier.
+TITLE: Send a managed reply from the session page and relay it through NOC
+STATEMENT: In tests/intake.test.mjs assert the managed reply route requires a PAT, same-origin JSON, explicit reply action header, and operation identifier; assert NOC relays the session key, operation identifier and reply verbatim, returns the application receipt as 202, and no longer offers the old request resume route. In tests/browser-detail.test.mjs assert the existing composer sends a managed reply when available, retains the exact unconfirmed message and operation identifier, resends it unchanged, and clears the draft only after acceptance.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-025

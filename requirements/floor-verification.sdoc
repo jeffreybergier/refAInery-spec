@@ -1940,8 +1940,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-181
-TITLE: Resume restarts a terminal job through intake
-STATEMENT: In tests/web-requests.test.mjs cancel a queued job against a real coordinator holding the only seat, resume it over the same-origin HTTP surface and assert a new queued request carries the goal, root, priority and bound unchanged, is linked to the cancelled row through the operation-keyed source identifier, that the cancelled row stays cancelled, that a retry of the same operation identifier replays the same new request without inserting a second, that a further resume under a different operation identifier while the successor is still queued returns that successor without inserting another, that resuming an active job is refused as a conflict, an unknown request as not found, and an unguarded POST never reaches the command. In tests/host-pi.mjs cancel a queued job of a running fixture, resume it end to end and assert the fresh run completes the same goal in a new request while the cancelled row stays cancelled with the resume provenance in its source key.
+TITLE: A managed reply continues the same request, run and transcript
+STATEMENT: In tests/host-pi.mjs send a literal managed reply through NOC and assert the managed tool loadout and previous result reach the provider, the request and run identities and transcript set remain unchanged, and the new report appears in that transcript. Hold the provider response and assert a different reply conflicts, reusing its operation identifier with changed text conflicts, and the exact operation replays acceptance without a second turn. Restart FLOOR mid-reply and assert recovery sees the literal message exactly once and uses the original run. Reply to a completed child over standalone FLOOR and assert the child's own restricted tool grant and transcript are used without waking its former parent or adding a session.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-197
