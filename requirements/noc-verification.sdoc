@@ -572,3 +572,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-028
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-035
+TITLE: Serve direct links to Config through the browser boundary
+STATEMENT: In tests/session-operations.test.mjs, assert that Sessions links to Config, /config serves the standalone page with a Sessions link and direct links to all three sections, and a direct anonymous visit receives sign-in while a cross-origin visit is denied. Serving the page shell must not probe or read FLOOR configuration. The live browser check covers rendered section content and ordinary Back navigation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-029
+  ROLE: Verifies

@@ -268,3 +268,8 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-017
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-029
+TITLE: Give the active configuration a dedicated page
+STATEMENT: NOC shall link to a standalone read-only Config page at /config from Sessions and offer a visible Sessions link back. Config shall use the existing browser authentication and configuration projection and shall expose directly linkable Agents, Tools and Skills sections. Agent permissions and tool parameters and raw schemas shall be collapsed by default; the tool catalog probe's time and re-probe action shall be adjacent. The page shall offer no configuration mutation.
