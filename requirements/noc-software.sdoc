@@ -190,8 +190,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-020
-TITLE: State the viewed run's status once, in the bottom toolbar
-STATEMENT: The session view shall render the state of the viewed run in the bottom toolbar as the page's only statement of that state: no header, badge, card or other body element shall also state the viewed run's state. The toolbar statement shall name the run's current state from the authoritative session and job state — running right now, succeeded, failed or cancelled — drawn from the existing queued, starting, waiting, cancelling, blocked and interrupted vocabulary, and shall track the run as the existing detail stream updates it. A session without a run shall state that plainly rather than leave the status region implying a run. This relocates the status the page already derives; it adds no new state source and changes no protocol or API.
+TITLE: State the session's execution status in the bottom toolbar
+STATEMENT: The session view shall render one color-coded execution status in the bottom toolbar and shall not repeat the managed run state in the header. For a managed session the chip shall track the authoritative job or managed-agent state as the detail stream updates it, shortening Waiting on subagents to Waiting. For a regular Pi session the chip shall show Running for a live reply, Failed for a reply failure or saved response stop (including abort and response length limit), and Idle when neither applies; the existing follow-up data does not distinguish success from Idle. Each chip shall have an explanation accessible by pointer, keyboard and tap; a Pi failure explanation shall distinguish the reason when available. Transcript outcome notices remain separate. This uses existing detail data and changes no protocol or API.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
