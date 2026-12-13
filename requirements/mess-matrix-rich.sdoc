@@ -1,0 +1,160 @@
+[DOCUMENT]
+TITLE: Rich Matrix history on Synapse
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MATRIX-001
+TITLE: Read Matrix media and stickers from Synapse
+STATEMENT: In a visible Matrix room, MESS shall identify images, stickers, videos, audio and files, show supported media inline on request, offer downloads, and clearly indicate when content cannot be retrieved. Media access shall follow NOC authorization and must not expose Synapse credentials or permit arbitrary resource retrieval.
+VERIFICATION: Exercise representative Matrix media events through MESS and NOC with a Synapse API fixture. Include unavailable, encrypted and oversized media, an unrelated room, and requests without credentials on the protected listener.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MATRIX-002
+TITLE: Inspect Matrix message relationships and revisions
+STATEMENT: MESS shall let the user inspect replies, emoji reactions and threads identified by Matrix room and event IDs. Edits and redactions reported by Synapse shall display as such without adding duplicate messages. MESS shall retain plain-text sending; rich sends and relationship mutations are outside this increment.
+VERIFICATION: Browse a room with an older reply target, reactions and a multi-page thread. Verify exact targeting, revision and redaction display, and unchanged plain-text sending.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-014
+TITLE: Project Matrix media and retrieve it only by visible room event
+STATEMENT: MESS shall derive a media reference from the requested room event, never from a client-supplied URL. It shall use authenticated Matrix media download on its configured Synapse origin, reject redirects, bound each response to 8 MiB and concurrent downloads to four, and not fetch encrypted attachments. NOC shall recheck authorization after retrieval, render only allowlisted passive MIME types inline, and force other content to download.
+VERIFICATION: Matrix API fixtures and NOC HTTP tests cover event scoping, authenticated download, size and redirect bounds, MIME handling, and the protected versus loopback listeners.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-015
+TITLE: Project standard Matrix relationships and revisions
+STATEMENT: MESS shall project m.in_reply_to, m.thread, Synapse-bundled m.replace, and redaction markers. It shall retrieve reply targets by room event and paginate m.annotation and m.thread children using the Matrix relationships API. It shall ignore mismatched or redacted children, deduplicate child event IDs, and preserve reaction keys and sender IDs. Sync invalidations shall include reaction and redaction changes; fresh history pages shall update overlapping rows without resetting the draft or replacing the loaded history.
+VERIFICATION: Fixture tests cover valid and mismatched relations and redactions, edit projection and change notifications. Browser tests verify overlapping rows are available for in-place updates.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-016
+TITLE: Render basic Matrix media and message details in NOC
+STATEMENT: MESS shall offer an on-demand media preview and download, a reply target preview, and paginated reaction and thread inspection. The browser shall render event content as text and construct URLs only to NOC routes. Unavailable content shall produce a visible error. Counts across loaded reaction pages shall be marked partial if more pages are available.
+VERIFICATION: Browser renderer tests exercise each control with Matrix-shaped projections, including unsafe strings, partial results and failure states.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MESS-014
+TITLE: Verify bounded Matrix media retrieval and presentation
+STATEMENT: Exercise Matrix media projection and the authenticated download path using fixture events, then exercise NOC delivery, authorization, and passive MIME handling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MESS-014
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MESS-015
+TITLE: Verify Matrix relationship projection and refresh
+STATEMENT: Test exact room and event targeting, relation filtering and pagination, edits and redactions, Matrix sync invalidations, and overlapping browser history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MESS-015
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MESS-016
+TITLE: Verify browser rendering of Matrix media and details
+STATEMENT: Verify same-origin URLs, on-demand controls, text rendering, exact reply and thread targets, partial reactions, and media error feedback in the browser renderer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MESS-016
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MATRIX-001
+TITLE: Verify Matrix sticker media across MESS and NOC
+STATEMENT: Run the actual NOC hub and MESS module against a Matrix HTTP fixture. Check sticker classification, authenticated same-origin byte retrieval, and rejection without a PAT on the protected listener. Matrix and NOC software tests cover other media kinds and failure cases.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MATRIX-002
+TITLE: Verify Matrix relationship browsing across MESS and NOC
+STATEMENT: Run the actual NOC hub and MESS module against a Matrix HTTP fixture. Verify the history exposes the correct thread root, exact event lookup returns the root, and the relations route returns the associated child. Software tests cover reactions, multi-page inspection, edits, and redactions; the integration fixture also verifies plain-text send regression.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Verifies

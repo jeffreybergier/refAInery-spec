@@ -70,8 +70,8 @@ def snapshot(repo, config, dest):
         path for path in tracked - tests
         if any(root in path.parents for root in roots) and path.suffix in config["extensions"]
     }
-    if not production:
-        raise ValueError(f"no tracked production files in {repo}")
+    if not production and (roots or not tests):
+        raise ValueError(f"expected tracked production files or an explicit test-only component in {repo}")
 
     hashes = {}
     for path in sorted(production | tests):

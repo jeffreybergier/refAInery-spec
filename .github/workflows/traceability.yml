@@ -23,7 +23,7 @@ jobs:
           CONTAINER_ENGINE: docker
         run: |
           docker build -f Containerfile -t refainery-spec:pilot .
-          ./check --checkout "FLOOR=$GITHUB_WORKSPACE/../FLOOR"
+          ./check --component FLOOR --checkout "FLOOR=$GITHUB_WORKSPACE/../FLOOR"
       - name: Show coverage on the check run
         run: python3 summarize_coverage.py out/coverage.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

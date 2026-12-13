@@ -62,15 +62,30 @@
     "extensions": [".js", ".css", ".html"],
     "test_files": [
       "tests/browser-detail.test.mjs",
+      "tests/browser-mess-rich.test.mjs",
+      "tests/browser-mess-timeline.test.mjs",
       "tests/browser-sessions-toolbar.test.mjs",
       "tests/desk.test.mjs",
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",
       "tests/intake.test.mjs",
+      "tests/mess-rich-http.test.mjs",
       "tests/session-feed.test.mjs",
       "tests/session-operations.test.mjs",
       "tests/startup.test.mjs",
       "tests/surface-guards.test.mjs"
     ]
+  },
+  "MESS": {
+    "checkout": "../refAInery-mess",
+    "production_roots": ["source"],
+    "extensions": [".mjs"],
+    "test_files": ["tests/rich-matrix.test.mjs"]
+  },
+  "INTEGRATION": {
+    "checkout": "..",
+    "production_roots": [],
+    "extensions": [".mjs"],
+    "test_files": ["scripts/test-mess-send.mjs"]
   }
 }
