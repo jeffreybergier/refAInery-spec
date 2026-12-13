@@ -1,0 +1,82 @@
+[DOCUMENT]
+TITLE: MESS Matrix read-only rollout — V1 (proposed)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-005
+TITLE: Browse conversations from configured Matrix sources without individual approval
+STATEMENT: MESS shall use the Matrix Client-Server API against the configured homeserver, with Synapse as the first deployment. It shall discover direct and group conversations made available to the Matrix reader by configured sources without requiring room-by-room approval. This shall not grant access to private rooms the reader cannot join or automatically trust rooms from unconfigured sources. MESS shall ingest new messages and offer accessible older history without claiming completeness beyond the available Matrix and provider history. Store deployed homeserver and bridge persistence and credentials in private refAInery XDG locations before opening ingestion. Keep MESS local retention bounded and do not treat its eviction as upstream deletion. This rollout does not enable sending, reactions, read receipts, or attachment byte retrieval from NOC.
+VERIFICATION: Connect a configured Matrix source with two direct conversations and one group. Verify all three are visible without manual selection and a fourth appears on discovery. Verify an unjoined private room stays inaccessible. Restart without clearing local data and verify history continuity and no duplicate events. Limit available history in one conversation and verify that its coverage is explicitly partial. Document homeserver and bridge retention separately from the MESS view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-065
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-006
+TITLE: Present conversations in a provider-neutral NOC view
+STATEMENT: MESS shall pass NOC a provider and configured-account identity, a conversation identity, title and kind, and independently identified messages. NOC shall show provider badges and allow browsing together or filtering by connected service. Identity must not be inferred from a room display name or merged across providers or accounts. MESS shall accept room mappings only from configured sources and trusted source metadata. A room without an unambiguous mapping shall not be assigned to a provider or account by default. Bridge management rooms shall be excluded from the conversation view. The UI shall not present an unconfigured provider as connected.
+VERIFICATION: Supply records from two simulated providers with identical conversation display names, overlapping native IDs, and two different account identities. Verify all remain distinct and that service filtering and message selection do not cross wires. Verify that bridge management rooms and unrelated or ambiguously attributed Matrix rooms are excluded from the configured providers' conversation lists.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-007
+TITLE: Switch NOC from sample data to protected live browsing
+STATEMENT: NOC shall access MESS through the authenticated module hub and require a valid PAT for every client route serving MESS records, including on the normally PAT-exempt local listener. Live browsing shall replace the isolated sample-data mode when enabled. If MESS is unavailable or a history request fails, show the unavailable or partial state without substituting sample records. Synapse remains private and clients receive neither Matrix credentials nor bridge internals. FLOOR behavior and client authentication remain unchanged.
+VERIFICATION: Against a production-like isolated NOC, test conversation listing and history with a valid, absent, invalid, and revoked PAT on both listeners. Disconnect MESS and verify the UI does not display sample data or falsely claim no messages. Verify no client sees bridge control rooms or credentials. Exercise a FLOOR request on the local listener to verify the existing exemption still works.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-008
+TITLE: Verify the first live Matrix integration with LINE
+STATEMENT: LINE is the first live acceptance target for this Matrix rollout, not a dependency of the MESS data model or NOC view. The configured LINE bridge shall expose discovered direct and group conversations without a per-chat approval list. iMessage hookup is outside this rollout; a second synthetic provider verifies that the same reader and view are not specific to LINE.
+VERIFICATION: On the configured LINE account, verify that multiple discovered conversations appear without manual selection and that newly received and sent-in-LINE test messages appear in the correct conversations. Verify that the existing provider-neutral tests still pass with a second simulated service and that no connected iMessage account is shown until one is configured.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
