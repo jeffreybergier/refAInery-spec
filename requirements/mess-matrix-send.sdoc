@@ -1,0 +1,63 @@
+[DOCUMENT]
+TITLE: MESS Matrix text sending — V1 (proposed)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-009
+TITLE: Send plain text in the selected existing conversation
+STATEMENT: NOC shall provide a plain-text composer for an existing conversation whose configured provider account is enabled and verified for text sending, subject to known conversation restrictions. On an explicit Send action, MESS shall resolve the selected opaque conversation identity against current trusted provider, account, room and membership state, and submit one Matrix m.text event to that room using the configured sender. It shall preserve the original Unicode text, emoji and line breaks, refuse blank or over-limit input, and never fall back to another provider, account, room, or content type. Send capability defaults off. LINE is the first live validation target; other providers use the same contract and are not enabled by this spec. Attachments, custom emoji, replies to a specific message, edits, reactions, new chats, and offline client composition or automatic dispatch are out of scope.
+VERIFICATION: Use a fixture with visually identical conversation titles across two providers and two accounts. Verify the exact target is used and that unsupported, disconnected, changed, or read-only targets receive no send. Check multiline multilingual text and emoji round-trip unchanged. Verify switching conversations with a draft or an outstanding send cannot reroute it. Prove the LINE path only with a separately agreed test destination and exact message; send nothing to live contacts automatically during verification.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-010
+TITLE: Make text sends durable and distinguish Matrix acceptance from LINE acceptance
+STATEMENT: Before acknowledging a send for dispatch, MESS shall durably record a client operation ID, exact conversation and text, and the Matrix transaction identity and session under which it can be reused. Repeating the same operation and intent shall return its known outcome without another independent send; changing the text or target with that identity shall be rejected. Distinguish pending, accepted by Matrix, accepted by the provider when explicitly confirmed, failed, and unknown. Treat a Matrix event echo as evidence of Matrix acceptance, not evidence of LINE delivery. Never replay an ambiguous send as a new transaction or under another Matrix session; reuse the same transaction only if its deduplication scope is known to be intact, otherwise retain unknown. Do not infer provider acceptance, delivery, or read state. Reconcile the composer with an exact Matrix event ID rather than matching the text or timestamp. Keep the outbound ledger private and bounded by a documented retention policy that does not permit an expired operation to be dispatched again.
+VERIFICATION: Drop the response after Synapse accepts an event, then restart MESS and repeat the same operation. Assert one Matrix event and, with a bridge fixture, at most one remote delivery. Repeat across a changed Matrix session and verify an unresolved outcome stays unknown. Replay the Matrix echo twice and verify one timeline entry. Use fixtures with and without a reliably correlated bridge acknowledgement and verify that the UI never reports LINE accepted or delivered from Matrix acceptance alone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-011
+TITLE: Protect the MESS composer and outbound operations at NOC
+STATEMENT: NOC shall require a valid PAT for send requests and reading their status on both listeners. Browser sends shall use the same origin and explicit mutation-intent checks as other NOC writes, with a bounded JSON body. NOC shall route operations through the authenticated MESS module, never expose a Matrix credential, and omit message bodies and secrets from diagnostics. A failed or unknown send shall not be replaced by a simulated success. Existing read-only behavior and FLOOR access shall remain available when sending is disabled.
+VERIFICATION: Test missing, invalid, and revoked PATs; a cross-origin request; malformed or oversized JSON; and valid requests on both listeners. Verify rejected requests never reach MESS. Verify synthetic preview never dispatches a real message, a disabled sender leaves reading functional, and existing FLOOR access remains unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
