@@ -1,0 +1,42 @@
+[DOCUMENT]
+TITLE: MESS live Matrix updates
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-012
+TITLE: Refresh NOC conversations from Matrix sync
+STATEMENT: MESS shall signal newly visible Matrix messages and conversation changes after accepting the sync snapshot, including when sending is disabled. NOC shall publish authenticated, same-origin invalidations on both listeners, without message content or credentials. Only the registered MESS peer may publish these invalidations. Preview shall not subscribe to the live stream. NOC shall recheck authorization while a stream is open.
+VERIFICATION: Use an isolated Matrix sync fixture and the real MESS module connection. Verify a room update reaches the authenticated stream, excludes message content, and does not require send capability. Reject unauthorized and cross-origin streams on both listeners.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-013
+TITLE: Catch up without disturbing an open conversation
+STATEMENT: The browser shall refresh loaded conversations and fetch history updates for the selected room via the existing APIs. It shall catch up after browser or module reconnection, deduplicate by Matrix event ID, and preserve drafts and already loaded history. It shall not jump readers away from older messages. Unread counts and desktop notifications are out of scope.
+VERIFICATION: Exercise overlapping history pages, a reconnect with more than one page of missed messages, and a room switch while refreshing. Check chronological order, deduplication and that reading or composing is not interrupted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
