@@ -24,8 +24,8 @@ ELEMENTS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MESS-012
 TITLE: Refresh NOC conversations from Matrix sync
-STATEMENT: MESS shall signal newly visible Matrix messages and conversation changes after accepting the sync snapshot, including when sending is disabled. NOC shall publish authenticated, same-origin invalidations on both listeners, without message content or credentials. Only the registered MESS peer may publish these invalidations. Preview shall not subscribe to the live stream. NOC shall recheck authorization while a stream is open.
-VERIFICATION: Use an isolated Matrix sync fixture and the real MESS module connection. Verify a room update reaches the authenticated stream, excludes message content, and does not require send capability. Reject unauthorized and cross-origin streams on both listeners.
+STATEMENT: MESS shall signal newly visible Matrix messages and conversation changes after accepting the sync snapshot, including when sending is disabled. NOC shall publish same-origin invalidations without message content or credentials. The protected listener shall require a PAT; the dedicated loopback listener is PAT-free under RF-SYS-072. Only the registered MESS peer may publish these invalidations. Preview shall not subscribe to the live stream. NOC shall recheck authorization while a stream is open.
+VERIFICATION: Use an isolated Matrix sync fixture and the real MESS module connection. Verify a room update reaches the authenticated stream, excludes message content, and does not require send capability. Reject unauthorized streams on the protected listener, allow the dedicated loopback listener without a PAT, and reject cross-origin streams on both.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-064

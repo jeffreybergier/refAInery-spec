@@ -52,8 +52,8 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MESS-011
 TITLE: Protect the MESS composer and outbound operations at NOC
-STATEMENT: NOC shall require a valid PAT for send requests and reading their status on both listeners. Browser sends shall use the same origin and explicit mutation-intent checks as other NOC writes, with a bounded JSON body. NOC shall route operations through the authenticated MESS module, never expose a Matrix credential, and omit message bodies and secrets from diagnostics. A failed or unknown send shall not be replaced by a simulated success. Existing read-only behavior and FLOOR access shall remain available when sending is disabled.
-VERIFICATION: Test missing, invalid, and revoked PATs; a cross-origin request; malformed or oversized JSON; and valid requests on both listeners. Verify rejected requests never reach MESS. Verify synthetic preview never dispatches a real message, a disabled sender leaves reading functional, and existing FLOOR access remains unchanged.
+STATEMENT: NOC shall require a valid PAT for send requests and reading their status on the protected listener; the dedicated loopback listener is PAT-free under RF-SYS-072. Browser sends shall use the same origin and explicit mutation-intent checks as other NOC writes, with a bounded JSON body. NOC shall route operations through the authenticated MESS module, never expose a Matrix credential, and omit message bodies and secrets from diagnostics. A failed or unknown send shall not be replaced by a simulated success. Existing read-only behavior and FLOOR access shall remain available when sending is disabled.
+VERIFICATION: Test missing, invalid, and revoked PATs on the protected listener and valid requests without a PAT on the dedicated loopback listener. Test cross-origin requests, missing mutation intent, and malformed or oversized JSON on both listeners. Verify rejected requests never reach MESS. Verify synthetic preview never dispatches a real message, a disabled sender leaves reading functional, and existing FLOOR access remains unchanged.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-070
