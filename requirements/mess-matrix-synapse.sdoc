@@ -1,0 +1,57 @@
+[DOCUMENT]
+TITLE: MESS Matrix — Synapse trust boundary
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-017
+TITLE: Accept Synapse invitations without a MESS sender allowlist
+STATEMENT: MESS shall automatically attempt to join every room Synapse presents as invited to the configured Matrix account, regardless of inviter, bridge metadata, or configured provider. MESS shall accept neither knocks nor other membership states as invitations. Join attempts shall be bounded and retry transient failures without abandoning pending invitations or retrying departed or already joined rooms. Joining shall not send a chat message or read receipt. This replaces any MESS-specific approval filter for discovering invited conversations in RF-SW-MESS-005.
+VERIFICATION: Present invitations from a bot, a puppet, and an unrelated user, including an invitation with no bridge metadata. Verify all are joined. Exercise a transient rate limit and a withdrawn invitation; verify retry and cancellation respectively. Verify the joined conversation without bridge metadata is displayed with a generic Matrix label.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-018
+TITLE: Use Synapse room state rather than a local bridge identity policy
+STATEMENT: MESS shall list joined Matrix conversation rooms without requiring bridge metadata or a configured provider mapping. Matrix spaces are not conversation entries. When metadata supplies an unambiguous provider label, MESS may display it; otherwise it shall use a generic Matrix label. Metadata authorship shall not determine labeling, visibility, or send eligibility. When Matrix text sending is explicitly enabled for the account, MESS shall submit plain text to the exact selected Matrix room using its room ID, not the provider label. Synapse shall enforce membership and send permissions. MESS shall continue to suppress unsupported content and sending to encrypted rooms. NOC authentication and protection of Matrix credentials remain unchanged. This replaces the separate trusted-source, provider-attribution, and bridge-author policies in RF-SW-MESS-006 and RF-SW-MESS-009, not their exact-room routing or explicit-send requirements.
+VERIFICATION: Return joined rooms with recognized metadata from different authors, missing metadata, and ambiguous metadata. Verify all conversation rooms are listed; any unlabeled rooms get the generic Matrix label. Verify explicit non-live fixture sends target the selected room by ID regardless of label. Verify a disabled Matrix sender and encrypted rooms stay read-only, and Synapse rejection is not reported as success. Use the MESS unit suite and NOC send integration fixture; do not send a live message during verification.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-019
+TITLE: Report Matrix acceptance without a bridge receipt identity policy
+STATEMENT: The Matrix sender shall report Matrix acceptance, not provider acceptance or delivery. It shall not interpret bridge-specific room events as provider acknowledgements. Keep the durable operation ledger, exact Matrix event correlation, idempotency, and distinct failed and unknown outcomes required by RF-SW-MESS-010. Other adapters may report provider acceptance from their own provider API under RF-SYS-063.
+VERIFICATION: Exercise Matrix acceptance, an ambiguous dispatch followed by a retry with the same operation ID, and unsolicited bridge-status events. Verify one Matrix dispatch per operation, no provider acceptance claim, and no delivery or read claim.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
