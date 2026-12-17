@@ -94,7 +94,7 @@ TITLE: Support email through the existing PIM store
 CATEGORY: Functional (email)
 STATEMENT: MESS shall let the user browse and search mail by account and mailbox, read messages and attachments, compose and reply, and change read and flag state through the configured mail interface. For the existing iCloud setup it shall reuse the neverest store and the himalaya write and send-queue path, including the expected Sent copy. It shall distinguish local queue acceptance from SMTP submission and make unavailable history explicit.
 VERIFICATION: Use a mail fixture to browse two mailboxes, find and read an attachment, update flags, and queue a reply. Verify no SMTP submission is reported before provider evidence, exactly one submission is made, and the expected Sent copy exists. Verify that unavailable older history is not reported as no matching mail.
-EVIDENCE: Planned — no MESS mail verification yet.
+EVIDENCE: Partial — the first mail slice has disposable browser and SMTP evidence for a reviewed send and reply. Follow-up fixture tests cover scoped search and coverage, body continuation, attachment authorization and bytes, and reversible triage. The follow-up browser smoke check used synthetic mail and did not verify live provider sync, SMTP submission, or production mailbox coverage.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-070

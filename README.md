@@ -62,7 +62,10 @@ communication applies to all four.
 is where conversations happen. The iMessage adapter uses `imsg` directly on
 the Mac, without a myMessages dependency. The LINE adapter choice (ENIL or
 another integration), cache budgets, and offline client writes are not fixed
-by this draft.
+by this draft. MESS Mail's initial browse and send contract is in
+[`requirements/mess-mail.sdoc`](requirements/mess-mail.sdoc); the daily-use
+search, reading, and triage requirements are in
+[`requirements/mess-mail-daily.sdoc`](requirements/mess-mail-daily.sdoc).
 
 [`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
 `RF-SYS-077` into requirements for the private side of the ship: address books,

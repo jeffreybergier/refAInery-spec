@@ -1,0 +1,62 @@
+[DOCUMENT]
+TITLE: MESS daily-use mail through Himalaya
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-004
+TITLE: Search scoped mail and disclose coverage
+STATEMENT: NOC shall show mailbox history coverage and offer paged Sender, Subject and Body search within the selected account and mailbox. For pimdir, MESS shall use Himalaya's existing index, distinguish missing bodies and index lag when reported, and identify results with incomplete or unknown coverage. Where indexed body search is unsupported, MESS shall report it unavailable and shall not scan or reindex messages, open the mail database, or start sync.
+VERIFICATION: Search for a term present only in an indexed body; preserve account, mailbox, field and cursor scope. Verify empty results with complete, partial and unknown coverage, and distinguish failed or unsupported searches from successful empty results.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-005
+TITLE: Read full text and inert HTML and download incoming attachments
+STATEMENT: NOC shall make truncated plain text available on demand, favor plain text when available, and display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall list incoming attachments and serve bounded binary downloads only through the authenticated mail route using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
+VERIFICATION: Read a long Unicode body and HTML-only mail. Verify hostile markup cannot execute or send remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-006
+TITLE: Change flags and move mail reversibly
+STATEMENT: For writable pimdir mail, NOC shall mark a successfully opened unread message read via a separate mutation, allow explicit read/unread and flag/unflag, and offer same-account Move, Archive, Trash and Restore. MESS shall use discovered role destinations for Archive and Trash, support choosing a Restore destination, and never expunge or permanently delete. NOC shall distinguish local queue acceptance from confirmation and require the existing authentication and same-origin intent checks for each mutation.
+VERIFICATION: Verify exact targeting despite overlapping identities, read and flag changes, moves to Archive and Trash, restoration, ambiguous roles, read-only accounts, and rejected unauthorized or cross-origin writes. Use synthetic mail only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
