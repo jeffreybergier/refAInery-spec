@@ -1,0 +1,85 @@
+[DOCUMENT]
+TITLE: MESS mail through Himalaya
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MAIL-001
+TITLE: Browse existing email from MESS
+STATEMENT: NOC shall present every account discovered through the configured Himalaya installation, with its mailboxes, paged messages and plain-text contents on demand. Where Himalaya provides a thread, NOC shall show its available messages. Email shall not require a Matrix bridge or a duplicate archive. Unavailable mail shall not disable Matrix.
+VERIFICATION: Browse two fixture accounts with overlapping IDs, paginate a mailbox, open a message and its thread, and verify Matrix remains usable when mail is unavailable.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MAIL-002
+TITLE: Review and queue plain-text mail from MESS
+STATEMENT: The user shall be able to compose mail with To, Cc, Bcc, subject and body, or reply to an exact message with its subject, recipients, and quote prefilled. Reply All is explicit. Only a reviewed message may be queued, using the visible sender and recipients. Queueing shall not be called delivery. Move, delete, attachments, and HTML composition are outside this release.
+VERIFICATION: Review and queue a new message and reply against a disposable account. Confirm one Sent copy per operation and correct reply references. Verify no dispatch on cancel, replay, or when review fails.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-001
+TITLE: Run the configured Himalaya CLI from MESS
+STATEMENT: MESS shall take absolute executable and configuration paths from machine-local configuration, use structured CLI output and explicit account and native mailbox identifiers, prefer pimdir when present, and expose no filesystem path or credentials to NOC. It shall not open the mail database or run sync. Thread membership shall come from the pimdir thread command, not subject matching. HTML shall not execute.
+VERIFICATION: Exercise discovery, paging, exact reads and CLI thread lookup; test backend errors and inspect output for omitted paths and HTML.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-002
+TITLE: Bind the reviewed message to a single queue operation
+STATEMENT: MESS shall use the Himalaya reply command against the selected source account, mailbox and message so Himalaya builds the reply headers. For supported pimdir accounts require an unambiguous Sent mailbox from discovery. Pass explicit approved From, To, Cc, Bcc, subject and plain-text body, with send and the discovered Sent ID in the same command. A short-lived, single-use review identifier shall prevent retries from requeueing the reviewed message; after an uncertain outcome, instruct the user to check the queue or Sent before composing again. No automatic retry is allowed.
+VERIFICATION: Exercise stale and reused review identifiers, edited recipients, a CLI error and a source selected outside Inbox. Verify one send call, one explicit Sent argument and the exact reply target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-003
+TITLE: Protect NOC mail endpoints
+STATEMENT: NOC shall use its existing browser authentication boundary and authenticated MESS module. Mail mutations shall additionally require same-origin JSON requests with explicit intent and bounded input. Preview-mode fixtures shall not reach the live mail module.
+VERIFICATION: Reject unauthenticated protected requests, cross-origin mutations, and missing intent; verify a valid same-origin request reaches the module and previews do not dispatch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-002
+  ROLE: Refines
