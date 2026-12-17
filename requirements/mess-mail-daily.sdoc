@@ -60,3 +60,39 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-070
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-007
+TITLE: Show the outbox and correlate sends
+STATEMENT: NOC shall show a read-only outbox for the selected writable pimdir account: pending, parked and unconfirmed sends with their subject, kind, collection, attempts, and error; per-message refusals standing on an applied row are shown with their source and reason. After a reviewed send, MESS shall report the actual queued state and, when the unified send receipt carries no queue handle, shall correlate only when exactly one matching submit row exists at or after the send - never otherwise presenting delivery as confirmed, and never claiming the correlation. Read-only; no cancellation in this slice.
+VERIFICATION: Show a synthetic account's outbox: pending, parked and unconfirmed rows and a refusal. Verify a reviewed send reports queued, verifies the outbox row for the sent message appears, and verifies ambiguity suppresses the correlation. Use synthetic mail only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-008
+TITLE: Compose with forwards, attachments and resumable drafts
+STATEMENT: NOC shall offer forwarding for writable pimdir accounts through the same explicit review step as new mail and replies, with the source's body quoted and its attachments included by the configured send path. It shall accept bounded outbound attachments (at most three files, each at most 2 MiB) alongside new mail, replies and forwards, validate them before the review step, and keep the attachment bytes in a private temporary directory that is deleted after the send. Browser-side drafts shall resume across page reloads for the same account, mailbox and compose context without claiming they were saved to a mailbox. Preview unsent files are shown with names and sizes before queueing; no attachment bytes are sent to the browser.
+VERIFICATION: Forward a synthetic message; attach two files and review the preview with their names and sizes; reload the page mid-compose and verify the draft resumes for the same context and not for a different one; verify oversized, too many, path-like or undecodable attachments are rejected with the review blocked; verify temp files are removed after the send. Use synthetic mail only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-009
+TITLE: Disclose account capabilities and read-only status
+STATEMENT: NOC shall disclose the account's capabilities explicitly: non-pimdir accounts are read-only in MESS and shall be labeled as such in the interface, with sending and threading visibly disabled rather than merely hidden; a writable pimdir account shows the configured From address used for the reviewed message. Alias selection or additional sending backends are out of scope until such accounts are part of the intended daily workflow.
+VERIFICATION: Select a read-only and a writable account and verify the read-only status is explicit in the interface; verify a writable account shows the From the reviewed message uses and that sending remains available. Use synthetic mail and fixtures only.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
