@@ -38,8 +38,8 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-005
 TITLE: Read full text and inert HTML and download incoming attachments
-STATEMENT: NOC shall make truncated plain text available on demand, favor plain text when available, and display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall list incoming attachments and serve bounded binary downloads only through the authenticated mail route using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
-VERIFICATION: Read a long Unicode body and HTML-only mail. Verify hostile markup cannot execute or send remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
+STATEMENT: NOC shall choose the message view from the email's content type - plain text when a plain-text part is present, HTML otherwise - and offer an explicit Auto, HTML and plain-text view choice so the user can override the content-type default and hold an explicit view across messages until changed. NOC shall make the truncated plain-text remainder available on demand, serve bounded responses, and display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall list incoming attachments and serve bounded binary downloads only through the authenticated mail route using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
+VERIFICATION: Read a long Unicode body and HTML-only mail. Verify the content-type default and the Auto/HTML/plain view choice - plain text for mixed mail, HTML for HTML-only mail, and an explicit override that persists until changed - plus hostile markup that cannot execute or send remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-067
