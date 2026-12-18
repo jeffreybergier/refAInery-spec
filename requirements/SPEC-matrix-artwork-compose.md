@@ -1,6 +1,6 @@
 # Spec delta: Matrix artwork compose
 
-Status: approved; deployment prerequisite blocked (LINE bridge provisioning is disabled on the running instance).
+Status: implemented. Verified with send fixtures and live catalog discovery; live import and LINE delivery await a user-selected pack and conversation.
 Capability: `matrix-artwork-compose` in [the capability map](mess-matrix-artwork-capability-map.md).
 
 ## Objective and current behavior
@@ -16,4 +16,4 @@ Add a picker and explicit rich sends to the plain-text-only increment described 
 
 ## Boundaries
 
-No purchases, public pack sharing, arbitrary media uploads, encrypted Matrix sends, or custom reactions. No LINE credentials in NOC/browser. Keep plain-text sending available when pack integration is unavailable. Confirm the deployed bridge exposes the needed provisioning routes and a private import destination before enabling the picker.
+No purchases, public pack sharing, arbitrary media uploads, encrypted Matrix sends, or custom reactions. No LINE credentials in NOC/browser. Keep plain-text sending available when pack integration is unavailable. The bridge provisioning routes stay on pod loopback and are called by MESS with the verified Matrix identity. Pack state and media are read only from an invite-only Space joined by that identity and the configured bridge bot.
