@@ -1,0 +1,19 @@
+# Spec delta: Matrix artwork compose
+
+Status: approved; deployment prerequisite blocked (LINE bridge provisioning is disabled on the running instance).
+Capability: `matrix-artwork-compose` in [the capability map](mess-matrix-artwork-capability-map.md).
+
+## Objective and current behavior
+
+Add a picker and explicit rich sends to the plain-text-only increment described in `mess-matrix-send.sdoc`. Reuse the LINE bridge’s owned-pack import and asset mapping rather than implementing a second LINE catalog.
+
+## Success criteria
+
+- Discover and import an owned sticker pack and an owned emoji pack for the configured LINE login through the bridge. Imported packs stay in the configured user’s private Matrix scope and can populate the picker from Matrix pack state. List/import failures are visible and do not disable plain text.
+- From an eligible joined room, choose a standalone sticker or insert custom emoji at the cursor in a text draft. An explicit Send emits one `m.sticker` or one formatted `m.room.message` with a plain-text fallback, respectively. Preserve text order, Unicode, exact room targeting and existing send authorization and retry behavior. A pack selection must resolve to a known authorized pack asset server-side.
+- Where the bridge recognizes the imported asset, LINE receives a native sticker or inline sticon. Unsupported rooms or an unresolvable selection get an explicit error in MESS; MESS does not silently choose a different send type.
+- Verify pack scope, send permissions, payload shape, and dispatch with fixtures via `scripts/test-all.mjs`. Verify one sticker and one mixed text/sticon round trip in a user-chosen LINE chat; never send test messages to a live contact automatically.
+
+## Boundaries
+
+No purchases, public pack sharing, arbitrary media uploads, encrypted Matrix sends, or custom reactions. No LINE credentials in NOC/browser. Keep plain-text sending available when pack integration is unavailable. Confirm the deployed bridge exposes the needed provisioning routes and a private import destination before enabling the picker.
