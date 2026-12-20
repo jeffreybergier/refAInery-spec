@@ -1,0 +1,73 @@
+[DOCUMENT]
+TITLE: refAInery HELM system requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-001
+TITLE: Make HELM the refAInery application UI
+CATEGORY: Architectural
+STATEMENT: HELM shall own the application UI for browsing and operating refAInery modules. Its browser distribution shall run as the WebAssembly client served by NOC; browser and native HELM clients shall use NOC as their only application service endpoint. HELM shall not access module storage, provider interfaces, or the internal module hub directly. This is the target after cutover, not a claim that the current preview replaces the legacy pages.
+VERIFICATION: In an isolated deployment, start the NOC-hosted HELM browser client and a native HELM client. Browse FLOOR and MESS fixtures and exercise supported actions. Confirm both use NOC's client API, including during reconnection, and can operate without the legacy application pages or access to module storage.
+EVIDENCE: Planned for cutover. The WASM preview is synthetic; native NOC reads are opt-in and native writes are fixture-only.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-033
+TITLE: Render saved transcript content without executing it
+CATEGORY: Non-functional (content isolation)
+STATEMENT: HELM shall present saved transcript content without executing it or loading remote resources referenced by it.
+VERIFICATION: Open a synthetic transcript containing markup and a remote resource reference. Verify legitimate text is visible and the saved content is neither executed nor used to request the resource.
+EVIDENCE: Legacy FLOOR browser evidence: tests/browser-sessions.mjs. This is not HELM evidence. NOC's response and asset-serving policy remains a separate obligation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-041
+TITLE: Keep the session viewer usable on a narrow viewport
+CATEGORY: Non-functional (usability)
+STATEMENT: HELM's session list and detail shall be operable at a 375 CSS pixel browser viewport and comparable compact native widths without horizontal scrolling of the whole view. Wide transcript content may scroll within its own region; the available composer and its send action shall remain usable together, including when the composer wraps to another row of controls.
+VERIFICATION: Open both views with a long title, working directory and transcript line. Exercise the composer and enabled controls at narrow and wide widths and verify that wide content cannot push controls out of reach.
+EVIDENCE: Legacy FLOOR browser evidence: tests/browser-sessions.mjs. HELM layout and input verification remains open.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-090
+TITLE: Keep session-view controls available while reading
+CATEGORY: Functional (session view)
+STATEMENT: HELM shall keep one persistent control area in the session detail without obscuring transcript content. It shall carry one authoritative execution status that distinguishes queued, starting, running, waiting, cancelling, blocked, interrupted and settled states as applicable, one composer when the viewed session permits an action, and access to tier, order and branch selection when supported. The composer shall use the action allowed for the viewed session: managed reply, managed steering, or ordinary Pi follow-up as applicable. At compact widths the settings may be grouped and the composer may wrap. Layout changes shall preserve draft, selection and focus without reloading the transcript. Controls shall remain usable with keyboard and assistive technology on supported targets.
+VERIFICATION: At narrow and wide widths, scroll a running managed session, follow its state to settlement, and inspect an ordinary session. Confirm no content is covered, status is shown once, and the composer uses the correct route and handles conflicts and uncertain outcomes. Change layout mid-draft and verify selection, focus and transcript position are retained. Exercise keyboard and assistive-technology operation.
+EVIDENCE: Legacy NOC baseline: RF-SWT-NOC-024, RF-SWT-NOC-025 and RF-SYST-041. The legacy DOM fixture is not HELM or assistive-technology evidence.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-091
+TITLE: Keep goal intake and active runs in the sessions view
+CATEGORY: Functional (sessions view)
+STATEMENT: HELM shall keep one goal composer and FLOOR availability status available while the session list scrolls, without covering list content or opening a separate Goal Desk. Scope, unread-only filtering, search and sort shall remain reachable; dismissing search shall retain the applied query until cleared. Eligible agent, priority, time bound and applicable thinking levels shall remain accessible on wide and narrow layouts; layout changes shall preserve the draft and browsing choices. Each active managed run shall appear exactly once, in its own row, with its status and supported actions. Wrap up uses canWrapUp; Cancel is offered only on a nonterminal row, requires confirmation, and is disabled while pending or when the projection reports cancelRequested. A run whose cancellation is requested shall read Cancelling. Keyboard and assistive-technology users shall be able to operate the controls on supported targets.
+VERIFICATION: Open a fixture with an active managed run without a saved root transcript. At wide and narrow widths, scroll and change layout mid-draft; verify one composer, retained search and intake settings, correct payload, and one row for the run. Exercise Wrap up eligibility, cancellation confirmation and the Cancelling state without creating duplicates. Exercise keyboard and assistive-technology operation.
+EVIDENCE: Legacy NOC baseline: RF-SWT-NOC-019, RF-SWT-NOC-026 and RF-SWT-NOC-027. HELM verification remains open. Legacy URLs and breakpoints are not HELM layout requirements.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-092
+TITLE: Present managed runs as one submission-ordered timeline
+CATEGORY: Functional (sessions view)
+STATEMENT: HELM shall show managed runs in one list, ordered by submission by default with an updated-time alternative. A run row shall show its status, recorded runtime and agent type when known, original goal, saved final report or latest saved answer when available, and update and submission times when known. Its active indicator shall distinguish a running run without relying on color alone. Matching spawned subagents shall be available under one collapsed-by-default disclosure labeled with their count. Children shall show their own status and unread state without acquiring run-level actions. Expanding the disclosure or rendering changes already in the current projection shall not fetch extra data. Rows and their disclosure shall fit narrow widths.
+VERIFICATION: Open fixtures with different submission and update order and at least five matching subagents. Verify default and alternative order, recorded values, one disclosure, correct child state and independent child updates that do not collapse it or replace unchanged rows. Verify no extra fetch on expansion and no horizontal overflow at 375 CSS pixels.
+EVIDENCE: FLOOR projection baseline: RF-SWT-FLOOR-182. Legacy NOC presentation baseline: RF-SWT-NOC-032. Neither verifies HELM rendering.

@@ -42,7 +42,7 @@ ELEMENTS:
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-MAIL-001
 TITLE: Browse existing email from MESS
-STATEMENT: NOC shall present every account discovered through the configured Himalaya installation, with its mailboxes, paged messages and plain-text contents on demand. Where Himalaya provides a thread, NOC shall show its available messages. Email shall not require a Matrix bridge or a duplicate archive. Unavailable mail shall not disable Matrix.
+STATEMENT: MESS shall expose, through NOC, every account discovered through the configured Himalaya installation, with its mailboxes, paged messages, plain-text contents on demand, and available threads. HELM shall present these records under RF-SW-HELM-006. Email shall not require a Matrix bridge or a duplicate archive. Unavailable mail shall not disable Matrix.
 VERIFICATION: Browse two fixture accounts with overlapping IDs, paginate a mailbox, open a message and its thread, and verify Matrix remains usable when mail is unavailable.
 
 [SYSTEM_REQUIREMENT]

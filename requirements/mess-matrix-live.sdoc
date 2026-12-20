@@ -33,8 +33,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MESS-013
-TITLE: Catch up without disturbing an open conversation
-STATEMENT: The browser shall refresh loaded conversations and fetch history updates for the selected room via the existing APIs. It shall catch up after browser or module reconnection, deduplicate by Matrix event ID, and preserve drafts and already loaded history. It shall not jump readers away from older messages. Unread counts and desktop notifications are out of scope.
+TITLE: Legacy NOC UI — catch up without disturbing an open conversation
+STATEMENT: This baseline applies to the legacy browser; RF-SW-HELM-005 governs the target client. The legacy browser shall refresh loaded conversations and fetch history updates for the selected room via the existing APIs. It shall catch up after browser or module reconnection, deduplicate by Matrix event ID, and preserve drafts and already loaded history. It shall not jump readers away from older messages. Unread counts and desktop notifications are out of scope.
 VERIFICATION: Exercise overlapping history pages, a reconnect with more than one page of missed messages, and a room switch while refreshing. Check chronological order, deduplication and that reading or composing is not interrupted.
 RELATIONS:
 - TYPE: Parent

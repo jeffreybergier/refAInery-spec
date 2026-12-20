@@ -28,7 +28,7 @@ ELEMENTS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-004
 TITLE: Search scoped mail and disclose coverage
-STATEMENT: NOC shall show mailbox history coverage and offer paged Sender, Subject and Body search within the selected account and mailbox. For pimdir, MESS shall use Himalaya's existing index, distinguish missing bodies and index lag when reported, and identify results with incomplete or unknown coverage. Where indexed body search is unsupported, MESS shall report it unavailable and shall not scan or reindex messages, open the mail database, or start sync.
+STATEMENT: NOC shall expose mailbox history coverage and paged Sender, Subject and Body search scoped to the selected account and mailbox. HELM presents coverage and search under RF-SW-HELM-006. For pimdir, MESS shall use Himalaya's existing index, distinguish missing bodies and index lag when reported, and identify results with incomplete or unknown coverage. Where indexed body search is unsupported, MESS shall report it unavailable and shall not scan or reindex messages, open the mail database, or start sync.
 VERIFICATION: Search for a term present only in an indexed body; preserve account, mailbox, field and cursor scope. Verify empty results with complete, partial and unknown coverage, and distinguish failed or unsupported searches from successful empty results.
 RELATIONS:
 - TYPE: Parent
@@ -38,7 +38,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-005
 TITLE: Read full text and inert HTML and download incoming attachments
-STATEMENT: NOC shall choose the message view from the email's content type - plain text when a plain-text part is present, HTML otherwise - and offer an explicit Auto, HTML and plain-text view choice so the user can override the content-type default and hold an explicit view across messages until changed. NOC shall make the truncated plain-text remainder available on demand, serve bounded responses, and display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall list incoming attachments and serve bounded binary downloads only through the authenticated mail route using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
+STATEMENT: HELM shall choose the message view from the email's content type - plain text when a plain-text part is present, HTML otherwise - and offer an explicit Auto, HTML and plain-text view choice so the user can override the content-type default and hold an explicit view across messages until changed. NOC shall make the truncated plain-text remainder available on demand and serve bounded responses. HELM shall display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall expose attachment metadata and serve bounded binary downloads only through the applicable mail authorization boundary using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
 VERIFICATION: Read a long Unicode body and HTML-only mail. Verify the content-type default and the Auto/HTML/plain view choice - plain text for mixed mail, HTML for HTML-only mail, and an explicit override that persists until changed - plus hostile markup that cannot execute or send remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
 RELATIONS:
 - TYPE: Parent
@@ -51,7 +51,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-006
 TITLE: Change flags and move mail reversibly
-STATEMENT: For writable pimdir mail, NOC shall mark a successfully opened unread message read via a separate mutation, allow explicit read/unread and flag/unflag, and offer same-account Move, Archive, Trash and Restore. MESS shall use discovered role destinations for Archive and Trash, support choosing a Restore destination, and never expunge or permanently delete. NOC shall distinguish local queue acceptance from confirmation and require the existing authentication and same-origin intent checks for each mutation.
+STATEMENT: For writable pimdir mail, HELM shall request a separate mark-read mutation after successfully opening unread mail, and offer explicit read/unread and flag/unflag and same-account Move, Archive, Trash and Restore through NOC's API. MESS shall use discovered role destinations for Archive and Trash, support choosing a Restore destination, and never expunge or permanently delete. NOC shall distinguish local queue acceptance from confirmation and require the existing authentication and same-origin intent checks for each mutation.
 VERIFICATION: Verify exact targeting despite overlapping identities, read and flag changes, moves to Archive and Trash, restoration, ambiguous roles, read-only accounts, and rejected unauthorized or cross-origin writes. Use synthetic mail only.
 RELATIONS:
 - TYPE: Parent
@@ -64,7 +64,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-007
 TITLE: Show the outbox and correlate sends
-STATEMENT: NOC shall show a read-only outbox for the selected writable pimdir account: pending, parked and unconfirmed sends with their subject, kind, collection, attempts, and error; per-message refusals standing on an applied row are shown with their source and reason. After a reviewed send, MESS shall report the actual queued state and, when the unified send receipt carries no queue handle, shall correlate only when exactly one matching submit row exists at or after the send - never otherwise presenting delivery as confirmed, and never claiming the correlation. Read-only; no cancellation in this slice.
+STATEMENT: NOC shall expose a read-only outbox for the selected writable pimdir account for HELM to present: pending, parked and unconfirmed sends with their subject, kind, collection, attempts, and error; per-message refusals standing on an applied row are shown with their source and reason. After a reviewed send, MESS shall report the actual queued state and, when the unified send receipt carries no queue handle, shall correlate only when exactly one matching submit row exists at or after the send - never otherwise presenting delivery as confirmed, and never claiming the correlation. Read-only; no cancellation in this slice.
 VERIFICATION: Show a synthetic account's outbox: pending, parked and unconfirmed rows and a refusal. Verify a reviewed send reports queued, verifies the outbox row for the sent message appears, and verifies ambiguity suppresses the correlation. Use synthetic mail only.
 RELATIONS:
 - TYPE: Parent
@@ -77,7 +77,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-008
 TITLE: Compose with forwards, attachments and resumable drafts
-STATEMENT: NOC shall offer forwarding for writable pimdir accounts through the same explicit review step as new mail and replies, with the source's body quoted and its attachments included by the configured send path. It shall accept bounded outbound attachments (at most three files, each at most 2 MiB) alongside new mail, replies and forwards, validate them before the review step, and keep the attachment bytes in a private temporary directory that is deleted after the send. Browser-side drafts shall resume across page reloads for the same account, mailbox and compose context without claiming they were saved to a mailbox. Preview unsent files are shown with names and sizes before queueing; no attachment bytes are sent to the browser.
+STATEMENT: HELM shall offer forwarding for writable pimdir accounts through the same explicit review step as new mail and replies, with the source's body quoted and its attachments included by the configured send path. The NOC mail API shall accept bounded outbound attachments (at most three files, each at most 2 MiB) alongside new mail, replies and forwards, validate them before the review step, and keep the attachment bytes in a private temporary directory that is deleted after the send. HELM shall resume local drafts across client reloads for the same account, mailbox and compose context without claiming they were saved to a mailbox. Preview unsent files are shown with names and sizes before queueing; no attachment bytes are sent to the browser.
 VERIFICATION: Forward a synthetic message; attach two files and review the preview with their names and sizes; reload the page mid-compose and verify the draft resumes for the same context and not for a different one; verify oversized, too many, path-like or undecodable attachments are rejected with the review blocked; verify temp files are removed after the send. Use synthetic mail only.
 RELATIONS:
 - TYPE: Parent
@@ -90,7 +90,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-009
 TITLE: Disclose account capabilities and read-only status
-STATEMENT: NOC shall disclose the account's capabilities explicitly: non-pimdir accounts are read-only in MESS and shall be labeled as such in the interface, with sending and threading visibly disabled rather than merely hidden; a writable pimdir account shows the configured From address used for the reviewed message. Alias selection or additional sending backends are out of scope until such accounts are part of the intended daily workflow.
+STATEMENT: MESS shall expose the account capabilities and the configured From address through NOC. HELM shall label non-pimdir accounts read-only, with sending and threading visibly disabled rather than merely hidden, and show the From address used for the reviewed message on writable pimdir accounts. Alias selection or additional sending backends are out of scope until such accounts are part of the intended daily workflow.
 VERIFICATION: Select a read-only and a writable account and verify the read-only status is explicit in the interface; verify a writable account shows the From the reviewed message uses and that sending remains available. Use synthetic mail and fixtures only.
 RELATIONS:
 - TYPE: Parent

@@ -84,7 +84,7 @@ VERIFICATION: Browse a room with an older reply target, reactions and a multi-pa
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MESS-014
 TITLE: Project Matrix media and retrieve it only by visible room event
-STATEMENT: MESS shall derive a media reference from the requested room event, never from a client-supplied URL. It shall use authenticated Matrix media download on its configured Synapse origin, reject redirects, bound each response to 8 MiB and concurrent downloads to four, and not fetch encrypted attachments. NOC shall recheck authorization after retrieval, render only allowlisted passive MIME types inline, and force other content to download.
+STATEMENT: MESS shall derive a media reference from the requested room event, never from a client-supplied URL. It shall use authenticated Matrix media download on its configured Synapse origin, reject redirects, bound each response to 8 MiB and concurrent downloads to four, and not fetch encrypted attachments. NOC shall recheck authorization after retrieval, permit inline delivery only for allowlisted passive MIME types, and force other content to download.
 VERIFICATION: Matrix API fixtures and NOC HTTP tests cover event scoping, authenticated download, size and redirect bounds, MIME handling, and the protected versus loopback listeners.
 RELATIONS:
 - TYPE: Parent
@@ -103,8 +103,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MESS-016
-TITLE: Render basic Matrix media and message details in NOC
-STATEMENT: MESS shall offer an on-demand media preview and download, a reply target preview, and paginated reaction and thread inspection. The browser shall render event content as text and construct URLs only to NOC routes. Unavailable content shall produce a visible error. Counts across loaded reaction pages shall be marked partial if more pages are available.
+TITLE: Legacy NOC UI — render basic Matrix media and message details
+STATEMENT: This baseline applies to the legacy browser; RF-SW-HELM-005 governs the target client. The legacy view shall offer an on-demand media preview and download, a reply target preview, and paginated reaction and thread inspection. It shall render event content as text and construct URLs only to NOC routes. Unavailable content shall produce a visible error. Counts across loaded reaction pages shall be marked partial if more pages are available.
 VERIFICATION: Browser renderer tests exercise each control with Matrix-shaped projections, including unsafe strings, partial results and failure states.
 RELATIONS:
 - TYPE: Parent

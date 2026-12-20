@@ -3,6 +3,31 @@
 The StrictDoc specification sits beside `refAInery-floor/`, the current
 checkout for FLOOR (the factory floor).
 
+## HELM application UI
+
+[`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
+[`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe
+the target UI for the browser and native clients. Layout, navigation, drafts,
+status and error presentation, and client-side reconciliation belong to HELM.
+NOC remains the API, CLI and module hub, and serves the browser bootstrap and
+HELM distribution. FLOOR and MESS remain authoritative for their data and
+operations.
+
+`RF-SYS-033`, `041`, and `090`–`092` retain their IDs under HELM. The
+[`legacy NOC UI baseline`](requirements/noc-legacy-ui.sdoc) preserves the old
+software IDs and links to DOM tests for regression coverage during migration.
+Standalone FLOOR browser refinements and the browser-facing clauses and tests
+in the MESS rollout documents likewise describe prior clients, not additional
+target UIs or HELM verification. Their provider, API and authorization clauses
+still apply at the respective service boundaries. HELM requirements do not
+claim implementation or verification from those links.
+
+The prototype release does not imply a production cutover. Verify HELM against
+isolated NOC fixtures and agree on the required workflows before removing any
+legacy pages. Compatibility for old browser URLs (such as `/goals`,
+`?tab=desk`, and `/config`) is a cutover decision; old DOM structure,
+breakpoints, and URL conventions are not HELM acceptance criteria.
+
 ## NOC system requirements
 
 [`requirements/noc-system.sdoc`](requirements/noc-system.sdoc) specifies the
@@ -12,35 +37,31 @@ the same bidirectional internal protocol with NOC; non-NOC modules do not
 communicate directly. FLOOR is the first integration. Test fixtures can verify
 multi-module routing without introducing additional product modules.
 
-The NOC document also owns the web UI, HTTP server/API, and CLI-facing system
-requirements in the target architecture. Requirements moved from FLOOR retain
-their IDs and links; evidence labeled **FLOOR baseline** refers to the current
-standalone implementation, not to an assembled NOC deployment. Verify those
-behaviors again through NOC as it is implemented. Browser-facing event streams
-are separate from the internal module protocol.
+The NOC document owns HTTP hosting and API and CLI-facing system requirements,
+not application presentation. This includes authentication, request integrity,
+asset caching, API projections and redaction, routing, availability, and ordered
+feeds. Requirements moved from FLOOR retain their IDs and links; **FLOOR
+baseline** evidence refers to the standalone implementation, not to an
+assembled NOC deployment. Client-facing event streams are separate from the
+internal module protocol.
 
-NOC is now traced: [`requirements/noc-software.sdoc`](requirements/noc-software.sdoc)
-clarifies existing NOC system obligations as software requirements
-(`RF-SW-NOC-001`..`016` and `RF-SW-NOC-020`..`022`) and
+[`requirements/noc-software.sdoc`](requirements/noc-software.sdoc) refines
+NOC's service obligations, and
 [`requirements/noc-verification.sdoc`](requirements/noc-verification.sdoc)
-records the executable evidence in `refAInery-noc/tests` as software tests
-(`RF-SWT-NOC-001`..`019` and `RF-SWT-NOC-024`..`025`) and system tests
-(`RF-SYST-020`..`028`, `RF-SYST-031`..`037`). Most NOC
-tests drive a protocol-level FLOOR fixture rather than an assembled FLOOR, so
-every NOC system-test record is labeled **partial** and says which clause it
-does not reach. NOC production code carries inline `Implementation` markers
-for every `RF-SW-NOC-*` requirement, and `RF-SWT-NOC-024` and `025` carry
-`Test` markers in `tests/browser-detail.test.mjs`. A resolved link is not a
-test result, and a linked requirement is not thereby verified; the toolbar
-tests run against a DOM stub, so its pinned layout and 375 CSS pixel behavior
-remain unverified in a real browser. Deployment topology and any
-durable inter-module event replay contract remain open.
+records evidence from `refAInery-noc/tests`. Most NOC tests drive a
+protocol-level FLOOR fixture rather than an assembled FLOOR, so the NOC
+verification records document the limits of their evidence. Existing
+inline `Implementation` and `Test` markers keep tracing those implementations
+and tests, including the legacy UI. New or revised target requirements may not
+yet have complete implementation or test evidence. A resolved link is not a
+test result. The legacy toolbar DOM stub, in particular, is not evidence for
+HELM layout, keyboard use, or assistive-technology operation.
 
-`RF-SYS-051` specifies resumable incremental sync for future client apps:
-clients save independent cursors into one ordered feed of shared client-visible
-state. This does not change the existing browser reconnect behavior
-(`RF-SYS-019`). The exact sync data scope, cursor retention policy, transport,
-and whether clients may queue writes while offline are not specified yet.
+`RF-SYS-051` specifies NOC's resumable incremental feed, and `RF-SW-HELM-001`
+specifies how HELM commits its projection and independent cursor. This does
+not change the legacy browser reconnect behavior (`RF-SYS-019`). The exact
+sync data scope, cursor retention policy, and whether clients may queue new
+writes while offline are not specified here.
 
 `RF-SYS-071` requires a personal access token (PAT) for all NOC client
 interfaces, including browser, native app, and CLI access. Clients can have
@@ -158,8 +179,9 @@ For Docker use `docker build` in the first command and
 two it used.
 
 `components.json` defines the stable component IDs, default checkout locations,
-production roots, file extensions and test files to trace; it currently lists
-FLOOR and NOC. By default `./check`
+production roots, file extensions and test files to trace. HELM code and tests
+are not enrolled yet; the check parses its requirements without claiming source
+coverage for them. By default `./check`
 scans **all configured components** and fails if a checkout is missing. For an
 explicitly scoped run or an alternate checkout:
 

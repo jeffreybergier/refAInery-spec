@@ -1,0 +1,123 @@
+[DOCUMENT]
+TITLE: refAInery HELM software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-001
+TITLE: Apply client updates durably and distinguish cached from current state
+STATEMENT: For resumable NOC feeds, HELM shall commit the local projection and its own last applied cursor together before advancing it. On reset, HELM shall replace the affected projection with the authoritative snapshot and its cursor as one commit. HELM shall distinguish cached or unavailable state from a current empty result, and preserve reading position and drafts as updates reconcile. A branch change or transcript reset shall not append to a previously displayed branch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-002
+TITLE: Offer eligible intake settings and preserve exact operator intent
+STATEMENT: HELM shall list only eligible roots from the catalog and offer only the available thinking levels for each reachable agent kind, starting from its configured or model default. Choices shall survive refresh and root changes for kinds that remain reachable. HELM shall preserve the exact submitted settings and text with the same operation identifier for a retry of the same durable intent. It shall retain the draft on failure, distinguish acceptance from execution and an unknown outcome from rejection, and avoid creating a second operation to resolve an uncertain send. The same rules apply to durable session and run actions where the NOC contract supports them.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-091
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-080
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-003
+TITLE: Keep transcript controls and outcome explanations independent
+STATEMENT: HELM shall use the selected branch, tier and order when requesting transcript content and shall not expose a hidden entry by selecting a status or statistics view. It shall show a terminal outcome and its saved explanation independently of tier and pagination, distinguish cancellation from failure, and never attribute a parent run's or current branch's outcome to a child or historical branch. Statistics shall be independent of transcript filters. HELM shall fetch child transcript pages and deltas only while the child is open, and shall coalesce statistics refreshes independently of transcript updates while promptly showing final statistics when available. The client shall keep the composer draft on error and clear it on success only if it still matches the sent text; it shall disable repeat submission while a send or response is outstanding.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-004
+TITLE: Present active configuration as a read-only view
+STATEMENT: HELM shall make the active configuration reachable from Sessions and provide a way back. It shall read the existing NOC configuration projection and make Agents, Tools and Skills individually reachable. Permissions, parameters and raw schemas shall be collapsed by default. The last tool-catalog probe time and re-probe action shall be shown together; the view shall not offer configuration mutation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-005
+TITLE: Present MESS chat, send capabilities and history
+STATEMENT: HELM shall browse MESS conversations and history through NOC, target the exact account and conversation, and enable the plain-text composer only when the selected conversation permits sending. It shall show distinct pending, accepted, failed and uncertain outcomes without claiming delivery unsupported by the provider. Catch-up shall deduplicate by event identity and preserve drafts and reading position. For rich history, HELM shall show on-demand media and download affordances, replies, reactions, threads, edits and redactions with exact targets and visible unavailable or partial results. The UI shall treat event text as untrusted and request media only through the authorized NOC interface.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-006
+TITLE: Present reviewed mail and scoped mailbox operations
+STATEMENT: HELM shall present account and mailbox navigation, scoped search with coverage, message and thread reading, and authorized attachment downloads. The reader shall default to plain text when present, offer Auto, HTML and plain-text modes, and keep HTML inert without fetching remote resources. HELM shall present available triage actions and explicit read-only restrictions. For supported sends, it shall preserve a draft in its compose context and expose the sender, recipients and pending attachments for review before queueing. It shall show outbox state and keep queue acceptance distinct from confirmed submission or delivery. MESS still owns mail identities, queueing, provider action and storage rules; NOC still owns the API boundary.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-067
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-007
+TITLE: Render the session projection without extra reads or active content
+STATEMENT: HELM shall sort the managed list by recorded submission time by default, falling back to first activity and then last update, with a stable identifier tie-breaker. An explicit updated-time sort shall remain selected independently per scope. The client shall distinguish zero recorded runtime from unknown runtime and prefer an available final report over the row's own saved answer. It shall apply child updates without losing the parent disclosure or unrelated rows, and use only projected data when opening the subagent row disclosure. Run-level actions shall use the row's own projection and preserve the target and operation identifier across retries; both cancellation and wrap-up require confirmation. Text and markup in saved content shall be treated as inert data. Wide content shall not cause the entire view to scroll horizontally or push session controls out of reach.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-092
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-091
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines

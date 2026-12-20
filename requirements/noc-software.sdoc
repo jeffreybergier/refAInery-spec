@@ -104,7 +104,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-010
 TITLE: Serve each client from its own saved cursor on one feed
-STATEMENT: NOC shall serve the shared client-visible state from one ordered change feed, giving a client without a cursor a snapshot plus the cursor of its last change, and a client with a resumable cursor only the changes after it in feed order with no gap across the transition to live delivery. Each client shall advance a cursor only after durably saving the corresponding state, so an unsaved change is delivered again after reconnect, and an expired cursor shall produce an explicit reset rather than a silent skip.
+STATEMENT: NOC shall serve the shared client-visible state from one ordered change feed, giving a client without a cursor a snapshot plus the cursor of its last change, and a client with a resumable cursor only the changes after it in feed order with no gap across the transition to live delivery. On reconnect NOC shall honor the supplied saved cursor, including replay of a change received but not committed by the client. An expired cursor shall produce an explicit reset rather than a silent skip.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-051
@@ -160,8 +160,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-016
-TITLE: Offer per-agent thinking choices on the Goal Desk
-STATEMENT: The Goal Desk shall derive the spawnable agent tree from the selected root agent through the FLOOR agent catalog and present one thinking-level choice per reachable agent kind the catalog offers levels for, preselecting the configured or model default and never offering a level the bound model does not provide. The operator's choices shall survive page refreshes and root switches for kinds that stay reachable, ride along on the submitted override map and in the saved retry, and be disabled while a command outcome is unknown. NOC intake shall shape-validate the override map and relay it to FLOOR unchanged. The Goal Desk shall no longer present the intake form and active goals as a compact two-panel layout: its intake becomes the one composer on the pinned toolbar of RF-SW-NOC-023, with the root, priority and time bound inline on wide screens, thinking levels under Advanced, and all of those fields together behind Intake on narrow screens. The toolbar renders no active goals at all, because each active managed run belongs to its managed run row under RF-SW-NOC-024 and RF-SW-FLOOR-064.
+TITLE: Expose intake capabilities and relay thinking overrides unchanged
+STATEMENT: NOC shall expose the FLOOR catalog with the eligible roots, spawnable agent tree, and available and default thinking levels per eligible agent kind. NOC intake shall shape-validate the submitted override map and relay it to FLOOR unchanged. RF-SW-HELM-002 owns how HELM presents and remembers these choices. The UI portion of RF-SWT-NOC-019 applies only to the legacy browser.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
@@ -189,87 +189,19 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-020
-TITLE: State the session's execution status in the bottom toolbar
-STATEMENT: The session view shall render one color-coded execution status in the bottom toolbar and shall not repeat the managed run state in the header. For a managed session the chip shall track the authoritative job or managed-agent state as the detail stream updates it, shortening Waiting on subagents to Waiting. For a regular Pi session the chip shall show Running for a live reply, Failed for a reply failure or saved response stop (including abort and response length limit), and Idle when neither applies; the existing follow-up data does not distinguish success from Idle. Each chip shall have an explanation accessible by pointer, keyboard and tap; a Pi failure explanation shall distinguish the reason when available. Transcript outcome notices remain separate. This uses existing detail data and changes no protocol or API.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-090
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-021
-TITLE: Serve steering and follow-up from one composer in the toolbar
-STATEMENT: The session view shall present exactly one message box with one submit control in the bottom toolbar, replacing the separate follow-up and steering forms. The composer shall deliver the operator's text through the existing follow-up route for an ordinary Pi session and through the existing per-agent steering route for a managed agent, keeping each route's delivery semantics unchanged: the retry-safe operation identifier, the same HTTP routes and the same conflict and unknown-outcome handling under RF-SW-NOC-012 and RF-SW-FLOOR-179. The composer shall offer only the delivery the viewed session supports, retain the draft on error and clear it on success only when it still matches the sent text as under RF-SW-FLOOR-052, and stay disabled while a send or response is outstanding. Pinning the composer to the bar refines the live-end placement clause of RF-SW-FLOOR-052 for the session view; that record's visibility, disabling and draft clauses are unchanged.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-090
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-022
-TITLE: Adapt the pinned detail toolbar to the available width
-STATEMENT: The session view shall pin the toolbar to the bottom of the viewport so it stays visible while the transcript scrolls, and shall reserve the space the toolbar occupies so no transcript content is ever covered. The detail toolbar shall share the Sessions toolbar's breakpoint, visual treatment, and popover dismissal behavior. At 66rem and wider, detail tier, order and branch selection when available shall be inline. At narrower widths the same controls shall be grouped under View, with no separate Advanced menu. On very narrow screens an available composer shall occupy its own row below status and View. The composer region shall not reserve space when no action is available. Resizing shall preserve drafts, selections and focus, moving focus to a related control if a trigger disappears, without fetching a transcript or changing the URL. This keeps the URL-restoration and filtering behavior of RF-SW-FLOOR-056 and the narrow-viewport behavior of RF-SW-FLOOR-078 and RF-SYS-041. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-090
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-023
-TITLE: Keep the goal intake in a pinned toolbar on the sessions page
-STATEMENT: The sessions page shall move the Goal Desk out of the page body into one toolbar pinned to the bottom of the viewport, modelled on the session view toolbar under RF-SW-NOC-020 to RF-SW-NOC-022, and shall retire the Goal Desk tab and its full-page view. The sessions page shall keep the view selector and unread-only toggle above the list. The toolbar shall put search and sort next to the composer in one row. Search opens above the toolbar from a labeled icon and focuses the search field. Dismissing it keeps the current query applied; a removable chip beside the result count identifies and clears that query. Sort appears inline at wide widths and behind a labeled icon at narrow widths. Intake shall keep one composer and one FLOOR availability status, with Agent and Priority inline and a separate Advanced popover for time bound and per-agent thinking levels at wide widths; at narrow widths those settings shall share an Intake popover. The inline root selector shall identify its choices with the Agent: prefix without changing the submitted agent value. Resizing preserves entered values and selections. Popovers open above the bar, are mutually exclusive, and close on Escape with focus returned to the trigger. The toolbar shall stay visible while the session list scrolls and shall reserve the space it occupies so no list content is ever covered. The `?tab=desk` query and the `/goals` redirect shall expose intake settings in the current layout rather than open a retired page. This relocates the status and the intake the page already renders: it adds no new state source, no new intake field and changes no protocol or API, and it preserves the intake behavior specified by RF-SW-NOC-016 and RF-SW-FLOOR-177 — the agent tree derived from the selected root, one choice per reachable agent kind, the preselection, survival of the operator's choices across refreshes and root switches, riding along on the override map and the saved retry, the disabling while a command outcome is unknown, the shape validation and the verbatim relay, and the time-bound preselection. The toolbar shall remain usable at a 375 CSS pixel viewport and shall be operable by keyboard and assistive technology, with every control reachable and labeled without pointer interaction.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-091
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-024
-TITLE: Give each active managed run one row with its own actions
-STATEMENT: The sessions page shall render each active managed run in its managed run row and nowhere else: the always-visible active-goals strip and the Goal Desk's active-goals panel shall both go, leaving that row the page's only statement of an active run. The row shall carry one running indicator drawn from the existing status vocabulary — the queued, starting, running, waiting, cancelling, blocked and interrupted labels already used by the session rows, with the live pulse only for a run that is running right now — and shall carry that run's Wrap up and Cancel actions, each offered only under what the active-request projection already serves for that row: Wrap up under the projection's `canWrapUp`, and Cancel only for a request that is not already in a terminal state, so that no row offers an action its own state forbids. The projection serves no cancellation-capability flag and this obligation adds none: Cancel is gated on that row's own status together with `cancelRequested`, which the projection already serves, per RF-SW-FLOOR-065. Cancel shall ask for confirmation before it sends, and Wrap up shall keep the confirmation it already asks. A row whose cancellation is requested shall read Cancelling from that same vocabulary and shall disable its Cancel control while the command is pending or cancellation is already requested, as under RF-SW-FLOOR-065. The actions shall keep the existing routes, the retry-safe operation identifier, the saved retry of RF-SW-FLOOR-066 and the success or error feedback before the queue is refreshed. This relocates controls the page already has and adds no new state source: the actions send the same Wrap up and cancellation commands to the same routes under the same retry-safe operation identifier and read the same active-request projection, whose served fields it neither adds to nor changes.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-091
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-025
-TITLE: Offer a managed reply from the saved session timeline
-STATEMENT: NOC shall relay the session key, operation identifier and literal reply text to FLOOR under the same credential and request-integrity guards as goal intake, and acknowledge only from FLOOR's receipt. The timeline shall show Reply in the existing composer when FLOOR reports it is available on the latest branch. It shall retain the exact message and operation identifier on an unknown outcome for resend and shall not offer the former fresh-goal Retry action.
+TITLE: Relay managed replies and expose their availability
+STATEMENT: NOC shall expose FLOOR's managed reply eligibility for the latest branch, relay the session key, operation identifier and literal reply text under the same credential and request-integrity guards as goal intake, and acknowledge only from FLOOR's receipt. RF-SYS-090 and RF-SW-HELM-002 own availability and retry presentation in HELM. The UI portion of RF-SWT-NOC-028 applies only to the legacy browser.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-026
-TITLE: Order managed sessions by submission and use a shared managed card layout
-STATEMENT: The managed scope shall remain one list sorted by goal-context receivedAt by default, falling back to first activity and then file modification time, newest first with an identifier tie-breaker. Pi sessions and All default to newest updated first. The operator may choose newest or oldest updated first in any scope, and the current page shall retain the choice separately for each scope. The run card shall show the status badge at its top left and retain the live rail. When a digest exists, runtime shall appear to the right of status, distinguishing zero duration from an unknown span, and shall measure the elapsed time between first and last recorded activity. The agent type, when known, shall appear in the same line after runtime, without repeating elsewhere on the card. The two-line goal heading shall sit below that line, linked to its transcript when available. The file update time and, for root runs, the submission date shall appear when available in the card footer below any report or update preview. The Managed run label shall appear only in All. A bounded Final report preview shall show the workflow report when available. A bounded Latest update preview shall show the row's own saved answer when no report supersedes it. The card shall not show an activity chart or an empty chart placeholder. All matching spawned transcripts shall render beneath the run behind one pull tab attached to the bottom edge of the run card and naming the subagent count, collapsed by default, with an arrow that flips when the transcripts open. Subagent cards shall share the run card's layout and styling, with the branch line and indentation showing their place in the run. Run-level controls shall stay on the parent card, and open subagent cards shall keep independent keyed updates. Collapsing the pull tab shall release its card DOM and reopening it shall use the current snapshot without a fetch. The separate run disclosure shall open only the ledger and shall not separate the pull tab from its card. The live stream shall supply the initial list without a parallel HTTP list fetch. HTTP list reads may be used for an explicit refresh or a failed or stalled stream and shall be coalesced while in flight. Rendering shall not fetch any additional data.
+UID: RF-SW-NOC-030
+TITLE: Expose the active configuration projection to authenticated clients
+STATEMENT: NOC shall serve the read-only configuration projection and its existing catalog refresh operation through the client API under the applicable listener's credential and request-integrity rules. It shall not expose a configuration editing operation through this interface. HELM owns how this projection and the re-probe action are presented.
 RELATIONS:
 - TYPE: Parent
-  VALUE: RF-SYS-092
+  VALUE: RF-SYS-044
   ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-027
-TITLE: Keep the detail transcript live without loading hidden child transcripts or repeating analytics
-STATEMENT: The initial keyed stream frame shall start the root transcript read, with a direct read if the stream fails or stalls. A reconnect shall retain the cursor and catch up. The delegated goal and available child status and report preview shall be visible before opening an inline child transcript. Only open child transcripts shall fetch first pages or live deltas; collapsing shall abort outstanding reads and release the transcript cards. Statistics shall be handled separately from transcript deltas, with one request outstanding and changed revisions coalesced to one start per ten seconds after the initial read, except that an updated final revision shall refresh promptly when execution settles.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-019
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-028
-TITLE: Explain session-ending failures independently of transcript tier
-STATEMENT: NOC's detail view shall not offer the legacy saved-failure or usage overrides. Tool and shell failures, recoverable provider diagnostics, and inline usage shall follow their normal tiers; Session Statistics shall remain independent of transcript filters. A terminal failure, interruption, timeout or cancellation recorded for the viewed session shall remain visible regardless of tier or pagination. The view shall include the selected branch's saved terminal response reason or the recorded coordinator reason when present, distinguish cancellation from failure, and never attribute the parent request's outcome to a child or to a historical branch. When no coordinator outcome is known, a saved response error, abort or limit at the end of the selected conversation shall be described as a response stop, not a failed run. A superseded failure or diagnostic on a successful response shall not be promoted. Status-only live updates shall refresh the notice without disrupting the transcript. The existing run status indicator shall remain authoritative; when it already shows the outcome, the notice shall present only its explanation, if any.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-017
-  ROLE: Refines
-
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-NOC-029
-TITLE: Give the active configuration a dedicated page
-STATEMENT: NOC shall link to a standalone read-only Config page at /config from Sessions and offer a visible Sessions link back. Config shall use the existing browser authentication and configuration projection and shall expose directly linkable Agents, Tools and Skills sections. Agent permissions and tool parameters and raw schemas shall be collapsed by default; the tool catalog probe's time and re-probe action shall be adjacent. The page shall offer no configuration mutation.
