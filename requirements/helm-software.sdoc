@@ -121,3 +121,36 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-041
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-008
+TITLE: Keep projections current without losing reading position
+STATEMENT: HELM shall reflect FLOOR session changes, run requests and MESS events into the local projection through NOC's client API, by sync feed or bounded polling, without render-loop I/O. Upserts, removals and resets apply transactionally per revision and preserve reading position, drafts, expanded disclosures and applied queries. Updates must not refetch unchanged rows or windows, and a reset replaces a projection only when its replacement snapshot commits.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-092
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-009
+TITLE: Offer session list query controls
+STATEMENT: HELM's sessions view shall provide search across titles, working directories, previews, goals and agent kinds, an unread-only filter, and sorting between submission and updated order retained per scope across refreshes and layout changes. An active search query persists until explicitly cleared, and scope switching between managed and other session classes preserves drafts and browsing choices. All controls remain reachable at compact widths without horizontal scrolling.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-091
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-092
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-010
+TITLE: Present session statistics as a read-only projection
+STATEMENT: HELM shall offer a per-session statistics view built from the NOC statistics projection, showing usage, model and tool mix, per-agent activity and an activity timeline, distinguishing live from settled statistics and coalescing refreshes independently of transcript updates. Statistics remain independent of transcript filters and pagination, and the view offers no mutation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines

@@ -87,5 +87,17 @@
     "production_roots": [],
     "extensions": [".mjs"],
     "test_files": ["scripts/test-mess-send.mjs"]
+  },
+  "HELM": {
+    "checkout": "../refAInery-helm",
+    "production_roots": ["source"],
+    "extensions": [".c", ".h"],
+    "test_files": [
+      "source/tests/store_test.c",
+      "source/tests/viewport_test.c",
+      "source/tests/listview_test.c",
+      "source/tests/noc_transport_test.c",
+      "source/tests/noc_sync_test.c"
+    ]
   }
 }
