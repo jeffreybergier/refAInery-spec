@@ -71,13 +71,16 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-005
 TITLE: Present MESS chat, send capabilities and history
-STATEMENT: HELM shall browse MESS conversations and history through NOC, target the exact account and conversation, and enable the plain-text composer only when the selected conversation permits sending. It shall show distinct pending, accepted, failed and uncertain outcomes without claiming delivery unsupported by the provider. Catch-up shall deduplicate by event identity and preserve drafts and reading position. For rich history, HELM shall show on-demand media and download affordances, replies, reactions, threads, edits and redactions with exact targets and visible unavailable or partial results. The UI shall treat event text as untrusted and request media only through the authorized NOC interface.
+STATEMENT: HELM shall browse MESS conversations and history through NOC, target the exact account and conversation, and enable the plain-text composer only when the selected conversation permits sending. It shall show distinct pending, accepted, failed and uncertain outcomes without claiming delivery unsupported by the provider. Catch-up shall deduplicate by event identity and preserve drafts and reading position. For rich history, HELM shall render message parts in order — text and inline custom emoji — and standalone media and sticker artwork through the bounded worker media pipeline, off the render loop, and show on-demand media and download affordances, replies, reactions, threads, edits and redactions with exact targets and visible unavailable or partial results. When artwork is unavailable or denied, HELM shall degrade the message to explicit text rather than omitting it or presenting unavailable bytes as available. The UI shall treat event text as untrusted and request media only through the authorized NOC interface.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-059
   ROLE: Refines
 - TYPE: Parent
   VALUE: RF-SYS-060
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
   ROLE: Refines
 - TYPE: Parent
   VALUE: RF-SYS-064
@@ -153,4 +156,79 @@ STATEMENT: HELM shall offer a per-session statistics view built from the NOC sta
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-011
+TITLE: Present MESS reply targets from committed state
+STATEMENT: HELM shall mark MESS detail entries that reply to another message and, when a marked entry is activated, reveal the quoted root message in an overlay resolved from committed state alone — one index-local lookup by the exact message identity within the selected conversation. HELM shall not fetch the quoted root from the network to present it and shall not substitute any other message for it. When the quoted root is not present in the local projection, HELM shall report the original message as unavailable rather than leaving the activation unanswered. A redacted root shall present as redacted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-012
+TITLE: Present MESS reactions from committed state
+STATEMENT: HELM shall present reactions on MESS messages as per-key counts read from committed state through bounded index-local windows. The sync worker shall fetch a message's reaction relations from NOC under a fixed page and item budget before staging and shall commit them in the same transaction as the history page and its cursor, clearing each message's prior reactions before re-staging so removals propagate. A failed reaction fetch shall leave the message's committed reactions untouched and shall not fail the history page. The render thread shall not fetch, parse or aggregate reactions itself.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-062
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-013
+TITLE: Compose rich MESS sends through the durable outbox
+STATEMENT: HELM shall offer a LINE pack picker for MESS conversations that permit sending, listing the room's pack catalog and assets from committed state staged by the sync worker and previewing pack-asset media through the same bounded worker media pipeline used for message artwork, with picker previews cached separately so browsing the picker never evicts conversation artwork. Selecting a sticker shall attach it for a send carrying it alone with empty text; selecting an inline emoji shall record it against the draft and resolve the placeholder to the exact outgoing text and artwork offsets at queue time. Selections shall respect the send contract — at most sixteen artwork entries, the contract's identifier charsets and the text bound — and shall be validated against the exact outgoing text before the outbox entry commits. Rich sends shall use the same durable outbox as plain text: one operation identity per intent, the exact committed payload replayed on dispatch, and a status lookup before retrying an uncertain send. Packs not yet provisioned for the user shall be visible in the catalog with a gated import action; import shall run only through the authorized NOC route that the matrix-artwork-compose capability gates — bridge provisioning, private scope, no LINE credentials in the client or NOC — and its outcome, imported, not permitted or unknown, shall be surfaced without disabling plain-text sending.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-014
+TITLE: Browse MESS threads from committed state
+STATEMENT: HELM shall let the user browse the replies under a MESS message root. The reply inspector shall carry a replies affordance with the committed reply count for the quoted root, and activating it shall present those replies in the detail view from committed state. The sync worker shall fetch thread relations from NOC under a fixed budget for the roots a history page references and shall commit them in the same transaction as the history rows and their cursor, clearing each root's prior replies before re-staging so removals propagate; a failed fetch shall leave the root's committed replies untouched and shall not fail the history page. Reply counts and windows shall be immediate counts and bounded index-local reads of committed state; the render thread shall not fetch, parse or decode thread relations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-015
+TITLE: Filter the MESS conversation list by service
+STATEMENT: HELM shall offer a provider filter over the MESS conversation list covering all providers and each configured service — LINE, iMessage and Matrix — with the selected provider persisted as a user preference and restored across restarts. Filtering shall exclude other providers' conversations without merging, relabeling or redirecting them, and shall not change which account or conversation a send or read targets. Counts and conversation windows over the filtered set shall be an immediate count plus bounded index-local OFFSET/LIMIT windows over committed state, so the list view filters without network I/O.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-016
+TITLE: Preserve per-conversation MESS compose drafts
+STATEMENT: HELM shall persist each MESS conversation's compose draft in the local store keyed by the exact conversation, so a draft survives client restarts and navigation away from and back to the conversation. The composer shall read exactly one draft row when it opens, keeping navigation and scrolling index-local. A send accepted into the durable outbox shall clear the conversation's draft, because the outbox owns the exact text and a retry replays the committed operation rather than the draft; a send that cannot be queued shall leave the draft in place. An empty composer shall clear the stored draft so a stale draft never reappears.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-017
+TITLE: Surface MESS send status and retry the same operation
+STATEMENT: HELM shall surface the durable outbox state of MESS sends on the conversation's entries — queued, sending, outcome unknown, sent and failed — preserving the canonical receipt states, and shall never present a local pending state as provider delivery. A failed send shall carry a retry affordance that re-queues the same committed operation for the worker's status lookup before any re-dispatch: retry shall never create a second operation, never rewrite the persisted operation identity or payload, and shall dispatch again only when the lookup shows the send never landed. An interrupted or uncertain outcome shall remain outcome unknown until reliable evidence resolves it. Conversation list rows shall carry at most one bounded outbox marker — the most urgent unreconciled send state within a recent window, projected from committed state — and accepted sends shall carry no marker.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-063
   ROLE: Refines
