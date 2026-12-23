@@ -30,7 +30,15 @@ TITLE: Make HELM the refAInery application UI
 CATEGORY: Architectural
 STATEMENT: HELM shall own the application UI for browsing and operating refAInery modules. Its browser distribution shall run as the WebAssembly client served by NOC; browser and native HELM clients shall use NOC as their only application service endpoint. HELM shall not access module storage, provider interfaces, or the internal module hub directly. This is the target after cutover, not a claim that the current preview replaces the legacy pages.
 VERIFICATION: In an isolated deployment, start the NOC-hosted HELM browser client and a native HELM client. Browse FLOOR and MESS fixtures and exercise supported actions. Confirm both use NOC's client API, including during reconnection, and can operate without the legacy application pages or access to module storage.
-EVIDENCE: Planned for cutover. The WASM preview is synthetic; native NOC reads are opt-in and native writes are fixture-only.
+EVIDENCE: Cutover verification is open. The NOC-hosted WASM preview reads live FLOOR sessions and transcripts; it does not yet support MESS. This is not parity evidence.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-002
+TITLE: Require feature parity across all supported HELM platforms
+CATEGORY: Architectural (portability and release)
+STATEMENT: Every supported HELM platform shall provide the same complete set of workflows and observable outcomes required for the HELM release. A feature shall not be released on one supported platform until it works on all supported platforms, including native and NOC-hosted WebAssembly. HELM shall implement its application UI, workflow logic, data model, and NOC protocol behavior once in the shared client. Platform-specific code shall be limited to the smallest adapters needed for operating system or browser capabilities such as transport, credential handling, storage, and input. An adapter shall not own a separate application UI or duplicate feature logic. Deployment authorization and NOC-advertised capabilities may determine which actions are permitted; the client platform alone shall not remove a feature.
+VERIFICATION: As a release gate, run the same end-to-end workflow and acceptance matrix on every supported target against equivalent isolated NOC fixtures, using equivalent permissions and capabilities. Confirm that all required workflows pass on all targets; fail the gate if any workflow is missing, stubbed, skipped, or unverified on any supported target. Review the changed source and build inputs to confirm that new application behavior lives in shared code and that platform-specific code is limited to the required adapter functions.
+EVIDENCE: Open. The current NOC-hosted WASM build lacks MESS workflows already present in native HELM, so it does not meet this requirement. A shared cross-platform release gate has not yet been verified.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-033
