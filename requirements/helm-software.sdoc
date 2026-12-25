@@ -50,7 +50,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-003
 TITLE: Keep transcript controls and outcome explanations independent
-STATEMENT: HELM shall use the selected branch, tier and order when requesting transcript content and shall not expose a hidden entry by selecting a status or statistics view. It shall show a terminal outcome and its saved explanation independently of tier and pagination, distinguish cancellation from failure, and never attribute a parent run's or current branch's outcome to a child or historical branch. Statistics shall be independent of transcript filters. HELM shall fetch child transcript pages and deltas only while the child is open, and shall coalesce statistics refreshes independently of transcript updates while promptly showing final statistics when available. The client shall keep the composer draft on error and clear it on success only if it still matches the sent text; it shall disable repeat submission while a send or response is outstanding.
+STATEMENT: HELM shall use the selected branch, tier and order when requesting transcript content and shall not expose a hidden entry by selecting a status or statistics view. It shall show a terminal outcome and its saved explanation independently of tier and pagination, distinguish cancellation from failure, and never attribute a parent run's or current branch's outcome to a child or historical branch. Statistics shall be independent of transcript filters. HELM shall replicate authorized child transcript pages and deltas even while the child is closed, and shall coalesce statistics refreshes independently of transcript updates while promptly showing final statistics when available. The client shall keep the composer draft on error and clear it on success only if it still matches the sent text; it shall disable repeat submission while a send or response is outstanding.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
@@ -128,7 +128,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-008
 TITLE: Keep projections current without losing reading position
-STATEMENT: HELM shall reflect FLOOR session changes, run requests and MESS events into the local projection through NOC's client API, by sync feed or bounded polling, without render-loop I/O. Upserts, removals and resets apply transactionally per revision and preserve reading position, drafts, expanded disclosures and applied queries. Updates must not refetch unchanged rows or windows, and a reset replaces a projection only when its replacement snapshot commits.
+STATEMENT: HELM shall reflect FLOOR session changes, run requests and MESS events into the local projection through NOC's client API, by sync feed or bounded polling, without render-loop I/O. Upserts, removals and resets apply transactionally per revision and preserve reading position, drafts, expanded disclosures and applied queries. HELM shall resume bounded history backfill for every authorized MESS conversation and FLOOR session independently of selection. Opening a detail may prioritize it but closing it shall not cancel replication. Each page and its continuation shall commit together. Updates must not refetch unchanged rows or windows, and a reset replaces a projection only when its replacement snapshot commits.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-090
