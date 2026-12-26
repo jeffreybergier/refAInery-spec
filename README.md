@@ -22,6 +22,8 @@ target UIs or HELM verification. Their provider, API and authorization clauses
 still apply at the respective service boundaries. HELM requirements do not
 claim implementation or verification from those links.
 
+[HELM verification](requirements/helm-verification.sdoc) links paired system and software tests to `source/tests/system/scenarios.mjs` in HELM. See `docs/SYSTEM-TESTS.md` there for the isolated Chromium run and per-case evidence. These are partial tests: a resolved link is not a passing result and WASM cannot verify iOS parity.
+
 The prototype release does not imply a production cutover. Verify HELM against
 isolated NOC fixtures and agree on the required workflows before removing any
 legacy pages. Compatibility for old browser URLs (such as `/goals`,

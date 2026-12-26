@@ -1,0 +1,208 @@
+[DOCUMENT]
+TITLE: refAInery HELM verification
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-001
+TITLE: Compose messages against isolated NOC
+STATEMENT: HELM-MESS-001 through 010 use Chromium and the NOC-hosted WASM client to edit synthetic conversation drafts and submit Unicode text. Partial browser evidence only: composition events are synthetic, not an operating system IME, and no native-client or external provider result is inferred.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-001
+TITLE: Persist committed conversation drafts
+STATEMENT: Check native browser selection and navigation, submission shortcuts, preedit suppression, commit and cancellation, byte limits, switching conversations and restoring drafts on reload. Observe visible text and fixture sends, not database internals.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-005
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-016
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-002
+TITLE: Recover MESS sends through the NOC listener
+STATEMENT: HELM-MESS-011 through 019 exercise the browser client, real NOC HTTP and a disposable MESS ledger. Count operations, status requests and synthetic provider effects across rejection, reconnect, delayed acknowledgements and reload. Inject an exact history echo. Partial evidence, not external provider or whole-service recovery testing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-002
+TITLE: Display durable send states and reuse operation identity
+STATEMENT: Compare queued, sending, unknown, sent and failed presentation with synthetic effects. Retry a rejected operation, reconcile delayed acknowledgements, check order and remove the separate local bubble after exact reconciliation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-017
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-003
+TITLE: Respect a conversation send restriction
+STATEMENT: HELM-MESS-020 opens synthetic read-only history and attempts a keyboard send. Verify no send reaches the fixture. This tests consumption of a capability, not provider discovery or server enforcement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-003
+TITLE: Remove composition in read-only history
+STATEMENT: Check the read-only notice and absence of editor, pack and send controls in a restricted room.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-004
+TITLE: Distinguish received content forms
+STATEMENT: HELM-MESS-021 through 023 verify Unicode and synthetic visual content in Chromium. Compare actual canvas colors and regions, not just successful resource requests. No external provider or physical display is exercised.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-004
+TITLE: Render inline media and fallback text
+STATEMENT: Check the raster scale and colored face pixels, standalone sticker area, inline artwork positions and fallback character.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-005
+TITLE: Send synthetic LINE artwork and retain prefetched assets
+STATEMENT: HELM-MESS-024 through 028 compare browser pixels and fixture requests for imported and mixed content, reload and offline access. No actual import or provider delivery occurs outside the fixture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-005
+TITLE: Use the pack picker and durable artwork intent
+STATEMENT: Check explicit import, preservation of an independent draft, exact sticker payload and UTF-16 emoji offset, and rendering before history echo. Open the owned pack without a fresh media fetch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-013
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-006
+TITLE: Browse synthetic provider histories and relationships
+STATEMENT: HELM-MESS-030 through 040 cover provider filtering, arrivals, quotations and replies, reaction counts, oversized bodies, available and refused media and scrolling. These check browser presentation, not provider ingestion or reactor identity storage.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-062
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-064
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-006
+TITLE: Navigate committed MESS history
+STATEMENT: Check filtered send target, anchor restoration, follow-at-bottom, both thread replies and return, per-key counts, reader pagination, full-screen dismissal, text fallback and fading wheel indicator.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-005
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-011
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-012
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-014
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-015
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-007
+TITLE: Browse and operate synthetic FLOOR sessions
+STATEMENT: HELM-FLOOR-001 through 006 exercise Chromium against isolated NOC. Verify session queries, compact-width controls, transcript and statistics, and route a reply to a synthetic managed session. No agent runs. This is partial evidence, not lifecycle, accessibility or parity verification.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-091
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-007
+TITLE: Present session controls and usage
+STATEMENT: Switch scope, sort and unread controls, search and clear, inspect a 375-pixel transcript, request Thinking, switch order, check usage and missing data, dismiss statistics and submit a synthetic reply.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-003
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-007
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-009
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-010
+  ROLE: Verifies
