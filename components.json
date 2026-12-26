@@ -84,6 +84,7 @@
   },
   "INTEGRATION": {
     "checkout": "..",
+    "unversioned_tests": true,
     "production_roots": [],
     "extensions": [".mjs"],
     "test_files": ["scripts/test-mess-send.mjs"]

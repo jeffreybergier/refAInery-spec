@@ -40,10 +40,11 @@ def markdown(report):
     for key, component in report["components"].items():
         percent = component["linked_percent"]
         rate = f"{percent:.3f}%" if percent is not None else "n/a"
+        head = component["head"][:12] if component["head"] else "unversioned"
         dirty = " (dirty)" if component["dirty"] else ""
         lines.append(
             f"| {key} | {component['linked_lines']:,} | {component['eligible_lines']:,} | "
-            f"{rate} | {component['unmapped_files']:,} | `{component['head'][:12]}`{dirty} |"
+            f"{rate} | {component['unmapped_files']:,} | `{head}`{dirty} |"
         )
     lines += ["", "Download `trace-coverage` for per-requirement links, per-file counts, and unmapped ranges."]
     return "\n".join(lines)

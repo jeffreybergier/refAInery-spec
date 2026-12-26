@@ -179,9 +179,9 @@ For Docker use `docker build` in the first command and
 two it used.
 
 `components.json` defines the stable component IDs, default checkout locations,
-production roots, file extensions and test files to trace. HELM code and tests
-are not enrolled yet; the check parses its requirements without claiming source
-coverage for them. By default `./check`
+production roots, file extensions and test files to trace. The component repos
+are independent sibling checkouts; their parent needs no Git repo or submodules.
+By default `./check`
 scans **all configured components** and fails if a checkout is missing. For an
 explicitly scoped run or an alternate checkout:
 
@@ -190,15 +190,19 @@ explicitly scoped run or an alternate checkout:
 ./check --checkout FLOOR=/path/to/checkout
 ```
 
-The launcher copies only in-scope Git-tracked files and the listed test files
-into a temporary snapshot. It uses their working-tree contents, excluding
-untracked files. The check publishes:
+The launcher copies the working-tree contents of in-scope Git-tracked files,
+including tracked tests, into a temporary snapshot. The `INTEGRATION` component
+opts into `unversioned_tests` for `scripts/test-mess-send.mjs` in the parent.
+This mode stages only explicitly named regular files, never scans the directory,
+and rejects production roots, missing tests, symlinks and paths outside it.
+The check publishes:
 
 - `out/html/index.html`: StrictDoc requirements and clickable source traces.
   It includes source excerpts or files, so review before sharing it.
 - `out/coverage.json`: per-requirement trace links, per-component and per-file
   counts, and linked and unmapped line ranges (inclusive, one-based). It records
-  the run scope, each checkout's HEAD, dirty state and a digest of the scanned files.
+  the run scope and a digest of each component's staged files. `head` and `dirty`
+  report Git state for checkouts and are `null` for unversioned tests.
 
 ## Read forward coverage
 

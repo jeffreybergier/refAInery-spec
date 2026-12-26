@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage the selected tracked source files and run the offline checker."""
+"""Stage the selected sources and explicit tests and run the offline checker."""
 
 import argparse
 import hashlib
@@ -54,18 +54,26 @@ def host_strictdoc():
 def snapshot(repo, config, dest):
     if not repo.is_dir():
         raise ValueError(f"checkout directory does not exist: {repo}")
-    top = os.fsdecode(git(repo, "rev-parse", "--show-toplevel")).removesuffix("\n")
-    if Path(top) != repo:
-        raise ValueError(f"not a Git checkout root: {repo}")
     roots = [Path(root) for root in config["production_roots"]]
+    tests = {Path(path) for path in config["test_files"]}
+    if any(path.is_absolute() or '..' in path.parts for path in tests):
+        raise ValueError("test files must be relative paths inside the component")
+    unversioned = config.get("unversioned_tests") is True
+    if unversioned:
+        if roots or not tests:
+            raise ValueError("unversioned components require explicit tests and no production roots")
+        tracked = set()
+    else:
+        top = os.fsdecode(git(repo, "rev-parse", "--show-toplevel")).removesuffix("\n")
+        if Path(top) != repo:
+            raise ValueError(f"not a Git checkout root: {repo}")
+        entries = git(repo, "ls-files", "--cached", "-z").split(b"\0")
+        tracked = {Path(os.fsdecode(p)) for p in entries if p}
+        if tests - tracked:
+            raise ValueError(f"missing tracked tests: {sorted(map(str, tests - tracked))}")
     for root in roots:
         if not (repo / root).is_dir():
             raise ValueError(f"missing production root: {repo / root}")
-    entries = git(repo, "ls-files", "--cached", "-z").split(b"\0")
-    tracked = {Path(os.fsdecode(p)) for p in entries if p}
-    tests = {Path(path) for path in config["test_files"]}
-    if tests - tracked:
-        raise ValueError(f"missing tracked tests: {sorted(map(str, tests - tracked))}")
     production = {
         path for path in tracked - tests
         if any(root in path.parents for root in roots) and path.suffix in config["extensions"]
@@ -84,8 +92,8 @@ def snapshot(repo, config, dest):
         target.write_bytes(data)
         hashes[path.as_posix()] = hashlib.sha256(data).hexdigest()
     return {
-        "head": git(repo, "rev-parse", "HEAD").decode().strip(),
-        "dirty": bool(git(repo, "status", "--porcelain")),
+        "head": None if unversioned else git(repo, "rev-parse", "HEAD").decode().strip(),
+        "dirty": None if unversioned else bool(git(repo, "status", "--porcelain")),
         "snapshot_sha256": hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(),
         "production_roots": config["production_roots"],
         "extensions": config["extensions"],
