@@ -51,8 +51,8 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-006
 TITLE: Change flags and move mail reversibly
-STATEMENT: For writable pimdir mail, HELM shall request a separate mark-read mutation after successfully opening unread mail, and offer explicit read/unread and flag/unflag and same-account Move, Archive, Trash and Restore through NOC's API. MESS shall use discovered role destinations for Archive and Trash, support choosing a Restore destination, and never expunge or permanently delete. NOC shall distinguish local queue acceptance from confirmation and require the existing authentication and same-origin intent checks for each mutation.
-VERIFICATION: Verify exact targeting despite overlapping identities, read and flag changes, moves to Archive and Trash, restoration, ambiguous roles, read-only accounts, and rejected unauthorized or cross-origin writes. Use synthetic mail only.
+STATEMENT: HELM shall not mark mail read on open. For writable pimdir mail, HELM shall offer explicit read/unread and flag/unflag and same-account Move, Archive, Trash and Restore through NOC's API. MESS shall use discovered role destinations for Archive and Trash, support choosing a Restore destination, and never expunge or permanently delete. NOC shall distinguish local queue acceptance from confirmation and require the existing authentication and same-origin intent checks for each mutation.
+VERIFICATION: Verify no mutation on open, exact targeting despite overlapping identities, explicit read and flag changes, moves to Archive and Trash, restoration, ambiguous roles, read-only accounts, and rejected unauthorized or cross-origin writes. Use synthetic mail only.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-067
