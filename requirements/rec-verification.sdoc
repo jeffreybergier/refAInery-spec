@@ -39,7 +39,7 @@ ELEMENTS:
 [SYSTEM_TEST]
 UID: RF-SYST-REC-001
 TITLE: Read a bilingual story in HELM
-STATEMENT: Run tests/journey.mjs with the isolated REC and NOC stack and the instrumented WASM build. Inspect the factory rooms in both themes, check there is no Refresh control in subscriptions or article lists, select an article, check the visible English and Japanese content and canonical fragment, resize and follow the URL from a fresh tab. The optional iOS run requires the disposable VM and a separately provisioned fixture profile. These tests use a seeded library, not a live publisher.
+STATEMENT: Run tests/journey.mjs with the isolated REC and NOC stack and the instrumented WASM build. Inspect the factory rooms and collections in both themes, verify mixed-case feed ordering and numeric counts, open both a folder and an individual feed, check there is no Refresh control in subscriptions or article lists, select an article, check the visible English and Japanese content and canonical fragment, resize and follow the URL from a fresh tab. The optional iOS run requires the disposable VM and a separately provisioned fixture profile. These tests use a seeded library, not a live publisher.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-001
@@ -120,7 +120,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-REC-006
 TITLE: Render and browse the shared projection
-STATEMENT: Exercise bounded Markdown runs, escaped labels, unsafe targets, Home navigation, automatic and manual reading, read-only opens and stable deep windows over five thousand equal-time stories. Host SDL observations do not replace the platform journeys.
+STATEMENT: Exercise bounded Markdown runs, escaped labels, unsafe targets, Home navigation, automatic and manual reading, read-only opens and stable deep windows over five thousand equal-time stories. Check folder paths, an unavailable feed, a publisher with a built-in collection name, the divider at a window boundary, and actual rightmost count pixels for zero and four digits. Host SDL observations do not replace the platform journeys.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-010
