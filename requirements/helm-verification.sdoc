@@ -206,3 +206,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-010
   ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-008
+TITLE: Report global synchronization health
+STATEMENT: Check aggregation across list, history, Mail, worker and outbox states, including recovery. Exercise the single header control in multi-pane mode, dialog input isolation, last success recording, refresh and dismissal without changing the underlying navigation. Use isolated NOC fixtures for offline and partial failure.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-008
+  ROLE: Verifies
