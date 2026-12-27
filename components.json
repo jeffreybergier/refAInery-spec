@@ -70,10 +70,25 @@
       "tests/floor-hub.test.mjs",
       "tests/intake.test.mjs",
       "tests/mess-rich-http.test.mjs",
+      "tests/rec.test.mjs",
       "tests/session-feed.test.mjs",
       "tests/session-operations.test.mjs",
       "tests/startup.test.mjs",
       "tests/surface-guards.test.mjs"
+    ]
+  },
+  "REC": {
+    "checkout": "../refAInery-rec",
+    "production_roots": ["source"],
+    "extensions": [".mjs"],
+    "test_files": [
+      "tests/collector.test.mjs",
+      "tests/feeds.test.mjs",
+      "tests/integration.mjs",
+      "tests/journey.mjs",
+      "tests/library.test.mjs",
+      "tests/peer.test.mjs",
+      "tests/service.test.mjs"
     ]
   },
   "MESS": {
@@ -94,6 +109,8 @@
     "production_roots": ["source"],
     "extensions": [".c", ".h"],
     "test_files": [
+      "source/tests/rec_test.c",
+      "source/tests/rec_view_test.c",
       "source/tests/store_test.c",
       "source/tests/render_loop_test.c",
       "source/tests/viewport_test.c",

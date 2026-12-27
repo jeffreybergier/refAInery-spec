@@ -80,8 +80,9 @@ and personal photos), **REC** (news, video, and other non-personal media), and
 **COMMS** (public publishing via GitHub Pages). The NOC rule for inter-module
 communication applies to all four.
 
-The proposed [REC capability map](requirements/rec-capability-map.md) and
-[RSS/Atom requirements](requirements/rec-rss.sdoc) refine the news portion of
+The [REC capability map](requirements/rec-capability-map.md),
+[RSS/Atom requirements](requirements/rec-rss.sdoc) and
+[verification cases](requirements/rec-verification.sdoc) refine the news portion of
 `RF-SYS-053`. REC owns ingestion and shared read state. HELM uses its existing
 sync worker, credential-scoped store and durable outbox through NOC. This is
 not evidence of a shipped reader or of video support.

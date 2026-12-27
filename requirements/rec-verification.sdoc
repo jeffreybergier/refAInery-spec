@@ -1,0 +1,130 @@
+[DOCUMENT]
+TITLE: refAInery REC verification
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_TEST]
+UID: RF-SYST-REC-001
+TITLE: Read a bilingual story in HELM
+STATEMENT: Run tests/journey.mjs with the isolated REC and NOC stack and the instrumented WASM build. Inspect the factory rooms in both themes, check there is no Refresh control in subscriptions or article lists, select an article, check the visible English and Japanese content and canonical fragment, resize and follow the URL from a fresh tab. The optional iOS run requires the disposable VM and a separately provisioned fixture profile. These tests use a seeded library, not a live publisher.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-REC-002
+TITLE: Reconcile reading actions on independent clients
+STATEMENT: Use isolated local and PAT listeners with the same real REC peer. Check that an opening read commits, an explicitly unread URL stays unread, a remote read changes the open reader and an offline unread survives WASM reload. Verify the server outcome and check for unnecessary body transfers. The default second reader is an HTTP fixture; iOS observations require the separate manual journey.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-001
+TITLE: Start a private module
+STATEMENT: Use temporary config, private keys and a disposable v2 socket. Verify registration before calls, missing-configuration state and OPML reload in the service process.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-002
+TITLE: Parse and acquire untrusted subscriptions
+STATEMENT: Reload settings and verify due times, including after restart and Retry-After. Check repeated placements, malformed XML and entity declarations, RSS and Atom identities, Markdown, safe references and Unicode with deterministic input. Inject fetch responses and DNS to exercise address filtering, redirect policy, conditional updates, failures and image bounds.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-002
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-003
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-003
+TITLE: Resume and replay the SQLite library
+STATEMENT: Change the library between snapshot pages, then resume and verify item uniqueness. Reopen the file, replay an old receipt after a newer action, correct a read article, unsubscribe and resubscribe, reject stale bulk actions and inject an aborted receipt insert.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-005
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-004
+TITLE: Enforce the NOC boundary
+STATEMENT: Exercise both NOC listeners with temporary credentials. Check authentication, origin and intent, malformed requests and replies, missing receipts versus unavailable modules and a real replay through the module hub.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-007
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-005
+TITLE: Replicate articles and reconcile the shared outbox
+STATEMENT: Use scripted transport and HELM SQLite to check interrupted replacement, malformed page rollback, revision reuse, the lost-acknowledgement path, scope version checks and later optimistic intentions.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-008
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-009
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-006
+TITLE: Render and browse the shared projection
+STATEMENT: Exercise bounded Markdown runs, escaped labels, unsafe targets, Home navigation, automatic and manual reading, read-only opens and stable deep windows over five thousand equal-time stories. Host SDL observations do not replace the platform journeys.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-010
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-011
+  ROLE: Verifies
