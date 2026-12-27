@@ -1,0 +1,223 @@
+[DOCUMENT]
+TITLE: REC — RSS and Atom reading in HELM (proposed V1)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-001
+TITLE: Read a configured collection of public news
+STATEMENT: The user shall be able to supply an OPML file, browse RSS and Atom subscriptions by folder, read feed-provided articles in HELM and explicitly open an original article. The collection shall retain previously acquired text and read state independently of feed rotation, unsubscribe and client cache eviction. A summary or link shall not be represented as an extracted full article. Neither private MESS content nor BUNK records are sources.
+VERIFICATION: Configure nested subscriptions with full text, a summary and a link-only entry. Browse each on both targets. Remove the oldest entry from its feed, unsubscribe, restart REC and reconnect with a fresh client. Verify retained history, no continued polling of the removed source and absence of private fixtures.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-002
+TITLE: Share read state across devices while retaining offline access
+STATEMENT: All authorized HELM clients shall see one user's read state through NOC. On a writable client, deliberately opening an article for reading shall mark it read when its content is presented. The user shall be able to mark it unread, including while offline. Loading lists, prefetching, failed opens, restoring a pane, URL traversal and background updates shall not change reading state. A read-only client shall browse without sending or queuing writes.
+VERIFICATION: Give iOS and WASM different credentials for the same fixture and independent caches. Open an unread item on iOS and observe its marker and counts change on WASM without reopening REC. Mark it unread offline on WASM, restart, reconnect and check iOS. Repeat in reverse. Test a read-only profile and all non-mutating paths with an operation counter.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-001
+TITLE: Operate as an independent module
+STATEMENT: REC shall own private SQLite state, accept the existing refAInery config and state directory overrides, and authenticate as rec with a distinct private key over the existing refainery.module.v2 hub. It shall expose no client listener or shared database. Losing NOC shall not interrupt scheduled collection. Reconnecting shall make committed changes available without relying on transient notifications.
+VERIFICATION: Run with temporary directories and an isolated hub. Reject invalid credentials and incompatible versions. Disconnect NOC during collection, restart both peers, and verify retained items and healthy unrelated modules without cross-module route grants.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-046
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-050
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-002
+TITLE: Reconcile subscriptions without deleting history
+STATEMENT: REC shall reconcile rec/subscriptions.opml at startup and on replacement. Preserve nested folder membership and labels. Fetch a repeated source URL once and count each item once per containing scope. A rename or move shall not change source or article identity. A valid empty body shall deactivate all sources. With no prior configuration a missing file shall yield a setup state. Subsequent missing, invalid or partial input shall retain the last valid configuration across restart and surface a diagnostic. Stop polling deactivated sources and keep their history accessible separately from active unread counts.
+VERIFICATION: Exercise first launch, nested Unicode labels, duplicate placement, rename, atomic replacement, partial XML, bad URLs, empty body, restart and resubscription. Compare identifiers, poll counts and folder totals before and after each change.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-003
+TITLE: Acquire untrusted feeds independently and safely
+STATEMENT: REC shall schedule bounded RSS and Atom requests independently of client access. Reuse HTTP validators, treat not-modified as success without article churn, coalesce overlapping refreshes, back off failures and report per-source freshness. Limit concurrency, deadlines, redirects, expanded bytes, XML depth and entry counts. Disable DTDs, external entities and implicit network loads. Only permit public HTTP(S) destinations without userinfo; enforce address policy on the connected destination and on every redirect, including IPv6 and mapped addresses. Do not forward client credentials, expose private fetch URLs in diagnostics or provide an arbitrary URL proxy. A failed fetch or parse shall not replace good content or advance its validators.
+VERIFICATION: Use a fake clock, injected transport and fixture resolver. Exercise 200, 304, changed validators, 429, timeouts, oversized or malformed input, entity declarations, private destinations, address changes and redirect denial. Verify a second healthy feed progresses and the failing source recovers without data loss.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-004
+TITLE: Normalize feed items to safe, revisioned content
+STATEMENT: REC shall identify each item by source and stable publisher ID, falling back to article link and then a documented deterministic fingerprint when no ID exists. Repeated ingestion shall be idempotent. Preserve title, source, author when supplied, publication time with receipt fallback, original link when safe, plain preview, content kind and an independently versioned Markdown body. Prefer supplied full content to a summary. Normalize text, HTML and XHTML, resolve relative references, escape literal Markdown, remove active content and reject unsafe links. Represent allowed images by controlled references. No publisher markup shall execute. Correcting content shall not reset read state.
+VERIFICATION: Ingest RSS guid, content:encoded, Atom id, text, HTML, XHTML, xml:base, absent or invalid dates and no-ID fixtures twice. Include overlapping IDs across feeds, mixed scripts, literal Markdown syntax, script, tracking markup and unsafe URLs. Correct one read item; check the item count, stable identity, changed body revision and unchanged read state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-053
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-005
+TITLE: Apply explicit reading intentions exactly once per operation
+STATEMENT: REC shall accept explicit set-read and set-unread intentions with an operation ID and stable item ID, never toggles. Feed and folder mark-read shall affect only the items in the selected scope at the user's observed revision, never new arrivals; reject an unresolvable stale scope rather than widening it. Order accepted writes by server commit, not device clocks. Commit affected state, ordered changes and the durable receipt together before acknowledging. Retain receipts for the life of the library. An identical retry shall return its original outcome without reapplying it; changed payload under the same ID shall conflict. Distinguish an absent receipt from an unavailable lookup.
+VERIFICATION: Drop the response after a read commits, restart REC, mark unread from another client, replay the lost read and verify unread still wins. Reuse the ID with different input and check rejection. Fault a transaction before commit. Queue a folder action while offline, add and move items, then verify no unseen item was marked read.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-048
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-006
+TITLE: Expose a consistent resumable projection through NOC
+STATEMENT: REC shall provide NOC one authoritative ordered sequence for subscription, item metadata, content reference and reading-state changes. Supply a consistent, bounded, pageable snapshot with its resume point, then only changes after the supplied cursor. Bound pages by count and bytes. Keep article bodies and image bytes out of list changes. A read-state change shall not invalidate an unchanged body. An invalid, expired, future or foreign cursor shall require explicit reset. Disconnection shall never imply an empty collection.
+VERIFICATION: Read two pages while a feed and read state change, then catch up from the snapshot boundary. Resume two independent clients at different revisions, restart NOC, interrupt a page and force reset. Compare results with a new snapshot and assert no missed changes, duplicated visible items or body transfers for read-only changes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-007
+TITLE: Use existing client authorization and routing
+STATEMENT: NOC shall mediate bounded REC synchronization, exact item reads, body batches, media, mutation and receipt lookup via its existing authenticated module hub. HELM shall be the only RSS client. Use existing NOC HTTP boundaries for status, browsing, item reads and explicit reading-state actions. Apply protected listener, local listener, Host, Origin, intent, authorization and revocation rules as for other modules. Validate input and acknowledgments. GET requests shall not perform reading-state mutations. Return unavailable for a disconnected module and distinguish unsupported or unconfigured REC from an empty collection. Leave the legacy web UI and CLI unchanged and add no client listener.
+VERIFICATION: Exercise both HTTP listeners against an isolated REC peer. Confirm that the legacy pages and CLI are unchanged. Verify rejected authentication, revocation, wrong Host or Origin, absent intent, oversized requests, invalid media references and read-only access cause no unauthorized operation. Check malformed receipts and disconnects cannot signal success. Confirm FLOOR and MESS still operate with REC absent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-072
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-008
+TITLE: Reuse HELM replication, storage and Sync Status
+STATEMENT: Extend the shared HELM NOC worker, profile SQLite database, cursor storage and Sync Status under RF-SW-HELM-001 and RF-SW-HELM-008. Use a REC-scoped cursor independent of FLOOR. Commit rows and continuation together. Stage replacement pages without discarding the readable projection until the full replacement and cursor commit atomically. Keep pending intentions, reading position and other modules intact. Synchronize even when REC is closed. Prioritize visible work, bound background batches and yield to other modules. Ordinary unchanged polls shall not reload bodies or repaint the reader. Distinguish unconfigured, current-empty, loading, cached and failed states. Include configured REC freshness and failures in the existing health dialog without redefining core outage semantics. Manual refresh schedules reads only.
+VERIFICATION: With two isolated profiles, verify rollback, kill and restart mid-page, incomplete reset, concurrent updates, module loss and recovery, cache isolation and unchanged polling. Keep a FLOOR or MESS pane open during REC backfill. Verify its data and selection progress, REC status is accurate and manual refresh dispatches no intention.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-009
+TITLE: Use the common HELM outbox for offline reading actions
+STATEMENT: HELM shall commit the exact operation, stable identity, target and optimistic reading state together using its existing durable outbox. Flush browser persistence before dispatch. Preserve intent order for overlapping targets. Reflect pending status in counts and the reader without representing it as confirmed. On uncertain delivery, consult the receipt before replaying only the identical operation when known absent. A delayed receipt shall not overwrite newer server state or a later pending intention. Surface definitive rejection and reconcile with authoritative state. Never dispatch a REC intention to MESS or FLOOR.
+VERIFICATION: Toggle desired state explicitly twice offline, restart before dispatch, lose an acknowledgment, interrupt storage flush, revoke access and force a concurrent change from a second client. Verify exact operation identities, ordered reconciliation, visible failures, correct counts and no extra or misrouted commands.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-049
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-010
+TITLE: Present native Markdown on both client targets
+STATEMENT: HELM shall render a constrained Markdown document using shared C layout and the existing text backends. Support paragraphs, heading hierarchy, emphasis, strong text, links, ordered and unordered lists, quotes, inline and block code, rules and controlled image references with alternative text. Reject active markup and unsafe targets even in malformed documents. Use themed, wrapping text with accessible link targets and bounded layout. No embedded browser, script execution, remote resource requests from the renderer or platform-specific business logic.
+VERIFICATION: Inspect the same mixed English and Japanese fixture in iOS and WASM at narrow and wide sizes, both themes and changed text size. Exercise long unbroken strings, nesting limits, empty and malformed documents, link hit testing and safe fallback. Verify no network or decoding work in the draw loop.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-011
+TITLE: Navigate a synchronized library from Home
+STATEMENT: HELM shall provide Home to REC to article list to reader in the existing responsive pane strip. Include All active, Unread, retained history, nested folders, subscriptions, unread counts, newest-first ordering with a stable tie breaker, non-color read markers, per-item read and unread, mark feed or folder read, refresh, and explicit safe original links. Use bounded indexed windows, not a list proportional to archive size. Preserve visible anchors across insertion, resize and Back. An article leaving Unread shall not close the reader or select its neighbor. Resolve stable canonical destinations through the existing navigation mechanism without issuing commands on history traversal.
+VERIFICATION: On both targets browse a large fixture with repeated titles and equal dates. Open a deep row, change read status, refresh from a second client, resize, return and verify the selection, position and counts. Exercise a fresh cache, URLs, Back and Forward, an unavailable target, an empty subscription and a failed source without substituting another item.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-012
+TITLE: Cache bounded article bodies and mediated images
+STATEMENT: HELM shall use the Mail pattern of revision-keyed bounded body batches, resumable background hydration and on-demand cache misses. Pin the selected body during use, evict replaceable data under documented byte limits, and identify an offline miss rather than rendering a blank article. Only an item-scoped image reference may request bytes through NOC and REC. Apply the acquisition destination policy and bounded MIME, byte and pixel validation. Use the existing worker-side decode and bounded texture machinery with separate REC keys. Preserve readable text and alternative text when an image fails. No arbitrary image proxy, tracking requests from HELM or eager download of every subscription image.
+VERIFICATION: Warm two profiles, restart offline and read cached content. Exercise an uncached article, body revision change, cache pressure and recovery. Reject unknown or mismatched image references, wrong media type, private redirects and excessive dimensions. Verify bounded memory, no cross-profile or MESS asset sharing, and no reads triggered by hydration.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
