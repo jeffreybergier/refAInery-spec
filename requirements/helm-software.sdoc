@@ -209,7 +209,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-015
 TITLE: Filter the MESS conversation list by service
-STATEMENT: HELM shall offer a provider filter over the MESS conversation list covering all providers and each configured service — LINE, iMessage and Matrix — with the selected provider persisted as a user preference and restored across restarts. Filtering shall exclude other providers' conversations without merging, relabeling or redirecting them, and shall not change which account or conversation a send or read targets. Counts and conversation windows over the filtered set shall be an immediate count plus bounded index-local OFFSET/LIMIT windows over committed state, so the list view filters without network I/O.
+STATEMENT: HELM shall offer exactly three MESS conversation filters: ALL for every room including unclassified Matrix rooms, LINE for LINE rooms, and Messages for both iMessage and SMS rooms in one ordered list. It shall persist the selection across restarts. ALL shall display separate service badges; titles shall omit matching service suffixes including the iMessage suffix on SMS rooms. Filtering shall not merge conversations, redirect them or change which account or conversation a send or read targets. Counts and conversation windows over the filtered set shall be an immediate count plus bounded index-local OFFSET/LIMIT windows over committed state, so the list view filters without network I/O.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-059
