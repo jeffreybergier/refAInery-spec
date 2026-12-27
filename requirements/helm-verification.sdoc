@@ -175,6 +175,24 @@ RELATIONS:
   ROLE: Verifies
 
 [SYSTEM_TEST]
+UID: RF-SYST-HELM-008
+TITLE: Follow and reopen exact HELM destinations
+STATEMENT: HELM-MESS-041 through 043 and HELM-FLOOR-008 through 009 exercise browser traversal, uncached events, thread replies, scoped mail placements, queued and running jobs, runs and transcript selections on an isolated NOC listener. Copy plain ASCII addresses without percent escapes to a fresh client and check the exact reader. Reject malformed, mismatched and missing targets without commands. Complement with an uninstrumented reload on both listener types. This is partial evidence, not verification of every source or target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-009
+TITLE: Validate canonical destination encoding
+STATEMENT: Round trip all destination shapes, including Unicode, embedded separators and reserved bytes. Reject malformed, oversized, control-bearing and ambiguous paths. Resolve a cold Matrix event and FLOOR card over authenticated fixture HTTPS. Reject a response with a mismatched event or an unlisted room.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-018
+  ROLE: Verifies
+
+[SYSTEM_TEST]
 UID: RF-SYST-HELM-007
 TITLE: Browse and operate synthetic FLOOR sessions
 STATEMENT: HELM-FLOOR-001 through 006 exercise Chromium against isolated NOC. Verify session queries, compact-width controls, transcript and statistics, and route a reply to a synthetic managed session. No agent runs. This is partial evidence, not lifecycle, accessibility or parity verification.

@@ -225,6 +225,15 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-018
+TITLE: Round-trip source-scoped HELM destinations through browser history
+STATEMENT: Shared HELM shall encode and validate bounded UTF-8 destination segments, preserving literal separators within identifiers. Emit ASCII letters, digits, underscores, hyphens and dots directly; encode any other identifier as a tilde followed by unpadded Base64url of its UTF-8 bytes. Escape the entire identifier, including a leading literal tilde. Reject malformed or noncanonical encodings. This encoding is not access control. Use room and event IDs for chat, account, mailbox and placement ID for mail, request ID for a job before and after a session appears, run ID for standalone runs, and session key and source card coordinates for transcript selections. Never use display labels or cache page keys. Mirror explicit selections in browser history without echoing traversal or scrolling. Resolve links through normal authorized synchronization and read paths, restoring the exact reader or failing visibly without redirecting to a different selection. New navigation supersedes pending resolution. Keep native OS link registration out of scope.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-017
 TITLE: Surface MESS send status and retry the same operation
 STATEMENT: HELM shall surface the durable outbox state of MESS sends on the conversation's entries — queued, sending, outcome unknown, sent and failed — preserving the canonical receipt states, and shall never present a local pending state as provider delivery. A failed send shall carry a retry affordance that re-queues the same committed operation for the worker's status lookup before any re-dispatch: retry shall never create a second operation, never rewrite the persisted operation identity or payload, and shall dispatch again only when the lookup shows the send never landed. An interrupted or uncertain outcome shall remain outcome unknown until reliable evidence resolves it. Conversation list rows shall carry at most one bounded outbox marker — the most urgent unreconciled send state within a recent window, projected from committed state — and accepted sends shall carry no marker.
