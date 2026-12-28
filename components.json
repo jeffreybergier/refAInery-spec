@@ -5,7 +5,9 @@
     "extensions": [".ts", ".js", ".css", ".html"],
     "test_files": [
       "tests/admission-and-settlement.test.mjs",
+      "scripts/gufo-goal.mjs",
       "tests/agent-prompts.test.mjs",
+      "tests/persistent-goal.test.mjs",
       "tests/agent-tree.test.mjs",
       "tests/agent-yaml.test.mjs",
       "tests/asset-cache.test.mjs",
@@ -51,7 +53,6 @@
       "tests/session-statistics.test.mjs",
       "tests/steering.test.mjs",
       "tests/time-bound.test.mjs",
-      "tests/tool-only-rounds.test.mjs",
       "tests/web-requests.test.mjs",
       "tests/worker-tool-gating.test.mjs"
     ]

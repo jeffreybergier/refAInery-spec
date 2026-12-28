@@ -160,8 +160,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-017
-TITLE: Yield only for acknowledged terminal actions
-STATEMENT: On a successful update_goal, or at the end of a tool round with successful spawn_agent calls, the worker extension shall end prompting for the phase and prevent another provider call in that phase. The coordinator shall require pending intent and matching tool results to settle; a prose-only reply shall not suffice.
+TITLE: Yield on delegation and allow an answer after status
+STATEMENT: Only successful spawns shall yield after the complete tool round. A successful root status shall permit the final answer, not further tool execution. Recovery shall require the matching durable receipt and reuse the saved answer or request only the missing answer.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -169,8 +169,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-018
-TITLE: Validate reports and settle only from the root outcome
-STATEMENT: The workflow handler shall reject update_goal unless it contains an allowed outcome (complete, failed, or blocked) and a nonblank report. It shall preserve the report verbatim. Settlement shall reactivate a child's parent or, for a root result, map the outcome to completed, failed, or blocked in coordinator state.
+TITLE: Validate status separately from the report
+STATEMENT: The model interface shall accept only a standalone update_goal with status complete, failed or blocked from the goal owner. A normal assistant stop with nonblank text supplies the report; thinking, partial output and aborts shall not. Persist the outcome and retire outstanding descendants.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-013
@@ -472,8 +472,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-051
-TITLE: Count tool-only rounds and inject the configured progress check
-STATEMENT: The worker extension shall count qualifying assistant turns with tool calls and no non-whitespace model text, reset on model text, and inject the configured loop-check message when the count reaches 20 during active work. The counter shall reset after injection.
+TITLE: Do not count tool-only rounds
+STATEMENT: The extension shall inject no tool-count reminders at turn end or at the next phase.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-039
@@ -709,8 +709,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-074
-TITLE: Supply configured lifecycle context to the active agent
-STATEMENT: The host conversation shall consume one staged lifecycle input at phase start. For the first phase only it shall include configured first-reply guidance and tools. It shall inject saved child result data on return to a parent and include each configured lifecycle tool's result or failure in the lifecycle message.
+TITLE: Provide only the assignment and relevant events
+STATEMENT: The worker shall append a non-interactive notice, not inject a planning prompt or discovery calls. The spawn_agent schema shall describe only allowed agent_type choices and accept task_name and message. Child answers shall arrive as structured evidence.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -721,8 +721,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-075
-TITLE: Use a configured reminder for a clean nonterminal response
-STATEMENT: When a phase ends with a normal assistant stop without a pending terminal action, the host conversation shall send the configured final-answer reminder if present. It shall not send it after an acknowledged terminal action, an aborted RPC prompt, or a saved assistant error, abort, or length stop.
+TITLE: Continue only active root goals
+STATEMENT: On a clean stop without a status or outstanding children the goal owner shall get an objective, verification and blocker continuation. Child prose shall not trigger a continuation. Outstanding work instead parks the parent.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -1550,7 +1550,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-177
 TITLE: Validate, store, and echo the goal time bound on every intake path
-STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, NOC HTTP intake and the NOC CLI shall accept an optional goal time bound of 2h, 4h, 8h, or unbound and reject any other value before entering or dispatching to the coordinator. The coordinator store shall persist the bound with the request, defaulting an omitted bound to 8h, include it in retry-key identity and the durable submit receipt, and return it in acceptance and request status projections. HELM shall preselect Unbounded, submit that explicit choice instead of omitting the bound, and carry the choice into the saved retry, and HELM shall show the bound, the remaining budget, soft Wrap up, hard Wrap up and the remaining cancellation grace as applicable on each active managed run's row: that per-run display is NOC's own presentation, FLOOR's standalone home page keeps its own active-goal rendering and gains no time-bound display from it, and no FLOOR behaviour, route or protocol changes. The watched request shall identify time-bound cancellation separately from operator cancellation. The projection shall continue to distinguish whether expiry initiated the hard Wrap up.
+STATEMENT: HTTP intake, the local control socket and its CLI, the NOC module channel, NOC HTTP intake and the NOC CLI shall accept an optional goal time bound of 2h, 4h, 8h, or unbound and reject any other value before entering or dispatching to the coordinator. The coordinator store shall persist the bound with the request, defaulting an omitted bound to unbound, include it in retry-key identity and the durable submit receipt, and return it in acceptance and request status projections. HELM shall preselect Unbounded, submit that explicit choice instead of omitting the bound, and carry the choice into the saved retry, and HELM shall show the bound, the remaining budget, soft Wrap up, hard Wrap up and the remaining cancellation grace as applicable on each active managed run's row: that per-run display is NOC's own presentation, FLOOR's standalone home page keeps its own active-goal rendering and gains no time-bound display from it, and no FLOOR behaviour, route or protocol changes. The watched request shall identify time-bound cancellation separately from operator cancellation. The projection shall continue to distinguish whether expiry initiated the hard Wrap up.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-076
@@ -1685,7 +1685,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-192
 TITLE: Settle a child that never reports with a terminal report
-STATEMENT: A child that ends without an acknowledged submission — through a worker crash, an abort, or branch budget expiry — shall be settled with a terminal report delivered to its parent through the normal agent_returned path, reported with an outcome that distinguishes it from a submitted report. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
+STATEMENT: A child that ends without a usable final answer — through a worker crash, an abort, or branch budget expiry — shall be settled with a terminal report delivered to its parent through the normal agent_returned path, reported with an outcome that distinguishes it from a natural final answer. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-086
@@ -1702,8 +1702,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-194
-TITLE: Keep the child-return prompt slot and single-child result shape compatible
-STATEMENT: A checkpoint saved before per-child delivery shall remain compatible and shall resume without replay, and the configured spawnFinished lifecycle prompt slot shall continue to supply the child-return guidance for an agent_returned delivery. A delivery carrying exactly one report shall keep the flat single-child result shape, and a delivery carrying several reports shall keep the grouped shape.
+TITLE: Retain delivery shape, not lifecycle instructions
+STATEMENT: Recover older checkpoints without replay. An agent_returned event shall carry a flat single report or a grouped set of reports, without a configured return prompt.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-083

@@ -82,19 +82,19 @@ EVIDENCE: System scenario RF-SYST-008 and software verifications RF-SWT-FLOOR-02
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-012
-TITLE: Require acknowledged tool results to yield or finish a phase
+TITLE: Separate root goals from child tasks
 CATEGORY: Functional
-STATEMENT: Free-form text shall not settle a workflow assignment. A model response mixing update_goal with another tool call shall not execute the batch. Successful spawn_agent calls shall stage children without dispatch. Only after the entire tool round and durable acknowledgment of the pending results shall the parent yield and the children become runnable, with no intervening provider call by the parent. A cancelled round shall not launch staged children.
-VERIFICATION: Return a terminal call paired with a sentinel-writing tool and assert no sentinel or state transition. Return prose and assert no terminal outcome. Then return a valid standalone action and compare the call sequence to show that the next inference belongs to the child or resumed parent, or that the root phase ended.
-EVIDENCE: Host scenario RF-SYST-009 — tests/host-pi.mjs covers mixed update_goal, prose, and standalone spawn and completion; software verifications RF-SWT-FLOOR-028, RF-SWT-FLOOR-029, and RF-SWT-FLOOR-063 and tests/extension-workflow.test.mjs add component checks, with RF-SWT-FLOOR-063 pinning the configured final-answer reminder after a clean prose response. RF-SYST-019 verifies that staged children cannot dispatch during a mixed round, and that cancelling the round prevents dispatch.
+STATEMENT: FLOOR shall expose the allowed role descriptions in spawn_agent, not a discovery call. A spawn batch waits for durable receipts. Children shall finish with ordinary final answers without goal tools. Root prose alone shall not settle the request. Only a standalone acknowledged root status and its subsequent answer may close the goal.
+VERIFICATION: Exercise independent worker calculations on Gufo via NOC, verify distinct sessions and actual worker reports before the root status, and compare the final answer with the expected sum. Reject a mixed status batch offline.
+EVIDENCE: RF-SYST-009 (offline) and opt-in RF-SYST-046 (live Gufo; never run automatically).
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-013
-TITLE: Map root outcomes and preserve reports verbatim
+TITLE: Map root status and preserve final answers
 CATEGORY: Functional
-STATEMENT: update_goal shall accept only complete, failed, or blocked with a nonblank report and preserve accepted report text verbatim. A child's outcome shall return to its parent, not settle the request. The root's acknowledged outcome shall settle the request as completed, failed, or blocked respectively.
-VERIFICATION: Exercise all three child and root outcomes with reports containing Unicode and outer whitespace. Assert the child outcome returns to its parent while the request remains active, then assert the mapped root status and exact saved report. Verify invalid status and blank report cannot settle an assignment.
-EVIDENCE: Partial — tests/extension-workflow.test.mjs, tests/agent-tree.test.mjs, and tests/host-pi.mjs cover parts of the contract; add the full child and root outcome matrix.
+STATEMENT: The root shall set complete, failed or blocked using status alone. Persist its subsequent nonblank final text verbatim. A child answer shall return to its parent without settling the goal.
+VERIFICATION: Check exact Unicode and whitespace, interrupted or empty responses, all root outcomes, and restart before the final answer.
+EVIDENCE: tests/persistent-goal.test.mjs and tests/host-pi.mjs.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-021
@@ -170,11 +170,11 @@ EVIDENCE: Partial — tests/runtime-config.test.mjs and tests/inheritance.test.m
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-039
-TITLE: Prompt for a progress check after consecutive tool-only rounds
+TITLE: Leave productive tool sequences uninterrupted
 CATEGORY: Functional
-STATEMENT: During an active workflow phase, 20 consecutive model rounds with tool calls and no non-whitespace model text shall trigger the configured loop-check message. Model text shall reset the count, and injecting the loop check shall reset it for the next streak.
-VERIFICATION: Script 19 tool-only replies and assert no loop-check message, insert a reply containing text, and then script 20 more tool-only replies. Assert the next model context includes one loop check with the configured text. Continue for another full streak and assert exactly one more injection.
-EVIDENCE: Component — tests/tool-only-rounds.test.mjs exercises counter rules and software verification RF-SWT-FLOOR-061 pins the interval-20 streak, the reset on model text, and the post-injection reset; source/extensions/host-pi.ts injects the message. Add a provider-observed test of actual delivery.
+STATEMENT: FLOOR shall not issue a reminder based on the number of consecutive tool calls.
+VERIFICATION: Exercise 41 tool-only turns and check the next phase for unsolicited messages.
+EVIDENCE: RF-SWT-FLOOR-061 in tests/worker-tool-gating.test.mjs.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-043
@@ -236,7 +236,7 @@ EVIDENCE: tests/host-pi.mjs exercises queued and staged skips, rejection of new 
 UID: RF-SYS-076
 TITLE: Bound goal execution and escalate from warning to cancellation
 CATEGORY: Functional (execution control)
-STATEMENT: FLOOR shall accept an optional bound of two hours, four hours, eight hours, or unbound on every intake path. An omitted bound shall be stored and enforced as eight hours; any other value shall be rejected before creating a request. The stored bound shall participate in RF-SYS-004 retry identity and be reported through NOC. The execution budget shall count wall-clock time only when at least one prompted phase holds a provider seat, starting with the first prompted phase; parallel phases shall not increase the rate, and queue or seat waits shall not count. FLOOR shall inject the latest remaining budget at each active agent's next model decision boundary after every ten counted minutes, and on first start or resumption, without interrupting in-flight work or starting an extra turn. At thirty counted minutes remaining it shall issue advisory soft Wrap up: finish current work and avoid expanding its scope, without blocking delegation or skipping work. At expiry it shall invoke RF-SYS-075 hard Wrap up once unless already in progress. Fifteen wall-clock minutes after expiry, if the request remains nonterminal, FLOOR shall durably cancel the whole job, stop its workers and queued phases, and report time-bound cancellation without inventing an outcome or discarding already accepted reports. The grace deadline shall not pause for seat waits or restarts. Manual Wrap up alone shall not arm or extend a cutoff. Unbound and terminal requests shall not be escalated.
+STATEMENT: FLOOR shall accept an optional bound of two hours, four hours, eight hours, or unbound on every intake path. An omitted bound shall be stored as unbound; any other value shall be rejected before creating a request. The stored bound shall participate in RF-SYS-004 retry identity and be reported through NOC. The execution budget shall count wall-clock time only when at least one prompted phase holds a provider seat, starting with the first prompted phase; parallel phases shall not increase the rate, and queue or seat waits shall not count. FLOOR shall inject the latest remaining budget at each active agent's next model decision boundary after every ten counted minutes, and on first start or resumption, without interrupting in-flight work or starting an extra turn. At thirty counted minutes remaining it shall issue advisory soft Wrap up: finish current work and avoid expanding its scope, without blocking delegation or skipping work. At expiry it shall invoke RF-SYS-075 hard Wrap up once unless already in progress. Fifteen wall-clock minutes after expiry, if the request remains nonterminal, FLOOR shall durably cancel the whole job, stop its workers and queued phases, and report time-bound cancellation without inventing an outcome or discarding already accepted reports. The grace deadline shall not pause for seat waits or restarts. Manual Wrap up alone shall not arm or extend a cutoff. Unbound and terminal requests shall not be escalated.
 VERIFICATION: Submit each valid bound, omitted bound and invalid values, and retry with a changed bound. With a controllable clock and loopback provider, verify shared seat accounting, recurring notices, advisory warning, hard Wrap up and honest settlement before cutoff, and force cancellation at cutoff even when a worker fails to settle. Verify recovery before and after the grace deadline, no second hard Wrap up if one was already accepted, and no changes to terminal or unbound requests. Verify HELM distinguishes warning, grace countdown and time-bound cancellation.
 EVIDENCE: RF-SWT-FLOOR-122 and RF-SWT-FLOOR-123; the reusable hard Wrap up mechanism retains its RF-SYS-075 evidence.
 
@@ -292,7 +292,7 @@ EVIDENCE: RF-SWT-FLOOR-167 verifies undelivered report recovery and RF-SWT-FLOOR
 UID: RF-SYS-086
 TITLE: Settle a child that never reports
 CATEGORY: Non-functional (failure containment)
-STATEMENT: A child that ends without an acknowledged submission — through a worker crash, an abort, or branch budget expiry — shall still produce a terminal report for its parent, reported with an outcome that distinguishes it from a submitted report, so that a parent is never left waiting for a child that will never settle. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
+STATEMENT: A child that ends without a usable final answer — through a worker crash, an abort, or branch budget expiry — shall still produce a terminal report for its parent, reported with an outcome that distinguishes it from a natural final answer, so that a parent is never left waiting for a child that will never settle. Cancellation shall still abort queued and staged children and release the seats they hold, and shall not deliver a wake-up for work it cancelled.
 VERIFICATION: Expire a branch budget and crash a worker while its parent waits, and assert the parent receives one terminal report naming the failed child and can continue. Cancel a request with staged and queued children and assert no child reaches the provider, the seats are released, and no wake-up is delivered for the cancelled children.
 EVIDENCE: RF-SWT-FLOOR-168 covers real worker crashes and branch expiry; RF-SWT-FLOOR-068 checks cancellation during a staged round.
 

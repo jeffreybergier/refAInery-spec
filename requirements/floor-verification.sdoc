@@ -281,8 +281,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-029
-TITLE: Terminate the phase only on an acknowledged terminal action
-STATEMENT: Compare the terminate flag returned for delegation, goal submission and read-only workflow calls and assert only the two terminal actions end prompting for the phase. Assert settlement without a pending action, or with a mismatched tool result, is refused, and that a native phase answering with free-form prose forces a further provider call instead of settling the assignment.
+TITLE: Separate delegation handoff from goal status
+STATEMENT: Assert only spawn yields. Restart the loopback host after a recorded status but before its answer and verify the same session finishes without resubmission.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-017
@@ -290,8 +290,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-030
-TITLE: Check goal report validation and outcome settlement
-STATEMENT: Reject goal submissions whose outcome is outside complete, failed or blocked or whose report is blank, absent or not text, and assert a report with outer whitespace, a newline and supplementary characters is returned and stored verbatim. Assert settling a root result maps the outcome to completed, failed or blocked and clears the active agent, and that settling a child result completes the child and returns its parent to running with the saved report.
+TITLE: Verify independent status and report validation
+STATEMENT: Reject invalid statuses or inline reports. Verify the status receipt plus a final answer maps the request outcome, while an incomplete pair cannot settle.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-018
@@ -569,8 +569,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-061
-TITLE: Count tool-only rounds to the configured interval and reset on text or injection
-STATEMENT: Assert the loop-check interval constant is exactly 20 and a nonblank loop-check message is configured. Drive the counter with nineteen assistant turns carrying tool calls beside whitespace-only or thinking content, assert the check is not due, that the twentieth qualifying round makes it due, and that reporting the injection clears it so nineteen further rounds re-arm it. Assert any non-whitespace model text, including text beside tool calls, restarts the streak, while harness-authored turns, empty and thinking-only replies, and turns saved with error, aborted or length stops neither advance nor reset it.
+TITLE: No tool-loop injection
+STATEMENT: Run the extension hooks for 41 consecutive tool rounds. Fail on any unsolicited reminder during this streak or the following phase.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-051
@@ -578,8 +578,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-062
-TITLE: Embed lifecycle guidance, tool results and the child report in provider calls
-STATEMENT: Run a scripted host delegation in which a parent spawns a child that finishes with a distinctive report. Assert the first provider exchange carries the configured first-reply guidance together with the configured lifecycle tool's result, and that the parent's next exchange after the child settles carries the configured return-to-parent guidance, the child's verbatim saved report and the parent's own earlier tool history so the parent continues in its original session.
+TITLE: Expose roles and deliver child evidence
+STATEMENT: Inspect the native provider payload for the non-interactive notice, the available role in the spawn schema, no first-reply injection and no goal tools on the child. Check the returned report in the resumed parent context.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-074
@@ -587,8 +587,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-063
-TITLE: Send the final-answer reminder once for a clean prose response
-STATEMENT: In a scripted host run, answer the parent's phase with free-form prose at a normal stop and no pending terminal action, and assert the following provider call carries the configured final-answer reminder. Assert a subsequent valid standalone terminal action completes the run with no further provider call, proving the reminder is not sent again after an acknowledged terminal action.
+TITLE: Continue unsubmitted root turns only
+STATEMENT: In the host fixture let the child answer once. Return root prose without a status and verify a continuation before the standalone status and final answer.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-075
@@ -711,7 +711,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-007
 TITLE: Return to the parent session with the child's report
-STATEMENT: In tests/host-pi.mjs, run one native goal whose parent delegates to a child that finishes with a distinctive report. Assert the run produces two native Pi sessions, one per agent, each bound to the same request and run, that the parent is not re-run from scratch because its next provider exchange still carries its earlier tool history, and that same exchange carries the configured return-to-parent guidance and the child's exact saved report before the goal completes.
+STATEMENT: In tests/host-pi.mjs, run one native goal whose parent delegates to a child that finishes with a distinctive report. Assert the run produces two native Pi sessions, one per agent, each bound to the same request and run, that the parent is not re-run from scratch because its next provider exchange still carries its earlier tool history, and that same exchange carries the child's exact saved report before the goal completes.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -728,8 +728,8 @@ RELATIONS:
 
 [SYSTEM_TEST]
 UID: RF-SYST-009
-TITLE: Settle only on a standalone structured terminal action
-STATEMENT: In tests/host-pi.mjs one native run first returns a batch pairing a terminal goal submission with a shell command that would leave a sentinel file and asserts the sentinel is absent and no assignment settles. Then return free-form prose and assert the phase continues rather than finishing the request. Finally return a valid standalone terminal action and assert the acknowledged action, and not a further inference in that phase, advances the run to completion.
+TITLE: Verify native root and child completion
+STATEMENT: Pair update_goal with a sentinel-writing command and assert neither runs. Let a child finish with prose. Verify root prose continues, then a standalone status and subsequent answer settle the root.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -1383,7 +1383,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-122
 TITLE: Carry the goal time bound through intake, storage and projections
-STATEMENT: In tests/time-bound.test.mjs assert the coordinator stores an omitted bound as 8h, accepts only 2h, 4h, 8h and unbound, and raises a retry conflict when only the bound changes, and that upgrading a v3 database adds the column with the 8h default. In tests/web-requests.test.mjs assert HTTP intake rejects invalid bounds and forwards the selected one, acknowledging the stored value; tests/noc-hub-integration.test.mjs and tests/host-pi.mjs assert acceptance and request-state projections carry the bound. In NOC, tests/intake.test.mjs asserts forward-only validation of the four accepted values.
+STATEMENT: In tests/time-bound.test.mjs assert the coordinator stores an omitted bound as unbound, accepts only 2h, 4h, 8h and unbound, and raises a retry conflict when only the bound changes, and that upgrading a v3 database adds the column with the 8h default. In tests/web-requests.test.mjs assert HTTP intake rejects invalid bounds and forwards the selected one, acknowledging the stored value; tests/noc-hub-integration.test.mjs and tests/host-pi.mjs assert acceptance and request-state projections carry the bound. In NOC, tests/intake.test.mjs asserts forward-only validation of the four accepted values.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-177
@@ -1785,7 +1785,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-164
 TITLE: Resume a waiting parent when the first child settles
-STATEMENT: In tests/agent-tree.test.mjs spawn three children, let the first settle while the other two are still running, and assert the parent is resumed with an agent_returned input carrying the first child's saved report and the configured child-return guidance, and without the other two reports. Assert the parent can then delegate again, read its roster, or submit its own goal, and that submitting while siblings run does not hold the parent for them. In tests/host-pi.mjs assert over a loopback provider that the resumed parent continues in its original session with its earlier tool history.
+STATEMENT: In tests/agent-tree.test.mjs spawn three children, let the first settle while the other two are still running, and assert the parent is resumed with an agent_returned input carrying the first child's saved report, and without the other two reports. Assert the parent can then delegate again, read its roster, or submit its own goal, and that submitting while siblings run does not hold the parent for them. In tests/host-pi.mjs assert over a loopback provider that the resumed parent continues in its original session with its earlier tool history.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-188
@@ -1838,8 +1838,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-170
-TITLE: Keep the child-return prompt slot and single-child result shape compatible
-STATEMENT: In tests/host-pi.mjs assert that the configured spawnFinished slot provides the guidance when a parent receives agent_returned, and exercise single-child and coalesced deliveries. In tests/agent-tree.test.mjs settle a legacy checkpoint carrying the retired delivery flags without allocating a child again.
+TITLE: Return structured child evidence
+STATEMENT: Test single and coalesced deliveries without return guidance. Recover legacy checkpoints without duplicating children.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-194
@@ -1972,4 +1972,16 @@ STATEMENT: Start the real headless FLOOR process with an automatic Gufo policy a
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-089
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-046
+TITLE: Verify two independent Gufo workers and a grounded root answer in HELM
+STATEMENT: Only with explicit live authorization and idle local Gufo, submit the acceptance goal in scripts/gufo-goal.mjs through NOC as programmer. Require two distinct worker Pi sessions, one returning ALPHA 703 for 37 times 19, one BETA 943 for 41 times 23. Neither may call tools. Require the parent to receive each real answer once before its single status-only complete call, then provide ALPHA, BETA and TOTAL 1646 in a separate final answer. Verify unbound intake, Gufo provenance, stored completion and the visible goal. A correct sum alone is insufficient. Retain the request ID for read-only re-verification. Do not automatically cancel or resubmit on observer timeout.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-012
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-013
   ROLE: Verifies
