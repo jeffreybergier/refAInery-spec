@@ -20,7 +20,8 @@ class IntegrationSnapshot(unittest.TestCase):
         self.config = json.loads((ROOT / 'components.json').read_text())['INTEGRATION']
         self.source = self.root / 'scripts/test-mess-send.mjs'
         self.source.parent.mkdir()
-        self.source.write_text('fixture')
+        for name in self.config['test_files']:
+            (self.root / name).write_text(name)
         self.dest = self.root / 'stage'
 
     def test_only_named_tests_are_staged_and_fingerprinted(self):
@@ -29,7 +30,11 @@ class IntegrationSnapshot(unittest.TestCase):
         self.assertIsNone(result['head'])
         self.assertIsNone(result['dirty'])
         self.assertEqual(result['production_files'], [])
-        self.assertEqual(list(self.dest.rglob('*.mjs')), [self.dest / 'scripts/test-mess-send.mjs'])
+        staged = sorted(str(path.relative_to(self.dest)) for path in self.dest.rglob('*.mjs'))
+        self.assertEqual(staged, sorted(self.config['test_files']))
+        self.assertIn('scripts/test-mess-send.mjs', staged)
+        self.assertIn('scripts/test-document-read.mjs', staged)
+        self.assertIn('scripts/test-mail-documents.mjs', staged)
         self.source.write_text('changed')
         self.assertNotEqual(result['snapshot_sha256'], snapshot(self.root, self.config, self.dest)['snapshot_sha256'])
 

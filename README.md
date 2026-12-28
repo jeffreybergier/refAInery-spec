@@ -10,9 +10,9 @@ the common body format, HELM reader and module conversion requirements. The [wir
 and storage contract](requirements/document-wire-v1.md), [software refinements](requirements/document-software.sdoc)
 and [synthetic fixtures](fixtures/document-read/README.md) are the shared handoff.
 The [system acceptance cases](requirements/document-acceptance.sdoc) and [software
-checks](requirements/document-verification.sdoc) cover the 38 document requirements
-and the revised Mail cutover. The [trace audit](requirements/document-trace-audit.md)
-distinguishes missing markers, partial evidence and unverified behavior.
+checks](requirements/document-verification.sdoc) trace 39 chains: 38 document
+requirements and the revised Mail cutover. The [trace audit](requirements/document-trace-audit.md)
+distinguishes source links, partial executable evidence and unverified behavior.
 
 [`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
 [`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe
@@ -208,7 +208,10 @@ including tracked tests, into a temporary snapshot. Document reading requires si
 revisions containing the corresponding registered tests. HELM stages first-party C
 and Objective-C from its platform and shared production roots, keeps tests explicit,
 and excludes vendored dependencies. The `INTEGRATION` component
-opts into `unversioned_tests` for `scripts/test-mess-send.mjs` in the parent.
+opts into `unversioned_tests` for the explicitly registered umbrella tests in
+`../scripts/`. From the umbrella, run `scripts/test-all.mjs --with-spec --with-host`
+or `node --test scripts/test-document-read.mjs scripts/test-mess-send.mjs` for
+just the assembled NOC/producer acceptance slices. Those slices don't run HELM.
 This mode stages only explicitly named regular files, never scans the directory,
 and rejects production roots, missing tests, symlinks and paths outside it.
 The check publishes:

@@ -113,7 +113,11 @@
     "unversioned_tests": true,
     "production_roots": [],
     "extensions": [".mjs"],
-    "test_files": ["scripts/test-mess-send.mjs"]
+    "test_files": [
+      "scripts/test-document-read.mjs",
+      "scripts/test-mail-documents.mjs",
+      "scripts/test-mess-send.mjs"
+    ]
   },
   "HELM": {
     "checkout": "../refAInery-helm",

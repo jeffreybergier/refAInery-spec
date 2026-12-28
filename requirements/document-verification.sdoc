@@ -37,7 +37,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-002
 TITLE: Preserve declared source semantics
 STATEMENT: Use sources.json to compare LF normalization, literal escapes, long fences, and authorized authored bytes before and after projection.
-EVIDENCE: No dedicated marker; producer assertions exist.
+EVIDENCE: FLOOR and REC executable source markers cover authored/literal semantics and normalization; assembled FLOOR and MESS cover selected wire values without proving client copy.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-002
@@ -47,7 +47,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-003
 TITLE: Read the full profile without interpreting HTML
 STATEMENT: Parse common.json and malformed delimiters; assert semantic kinds, exact copy strings, bare links and inert HTML text.
-EVIDENCE: No dedicated marker; shared HELM parser assertions exist.
+EVIDENCE: HELM shared parser/flow markers resolve; Chromium acceptance exercises selected reference interactions, not the complete native profile.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-003
@@ -57,7 +57,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-004
 TITLE: Preserve HTML reading order and data relationships
 STATEMENT: Convert sources.json at MESS and REC; assert Tea and 500 are separate cells, merged headers remain labels, breaks and literal backticks survive.
-EVIDENCE: No dedicated marker; both producer suites assert conversion.
+EVIDENCE: MESS and REC conversion checks are linked. Protected NOC with registered producers also asserts structural output; device-side visual order is separate.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-004
@@ -67,7 +67,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-005
 TITLE: Reject active content at both boundaries
 STATEMENT: Check producer tree filtering and independently exercise forged targets in HELM; observe resource and action calls as well as output.
-EVIDENCE: Partial: marker in HELM store test covers denied scope, invalid data and asset binding, not the whole render or producer trust boundary.
+EVIDENCE: Producer filtering and HELM URL/cache checks are linked. This is not end-to-end network, local-file or mutation capture for every client.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-005
@@ -77,7 +77,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-006
 TITLE: Relay exact scoped values through NOC
 STATEMENT: Replay wire.json with registered peers, invalid selectors and a PAT change during a request; check HELM owner isolation on equal IDs.
-EVIDENCE: Partial: NOC HTTP/selector fixture and HELM store; no assembled profile-switch proof.
+EVIDENCE: NOC HTTP and HELM scope tests are linked. The assembled MESS test additionally checks revocation during a real response; it does not switch HELM profiles.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-006
@@ -87,7 +87,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-007
 TITLE: Recover a long interrupted document
 STATEMENT: Use transfer.json plus duplicate, reordered, corrupt and changed-revision pages; verify scalar-aligned offsets, independent JSON bound, digest and commit only on completion.
-EVIDENCE: Partial: NOC relay and HELM assembly; producer transfer assertions also exist without a shared test marker.
+EVIDENCE: NOC/FLOOR/MESS/REC transport and HELM assembly checks are linked; byte-offset recovery is also exercised over registered MESS through NOC.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-007
@@ -97,7 +97,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-008
 TITLE: Upgrade a populated offline library
 STATEMENT: Seed old rows and cursor/write state; compare failed and successful atomic refresh and ensure neither refresh replays a write.
-EVIDENCE: Partial: HELM cache test verifies stale fallback, committed body and draft; REC separately checks legacy SQLite state.
+EVIDENCE: HELM checks stale fallback, committed body and draft; REC v0 SQLite retention is linked and independently exercised through NOC.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-008
@@ -107,7 +107,7 @@ RELATIONS:
 UID: RF-SW-TEST-DOC-009
 TITLE: Keep authoring and review literal
 STATEMENT: Exercise editor projection and outbound payload, including plain quote production without Markdown escapes.
-EVIDENCE: Partial: HELM store checks literal preview and draft retention, not composer/review or send payload.
+EVIDENCE: HELM store checks literal preview and retained draft; assembled MESS checks exact forward-review and queue bytes, not actual editor/copy behavior.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-DOC-009
@@ -147,7 +147,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-004
 TITLE: Display nested lists, quotes and inert tasks
 STATEMENT: Assert ordinal, quote ancestry, hanging layout, indentation bound and task state; capture any attempted write.
-EVIDENCE: Partial: C checks ordinal, quote level and task states, not an assembled gesture or write log.
+EVIDENCE: Shared C checks nesting/ordinals/tasks; Chromium system cases separately exercise inert task indicators, not native touch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-004
@@ -157,7 +157,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-005
 TITLE: Read and pan exact code
 STATEMENT: Check monospaced layout, literal tab/space/LF clipboard bytes, independent pan offsets and vertical scrolling.
-EVIDENCE: Partial: C layout and SDL render-loop checks; no target glyph/gesture proof.
+EVIDENCE: Shared layout and SDL checks; Chromium interaction tests separately verify pan and exact copy.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-005
@@ -167,7 +167,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-006
 TITLE: Reach all columns without widening the pane
 STATEMENT: Assert tab/LF serialization, independent horizontal offset and vertical gesture routing without shifting another block.
-EVIDENCE: Partial: C table and render-loop checks; no device comparison.
+EVIDENCE: Shared table and render-loop checks; Chromium exercises independent table pan without establishing device parity.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-006
@@ -187,7 +187,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-008
 TITLE: Copy one complete block
 STATEMENT: Compare fixture clipboard bytes including hidden-by-wrap text, tabs and LFs, no nested item leak and no synthetic final LF.
-EVIDENCE: Partial: C serialization and SDL gesture checks; no permission-denied platform result.
+EVIDENCE: Shared serialization and SDL gestures; Chromium separately asserts clipboard-denied feedback through the instrumented platform seam.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-008
@@ -207,7 +207,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-010
 TITLE: Open only deliberately activated safe links
 STATEMENT: Check URL validation plus gesture-to-host activation, including scheme-relative and percent escape cases.
-EVIDENCE: Partial: shared C and SDL tests; host navigation privacy needs platform verification.
+EVIDENCE: Shared C/SDL URL policy checks; Chromium also records safe navigation arguments, not native referrer behavior.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-010
@@ -217,7 +217,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-011
 TITLE: Show only owner-authorized illustrations
 STATEMENT: Use matching item/ref and structured event parts; reject external and forged references before cache lookup or network.
-EVIDENCE: Partial: C parser, REC view and SDL tests; assembled proxy/revocation and platform coverage incomplete.
+EVIDENCE: Shared C parser, REC view and SDL tests; Chromium separately exercises scoped REC illustrations and revocation; full ownership/platform coverage remains open.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-011
@@ -237,7 +237,7 @@ RELATIONS:
 UID: RF-SW-TEST-HELM-DOC-013
 TITLE: Stay usable under document limits
 STATEMENT: Check 2 MiB and cap-plus-one, 65 nested quotes, long tables and recovery; measure viewport cache budgets separately.
-EVIDENCE: Partial: C parser size, depth, invalid text and recovery tests; no device budgets or profiling result.
+EVIDENCE: Shared parser size/depth/invalid-input recovery; Chromium adds large document recovery. No physical-device budget result.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-DOC-013
@@ -257,7 +257,7 @@ RELATIONS:
 UID: RF-SW-TEST-MESS-DOC-002
 TITLE: Read the same mail revision by every route
 STATEMENT: Compare read/thread/sync/content revisions and rejection paths, including revalidation and same IDs under another owner.
-EVIDENCE: Partial: MESS route fixture; real HELM offline/cloud behavior not established.
+EVIDENCE: Registered MESS and NOC and scoped HELM store tests are linked; consolidated client offline behavior remains open.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MESS-DOC-002
@@ -297,7 +297,7 @@ RELATIONS:
 UID: RF-SW-TEST-MESS-DOC-006
 TITLE: Preserve rich parts and remove stale redactions
 STATEMENT: Assert ordered equal artwork, valid-target fallback suppression, current edits and no resurrection on replay.
-EVIDENCE: Partial: MESS projection fixture; route-level edit/redaction test markers need correction/addition.
+EVIDENCE: MESS projection, registered-peer and route-level edit/redaction tests are linked. The Chromium UI path is not covered by those producer assertions.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MESS-DOC-006
@@ -307,7 +307,7 @@ RELATIONS:
 UID: RF-SW-TEST-MESS-DOC-007
 TITLE: Review and queue readable outgoing quote text
 STATEMENT: Compare exact outbound quote bytes and review result; cancel or replay and check no extra send.
-EVIDENCE: Partial: MESS HTML-only forward asserts literal input and single reviewed queue, not plain reply or platform UI.
+EVIDENCE: MESS and the assembled NOC route verify an HTML-only forward and literal author bytes through reviewed queue. Native UI and the plain-reply quote are separate.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MESS-DOC-007
@@ -317,7 +317,7 @@ RELATIONS:
 UID: RF-SW-TEST-REC-DOC-001
 TITLE: Prefer full article then summary then link
 STATEMENT: Assert chosen source variant, explicit base resolution, exact literal serialization and no article request.
-EVIDENCE: Partial: REC fixture/peer checks; no assembled reader coverage.
+EVIDENCE: REC fixture and registered peer links resolve. The assembled NOC suite covers collection preferences and exact output, not an interactive reader.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-DOC-001
@@ -327,7 +327,7 @@ RELATIONS:
 UID: RF-SW-TEST-REC-DOC-002
 TITLE: Keep REC asset and article revisions scoped
 STATEMENT: Check ordered prose and table boundaries, asset declarations and authorization before any proxy lookup.
-EVIDENCE: Partial: REC fixture/peer checks; not end-to-end HELM image loading.
+EVIDENCE: REC fixture and peer checks plus separate Chromium synthetic proxy exercise. No production download against a real public provider.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-DOC-002
@@ -337,7 +337,7 @@ RELATIONS:
 UID: RF-SW-TEST-REC-DOC-003
 TITLE: Keep identity and state across conversion changes
 STATEMENT: Seed legacy SQLite and validators; re-ingest old identity inputs, assert unchanged receipts/cursor and bounded refresh.
-EVIDENCE: Partial: REC warm-store and fallback-ID cases; no assembled offline reading run.
+EVIDENCE: REC warm-store and fallback-ID cases; the warm v0 library is also read after restart/regeneration through NOC. No HELM offline reading run in the assembled gate.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-DOC-003
@@ -347,7 +347,7 @@ RELATIONS:
 UID: RF-SW-TEST-REC-DOC-004
 TITLE: Read descriptions without playback when a catalog exists
 STATEMENT: Assert absent-catalog behavior now; when available, assert rf-md-1 literal descriptions and unchanged media action boundaries.
-EVIDENCE: Conditional: REC peer checks only the absent-catalog branch.
+EVIDENCE: REC checks supplied offline description projection and the absent-catalog registered peer. No implementation of catalog-backed description discovery or UI is claimed.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-DOC-004
@@ -397,7 +397,7 @@ RELATIONS:
 UID: RF-SW-TEST-FLOOR-DOC-005
 TITLE: Keep FLOOR body images and actions inert
 STATEMENT: Assert no declared prose assets or authority and reject wrong projected locators while retaining placeholders.
-EVIDENCE: Partial: FLOOR producer and integration tests; no assembled action/network observation.
+EVIDENCE: FLOOR checks that no document asset/action is granted; the assembled test adds protected NOC reads. No client network capture or render-side acceptance here.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-DOC-005
@@ -407,7 +407,7 @@ RELATIONS:
 UID: RF-SW-TEST-MAIL-DOC-001
 TITLE: Verify revised mail cutover across HELM, NOC and MESS
 STATEMENT: Compare one scoped revision across all V1 routes, no raw/HTML referral, byte continuation and denial behavior, separate attachment bytes and durable HELM cache without resetting drafts or read state.
-EVIDENCE: Component assertions exist in MESS, NOC and HELM; no single assembled cutover or device result.
+EVIDENCE: MESS, NOC and HELM software tests link canonical mail routes and the scoped worker/store. The assembled backend checks Mail cutover and review/queue, not combined warm client/device acceptance.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MAIL-DOC-001
