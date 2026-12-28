@@ -57,7 +57,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-REC-001
 TITLE: Start a private module
-STATEMENT: Use temporary config, private keys and a disposable v2 socket. Verify registration before calls, missing-configuration state and OPML reload in the service process.
+STATEMENT: Use temporary config, private keys and a disposable v2 socket. Launch from outside the checkout root. Verify that missing and absolute roots fail without creating state, and that checkout-relative roots permit registration before calls, missing-OPML setup and reload in the service process.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-001

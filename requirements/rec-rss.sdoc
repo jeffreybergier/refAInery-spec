@@ -54,7 +54,7 @@ VERIFICATION: Give iOS and WASM different credentials for the same fixture and i
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-REC-001
 TITLE: Operate as an independent module
-STATEMENT: REC shall own private SQLite state, accept the existing refAInery config and state directory overrides, and authenticate as rec with a distinct private key over the existing refainery.module.v2 hub. It shall expose no client listener or shared database. Losing NOC shall not interrupt scheduled collection. Reconnecting shall make committed changes available without relying on transient notifications.
+STATEMENT: REC shall own private SQLite state, resolve REFAINERY_CONFIG_DIR and REFAINERY_STATE_DIR relative to the REC checkout regardless of launch directory, reject missing or absolute roots before accessing data, and authenticate as rec with a distinct private key over the existing refainery.module.v2 hub. It shall expose no client listener or shared database. Losing NOC shall not interrupt scheduled collection. Reconnecting shall make committed changes available without relying on transient notifications.
 VERIFICATION: Run with temporary directories and an isolated hub. Reject invalid credentials and incompatible versions. Disconnect NOC during collection, restart both peers, and verify retained items and healthy unrelated modules without cross-module route grants.
 RELATIONS:
 - TYPE: Parent
