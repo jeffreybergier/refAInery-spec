@@ -226,6 +226,15 @@ RELATIONS:
   ROLE: Verifies
 
 [SOFTWARE_TEST]
+UID: RF-SWT-HELM-010
+TITLE: Verify consistent list cell geometry and states
+STATEMENT: Exercise shared list rows on a compact viewport and across adjacent panes. Check title and subtitle alignment and sizes, separate sender and date, disclosure versus command, unread indicators and selection as the destination changes. Compare REC collection counts and dividers, article read markers, service and status labels, agent and pack selection and choice hit boxes. Check both themes and preserve scroll and navigation behavior.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-019
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
 UID: RF-SWT-HELM-008
 TITLE: Report global synchronization health
 STATEMENT: Check aggregation across list, history, Mail, worker and outbox states, including recovery. Exercise the single header control in multi-pane mode, dialog input isolation, last success recording, refresh and dismissal without changing the underlying navigation. Use isolated NOC fixtures for offline and partial failure.

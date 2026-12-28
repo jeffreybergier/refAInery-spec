@@ -234,6 +234,15 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-019
+TITLE: Share three list cell styles across HELM
+STATEMENT: Both HELM clients shall use Standard (one centered line), Subtitle (title and description), and Summary (two lines with independent right-aligned metadata) for MESS, FLOOR and REC lists. Use Standard for mailboxes, collections, ordinary feeds, choices and actions, Subtitle for workspaces, accounts, failed feeds, articles, agents and pack lists, and Summary for chats, mail envelopes and sessions. Rows shall be 60 logical units high with 16-unit margins, a 36-unit image slot when present and text starting at 64 with an image. Reserve space for disclosure, checkmark, counts and metadata without overlapping text. Present mail dates separately from senders. Keep title size at 17 and subtitle size at 14; distinguish unread by weight, tint, stripe and dot in both themes. Mark the selected parent by destination identity without changing read state. Commands shall not show disclosure. Preserve section dividers, service, failure and outbox indicators, viewport anchoring and whole-row input. Compact popovers may reduce height to fit. Home artwork, rich timelines, document readers, dashboards, grids and action sheets retain dedicated layouts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-017
 TITLE: Surface MESS send status and retry the same operation
 STATEMENT: HELM shall surface the durable outbox state of MESS sends on the conversation's entries — queued, sending, outcome unknown, sent and failed — preserving the canonical receipt states, and shall never present a local pending state as provider delivery. A failed send shall carry a retry affordance that re-queues the same committed operation for the worker's status lookup before any re-dispatch: retry shall never create a second operation, never rewrite the persisted operation identity or payload, and shall dispatch again only when the lookup shows the send never landed. An interrupted or uncertain outcome shall remain outcome unknown until reliable evidence resolves it. Conversation list rows shall carry at most one bounded outbox marker — the most urgent unreconciled send state within a recent window, projected from committed state — and accepted sends shall carry no marker.
