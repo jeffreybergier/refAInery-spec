@@ -113,7 +113,8 @@
       "source/tests/listview_test.c",
       "source/tests/noc_transport_test.c",
       "source/tests/noc_sync_test.c",
-      "source/tests/system/scenarios.mjs"
+      "source/tests/system/scenarios.mjs",
+      "source/tests/system/scroll.test.mjs"
     ]
   }
 }

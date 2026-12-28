@@ -234,6 +234,15 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-020
+TITLE: Scroll prepared lists without waiting on storage
+STATEMENT: Connected HELM shall draw list cells without SQL or network operations. Ordinary MESS conversation, Mail, FLOOR and REC list scrolling shall not synchronously fetch database windows, sort lists or aggregate unread counts on the UI thread. Project MESS outbox metadata with its rows and refresh after committed changes. Reuse prepared REC source counts across scrolling, prefetch bounded windows before exhausting either edge, and use indexed stamp and identity cursors for adjacent article windows. Random access may seek by offset off the UI thread. Discard stale results on navigation or scope changes; do not retarget input, lose the reading anchor, or treat a cache miss as an empty list. Defer nonessential model rebuilds during dragging and momentum. Keep pending work and memory bounded independently of article history. Target 60 Hz (p95 interval at most 16.67 ms and p99 at most 33.33 ms) during continuous scrolling on a 60 Hz target; report hardware, measurement overhead and misses separately from structural guarantees. Emulator or desktop timing does not establish physical phone performance.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-019
 TITLE: Share three list cell styles across HELM
 STATEMENT: Both HELM clients shall use Standard (one centered line), Subtitle (title and description), and Summary (two lines with independent right-aligned metadata) for MESS, FLOOR and REC lists. Use Standard for mailboxes, collections, ordinary feeds, choices and actions, Subtitle for workspaces, accounts, failed feeds, articles, agents and pack lists, and Summary for chats, mail envelopes and sessions. Rows shall be 60 logical units high with 16-unit margins, a 36-unit image slot when present and text starting at 64 with an image. Reserve space for disclosure, checkmark, counts and metadata without overlapping text. Present mail dates separately from senders. Keep title size at 17 and subtitle size at 14; distinguish unread by weight, tint, stripe and dot in both themes. Mark the selected parent by destination identity without changing read state. Commands shall not show disclosure. Preserve section dividers, service, failure and outbox indicators, viewport anchoring and whole-row input. Compact popovers may reduce height to fit. Home artwork, rich timelines, document readers, dashboards, grids and action sheets retain dedicated layouts.

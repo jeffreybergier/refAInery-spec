@@ -226,6 +226,15 @@ RELATIONS:
   ROLE: Verifies
 
 [SOFTWARE_TEST]
+UID: RF-SWT-HELM-011
+TITLE: Measure connected list scrolling independently of hardware speed
+STATEMENT: Exercise the connected client with synthetic module data through NOC. Traverse MESS, Mail, FLOOR, REC sources and REC articles in both directions, crossing window boundaries. Record UI-thread SQLite statements during row preparation and drawing, texture misses, frame work and presentation intervals. Check that visible content follows the scroll, stale results cannot replace another scope and scrolling does not repeat unread aggregation. Compare to a synthetic native journey; record the test target and do not extrapolate timings to physical phones.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
 UID: RF-SWT-HELM-010
 TITLE: Verify consistent list cell geometry and states
 STATEMENT: Exercise shared list rows on a compact viewport and across adjacent panes. Check title and subtitle alignment and sizes, separate sender and date, disclosure versus command, unread indicators and selection as the destination changes. Compare REC collection counts and dividers, article read markers, service and status labels, agent and pack selection and choice hit boxes. Check both themes and preserve scroll and navigation behavior.
