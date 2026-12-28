@@ -137,7 +137,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-NOC-010
 TITLE: Refuse an absent or unknown PAT on every protected surface and end revoked streams
-STATEMENT: In tests/session-feed.test.mjs assert that the session pages, the session assets, the session list, the browser event surface and the sync surface each answer 401 for an absent credential and for an unknown one before any content or operation, that a credential carried in the sync cursor parameter is refused as 401 rather than treated as a cursor, then authenticate one client through the login route and assert that revoking its token in the same snapshot ends its open browser stream and refuses its next list while a second PAT keeps seeing the same user state.
+STATEMENT: In tests/session-feed.test.mjs assert that the root document, its bootstrap script, the session list, the browser event surface and the sync surface each answer 401 for an absent credential and for an unknown one before any content or operation, that a credential carried in the sync cursor parameter is refused as 401 rather than treated as a cursor, then authenticate one client through the login route and assert that revoking its token in the same snapshot ends its open browser stream and refuses its next list while a second PAT keeps seeing the same user state.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-002
@@ -382,8 +382,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-NOC-019
-TITLE: Relay thinking overrides and render per-kind Goal Desk choices
-STATEMENT: In tests/intake.test.mjs assert NOC intake accepts a valid kind-to-level map, relays it to FLOOR unchanged, and rejects malformed maps with 400 before dispatch. In tests/desk.test.mjs assert the Goal Desk renders one dropdown per agent kind reachable from the selected root in catalog order, preselects configured, model-default, or medium-when-offered levels, retains operator choices across refreshes and root switches, submits the choices as the override map, and restores them for a submit retry after a lost response.
+TITLE: Relay per-kind thinking overrides
+STATEMENT: In tests/intake.test.mjs assert NOC intake accepts a valid kind-to-level map, relays it to FLOOR unchanged, and rejects malformed maps with 400 before dispatch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-016
@@ -401,7 +401,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-NOC-021
 TITLE: Serve only declared routes on both web listeners and never expose application files
-STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both the PAT-free local listener and the PAT-protected listener and assert that an unknown API path, source-tree paths, traversal and percent-encoded traversal paths, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route and asset still answer 200 on the same listener, and that only the defined route reaches the hub for all the refused paths. In-process software test only: the hub is a recording stub rather than an assembled FLOOR.
+STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both the PAT-free local listener and the PAT-protected listener and assert that an unknown API path, source-tree paths, traversal and percent-encoded traversal paths, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route still answers 200 on the same listener, and that only the defined route reaches the hub for all the refused paths. In-process software test only: the hub is a recording stub rather than an assembled FLOOR.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-018
@@ -414,27 +414,6 @@ STATEMENT: In tests/surface-guards.test.mjs, over raw WebSocket peers on NOC's r
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-013
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-024
-TITLE: Render the toolbar run status once and track it from the live state
-STATEMENT: In tests/browser-detail.test.mjs, load the real session-view scripts against the DOM stub and assert that the bottom toolbar renders the viewed run's state as one colour-coded chip: that a running, starting, completed, failed, blocked or cancelled run each takes its outcome class and its label from the shared status vocabulary, that a cancelRequested run reads Cancelling rather than the status it cancels from, that only an active and non-cancelling run pulses, that a settled run replaces the chip once while an unchanged status re-renders nothing, and that regular Pi sessions show Idle, Running or a single Failed chip with the reason for an abort, length limit or error. Assert the managed waiting chip reads Waiting and gives the subagent detail in its explanation, and that explanations open by pointer, keyboard focus and tap and dismiss on Escape. The same pass asserts the header states none of it — no capitalized status span and no run wording, cancelling included — while keeping the agent id, the modified time, the read receipt and the working directory. PARTIAL evidence: the DOM stub carries no layout and no assistive technology, so the chip's real-browser rendering, the pinned non-obscuring toolbar and the 375 CSS pixel viewport are not verified here, and the tooltip's visual placement is not verified here; the relocated controls keep their evidence under RF-SWT-FLOOR-174.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-020
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-025
-TITLE: Drive both deliveries from the one toolbar composer and keep its controls operable
-STATEMENT: In tests/browser-detail.test.mjs, load the real session-view scripts against the DOM stub and assert that the toolbar carries exactly one message box — an ordinary Pi session shows the follow-up form and hides the steering form, a running managed agent the reverse — that an empty box is not sendable, that the submit control locks while a reply is in flight, that the follow-up posts to the existing prompt route carrying its request-integrity header and the cleared box, and that a steering instruction posts to the existing per-agent route under an operation id a lost reply saves and replays byte-for-byte until it is accepted. The same pass asserts compact View reveals all settings and wide mode puts tier, order and branch selection inline without an Advanced menu, that View closes on Escape with focus returned to its trigger and dismisses when focus or a press moves outside, that resizing preserves drafts, selections and focus without reloading, that tier, order and branch still drive the request filters and URL, and that the former override parameters no longer affect the browser view, that the toolbar measures its own height into --session-toolbar-height on load, on resize and through its ResizeObserver, and that the page markup keeps every relocated control exactly once, wires the toggle with aria-expanded and aria-controls, and keeps the composer forms out of the view popover. PARTIAL evidence: the DOM stub has no layout, so the pinned, non-obscuring toolbar and the 375 CSS pixel viewport of RF-SYS-041 are not verified here and still need a real-browser check, and keyboard and assistive-technology operation is asserted only through the ARIA state and focus calls the scripts make; the routes it drives are verified under RF-SWT-NOC-005 and RF-SWT-FLOOR-174.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-021
-  ROLE: Verifies
-- TYPE: Parent
-  VALUE: RF-SW-NOC-022
   ROLE: Verifies
 
 [SYSTEM_TEST]
@@ -458,46 +437,19 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-040
 TITLE: Serve only the defined routes and never expose application files on either listener (partial)
-STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both of NOC's real web listeners and assert that an unknown API path, source-tree paths, plain and percent-encoded traversal paths, a public-directory script, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route and asset still answer 200 on the same listener, and that only the defined route reached the module hub for all the refused paths. PARTIAL evidence: NOC's tree holds no retired dashboard or private fixture file to request, so the obligation's "prior dashboards or fixture data" clause is exercised only as source-tree, dependency-manifest and traversal paths, and the listener is served in-process against a stub hub rather than in an assembled deployment.
+STATEMENT: In tests/surface-guards.test.mjs send raw, un-normalized requests against both of NOC's real web listeners and assert that an unknown API path, source-tree paths, plain and percent-encoded traversal paths, a public-directory script, a dependency manifest and an unknown session identifier each answer 404 with the fixed not-found body and leak no application or dependency content, that DELETE on a defined route, a POST probe and a HEAD probe of an undefined route are all 404, that the defined API route still answers 200 on the same listener, and that only the defined route reached the module hub for all the refused paths. PARTIAL evidence: NOC's tree holds no retired dashboard or private fixture file to request, so the obligation's "prior dashboards or fixture data" clause is exercised only as source-tree, dependency-manifest and traversal paths, and the listener is served in-process against a stub hub rather than in an assembled deployment.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-042
   ROLE: Verifies
 
 [SYSTEM_TEST]
-UID: RF-SYST-041
-TITLE: Baseline the legacy NOC session-view toolbar (not HELM verification)
-STATEMENT: In tests/browser-detail.test.mjs load NOC's real session-view scripts and page markup and assert that the bottom toolbar renders the viewed run's state as one colour-coded chip drawn from the shared status vocabulary — including Waiting for a managed agent waiting on subagents, Cancelling for a run whose cancellation was requested, and Idle, Running or Failed for a regular Pi reply — that only an active, non-cancelling run pulses, that a settled outcome replaces the chip once while an unchanged status re-renders nothing, and that the page header states none of it while keeping the agent identifier, the modified time, the read receipt and the working directory. Assert the toolbar carries exactly one message box per session kind, that an empty box is not sendable and the submit control locks while a reply is in flight, that the follow-up posts to the existing prompt route with its request-integrity header and clears the box, and that a steering instruction posts to the existing per-agent route under an operation identifier a lost reply saves and replays byte-for-byte until it is accepted. Assert the tier, order and override controls sit behind one settings toggle that closes on Escape with focus returned to the button and on a press outside the view cluster but not inside it while still driving the request filters and the URL, that the toolbar measures its own height into the reserved page-space custom property on load, on resize and through its resize observer, and that the page markup keeps every relocated control exactly once inside the toolbar with the composer forms outside the settings popover and the toggle wired with aria-expanded and aria-controls. PARTIAL evidence: the DOM stub carries no layout and no assistive technology, so the obligation's pinned, non-obscuring toolbar, the space the page really reserves for it, its usability at a 375 CSS pixel viewport under RF-SYS-041 and keyboard and assistive-technology operation are asserted only through the measured-height custom property, the markup containment and the ARIA state and focus calls the scripts make; no real browser renders the page.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-090
-  ROLE: Baseline
-
-[SYSTEM_TEST]
 UID: RF-SYST-042
 TITLE: Host the web and CLI service endpoints and keep the module listener off the client surface (partial)
-STATEMENT: In tests/intake.test.mjs start NOC's own web surface on one module hub and assert that NOC hosts both client interfaces there: the PAT-free loopback listener serves goal intake, the active-goal list, one request's status row and a durable state read without a credential and relays every read to its own FLOOR module method, the PAT-protected listener answers the same reads 401 with a Bearer challenge and dispatches nothing, and a request identifier outside the route grammar is refused 404 without reaching FLOOR. Run the real CLI process against NOC's Unix-socket control endpoint and assert that it reads a PAT file and reaches the module hub's status and a durable cancellation result. In tests/floor-hub.test.mjs assert that NOC's internal module listener is not a client surface: /, /api/status, /api/requests, /sessions and /modules/floor each answer 404 there. PARTIAL evidence: the test does not exercise an assembled deployment, HELM bundle hosting, or the absence of legacy application views after cutover.
+STATEMENT: In tests/intake.test.mjs start NOC's own web surface on one module hub and assert that NOC hosts both client interfaces there: the PAT-free loopback listener serves goal intake, the active-goal list, one request's status row and a durable state read without a credential and relays every read to its own FLOOR module method, the PAT-protected listener answers the same reads 401 with a Bearer challenge and dispatches nothing, and a request identifier outside the route grammar is refused 404 without reaching FLOOR. Run the real CLI process against NOC's Unix-socket control endpoint and assert that it reads a PAT file and reaches the module hub's status and a durable cancellation result. In tests/floor-hub.test.mjs assert that NOC's internal module listener is not a client surface: /, /api/status, /api/requests, /sessions and /modules/floor each answer 404 there. In tests/helm-route.test.mjs verify direct HELM hosting on both listeners and refusal of retired application paths. These tests use fixtures, not a deployed installation.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-044
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-026
-TITLE: Pin the sessions-page toolbar and keep the whole intake behind one affordance
-STATEMENT: In tests/browser-sessions-toolbar.test.mjs, load the real sessions-page scripts against the DOM stub and assert that the Goal Desk tab and its full-page panel are gone, that the toolbar carries FLOOR availability, a single goal composer, search and sort, with the view selector and unread filter above the list. Assert that the wide layout shows sort, Agent and Priority inline, identifies agent choices with an Agent: prefix, and keeps the time bound and thinking levels behind Advanced; that search, compact Sort and Intake panels are mutually exclusive and reflect aria-expanded and aria-controls; that search opens focused and closing it leaves the query active until cleared from the result summary; and that resizing preserves the draft and selections. Assert that `?tab=desk` and the `/goals` redirect expose intake rather than a retired view, that Escape closes a popover and returns focus to its toggle, and that the page measures the toolbar's own height into a reserved-space custom variable on load, on resize and through its ResizeObserver so no list content sits under it. Assert the composer still submits the same override map, explicitly submits Unbounded by default and preserves the chosen bound in the saved retry, and disables the intake while a command outcome is unknown, and that the page markup keeps the composer and the intake controls exactly once. Because the stub never reads the page, the same file also parses the real `source/public/sessions.html` and reconciles it against the real page scripts: every element `desk.js`, `session-actions.js`, `sessions.js`, `session-list.js` and the page's other loaded scripts reach for by id or through the form's named controls is served by that markup exactly once; the root, priority and time-bound controls the popover holds are form-associated with the intake form — nested in it or naming it as their form owner — so `form.elements` resolves them, while the composer keeps its submit button, its `required` goal and its length limit; and no class on the page's `<main>` is one the served Bootstrap declares an `!important` block-end padding for, the reservation being the page's own rule stated in the measured toolbar variable rather than a literal. PARTIAL evidence: the DOM stub carries no layout and no assistive technology, so the pinned non-obscuring toolbar, the reserved space and the 375 CSS pixel viewport of RF-SYS-041 are not verified here and still need a real-browser check — the reserved-space assertion is a static cascade relationship between the served markup and the served stylesheets, not a measurement of the rendered page, and it proves only that nothing outranks the reservation — and keyboard and assistive-technology operation is asserted only through the ARIA state and focus calls the scripts make; the relocated intake keeps its evidence under RF-SWT-NOC-019 and the time bound under RF-SWT-FLOOR-122.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-023
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-027
-TITLE: Render each active managed run once in its run row with its own actions
-STATEMENT: In tests/browser-sessions-toolbar.test.mjs, load the real sessions-page scripts against the DOM stub and assert that an active managed run renders in exactly one place — its managed run row — with no active-goals strip and no Goal Desk active-goals panel in the markup, and that the row shows the run's title, state, root and priority even while its root session is absent from the list and gains its session link once the list includes it. Assert the row's indicator reads Cancelling for a cancellation-requested run and pulses only for a run running right now, that Wrap up is offered only under the projection's `canWrapUp` and Cancel only for a row whose status is not terminal, the scripted `/api/requests` fixture carrying no cancellation-capability flag, that Cancel asks for confirmation and sends nothing when it is declined, that the Cancel control is disabled while its command is pending or cancellation is already requested, and that success or error feedback is shown before the queue is refreshed. Assert a queue event newer than an in-flight HTTP refresh survives the late stale response. PARTIAL evidence: the DOM stub has no layout, so the pinned toolbar and the 375 CSS pixel viewport are not verified here, and the receiving side is a scripted `/api/requests` fixture rather than an assembled FLOOR; the relocated controls keep their evidence under RF-SWT-FLOOR-133, RF-SWT-FLOOR-132 and RF-SWT-FLOOR-148.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-024
   ROLE: Verifies
 
 [SYSTEM_TEST]
@@ -511,8 +463,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-NOC-028
-TITLE: Send a managed reply from the session page and relay it through NOC
-STATEMENT: In tests/intake.test.mjs assert the managed reply route requires a PAT, same-origin JSON, explicit reply action header, and operation identifier; assert NOC relays the session key, operation identifier and reply verbatim, returns the application receipt as 202, and no longer offers the old request resume route. In tests/browser-detail.test.mjs assert the existing composer sends a managed reply when available, retains the exact unconfirmed message and operation identifier, resends it unchanged, and clears the draft only after acceptance.
+TITLE: Relay managed replies through NOC
+STATEMENT: In tests/intake.test.mjs assert the managed reply route requires a PAT, same-origin JSON, explicit reply action header, and operation identifier; assert NOC relays the session key, operation identifier and reply verbatim, returns the application receipt as 202, and no longer offers the old request resume route.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-025
@@ -549,37 +501,10 @@ RELATIONS:
   ROLE: Verifies
 
 [SOFTWARE_TEST]
-UID: RF-SWT-NOC-032
-TITLE: Pin the submission-ordered managed timeline with status, runtime and attached subagent tabs
-STATEMENT: In tests/browser-sessions-toolbar.test.mjs load the real page scripts with scripted snapshots and SSE. Check default submission order independently of mtime, fallback to first activity, default Pi and All ordering, and explicit oldest and newest updated order with independent choices per view. Check the status and live rail vocabulary, the top header line with status followed by runtime and agent type above the goal link, the update time and available submission date in the footer rather than the header, with no duplicate agent label elsewhere on the card, the All-only Managed run label, and the Latest update or Final report preview without an empty report placeholder. Check that updates refresh the runtime, that unknown and zero duration are distinct, that a missing digest omits runtime, and that no activity chart or empty chart placeholder renders. Supply five unread subagents and check that they start collapsed behind a drawer tab directly following the parent card and naming the count with an arrow, that toggling reveals every subagent card in the shared managed layout with the same header fields and their own update time in the footer, that the cards preserve unread indicators but omit individual Mark read controls, that a child-only SSE patch changes the child while retaining the parent, the drawer and unchanged sibling nodes, and that closing the drawer removes its card DOM and reopening uses the latest saved row data. Assert a healthy initial stream issues no HTTP list request and a late HTTP fallback after a stream error cannot override a newer live snapshot. PARTIAL evidence: the automated test uses a DOM stub and does not check rendered geometry; verify responsive layout separately in Chromium. FLOOR's transcript-to-digest projection is independently covered by RF-SWT-FLOOR-182.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-026
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-033
-TITLE: Reconcile live detail with on-demand children and coalesced statistics
-STATEMENT: In tests/browser-detail.test.mjs load the detail scripts with a scripted transcript feed and timer. Assert exactly one read for the first stream frame, cursor catch-up across several batches after reconnect, and replacement on branch reset. Assert a delegation card starts collapsed without a child request, opens its transcript on demand, consumes live deltas without rereading an unchanged revision, and drops the cards without fetching again when collapsed. Assert that statistics revisions do not abort the in-flight request, burst updates coalesce across the ten-second interval and settlement flushes the last revision.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-027
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
 UID: RF-SWT-NOC-034
 TITLE: Surface terminal outcomes without widening the transcript tier
-STATEMENT: In tests/noc-connection.test.mjs, serve an active managed run with a tool failure followed by a response stop. Check that neither appears as a terminal notice while the run is active, the confirmed failure carries the saved reason at tier 1 and tier 2 even on an empty transcript delta, a child does not inherit the parent outcome, and cancellation and unavailable reasons remain distinct. Assert a recovered failure is visible in Activity but not promoted, and a pinned or current ordinary branch ending at the failure carries the response stop. In tests/browser-detail.test.mjs, verify the browser has no override controls, renders and clears the low-tier notice after status-only live updates, and shows only the saved explanation when the toolbar already gives the outcome.
+STATEMENT: In tests/noc-connection.test.mjs, serve an active managed run with a tool failure followed by a response stop. Check that neither appears as a terminal notice while the run is active, the confirmed failure carries the saved reason at tier 1 and tier 2 even on an empty transcript delta, a child does not inherit the parent outcome, and cancellation and unavailable reasons remain distinct. Assert a recovered failure is visible in Activity but not promoted, and a pinned or current ordinary branch ending at the failure carries the response stop.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-NOC-028
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-NOC-035
-TITLE: Serve direct links to Config through the browser boundary
-STATEMENT: In tests/session-operations.test.mjs, assert that Sessions links to Config, /config serves the standalone page with a Sessions link and direct links to all three sections, and a direct anonymous visit receives sign-in while a cross-origin visit is denied. Serving the page shell must not probe or read FLOOR configuration. The live browser check covers rendered section content and ordinary Back navigation.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-NOC-029
   ROLE: Verifies

@@ -28,9 +28,9 @@ ELEMENTS:
 UID: RF-SYS-044
 TITLE: Centralize client APIs, CLI and browser distribution in NOC
 CATEGORY: Functional
-STATEMENT: NOC (Network Operations Center) shall be the sole service endpoint for private refAInery clients. NOC shall expose client APIs and CLI control, and shall serve the HELM browser distribution, including its WebAssembly binary and required runtime assets. After cutover NOC shall not serve its own application views. Browser authentication bootstrap, route allowlisting, and the local and protected listener policies remain NOC responsibilities. No other private refAInery module shall expose a user-facing service endpoint.
-VERIFICATION: In an assembled deployment, load HELM and exercise browser and CLI goal submission and status. Confirm that both clients connect only to NOC, NOC serves the HELM bundle but no legacy application views after cutover, and FLOOR exposes no user-facing endpoint.
-EVIDENCE: RF-SYST-042 covers the legacy service boundary in part. Production HELM hosting and cutover verification are planned.
+STATEMENT: NOC (Network Operations Center) shall be the sole service endpoint for private refAInery clients. NOC shall expose client APIs and CLI control, and shall serve the HELM browser distribution, including its WebAssembly binary and required runtime assets. NOC shall serve HELM directly at / without redirection. It shall not serve other application views, aliases or legacy redirects. Authentication may present a sign-in form. Browser authentication bootstrap, route allowlisting, and the local and protected listener policies remain NOC responsibilities. No other private refAInery module shall expose a user-facing service endpoint.
+VERIFICATION: In an assembled deployment, load HELM and exercise browser and CLI goal submission and status. Confirm that both clients connect only to NOC, NOC serves the HELM bundle but no legacy application views, and FLOOR exposes no user-facing endpoint.
+EVIDENCE: RF-SYST-042 covers the service boundary and root hosting with isolated fixtures.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-045
@@ -109,7 +109,7 @@ UID: RF-SYS-073
 TITLE: Assign production NOC endpoints to distinct ports
 CATEGORY: Non-functional (deployment boundary)
 STATEMENT: In the production tailnet deployment, Tailscale Serve shall expose NOC to tailnet clients over HTTPS on TCP port 443, with no port 80 listener required. It shall forward only to the separate PAT-protected NOC web backend, which shall bind to IPv4 loopback and whose upstream port may be configured independently. The PAT-free NOC web listener of RF-SYS-072 shall bind to 127.0.0.1:8000 and shall never be exposed by Tailscale Serve or another network proxy. NOC's authenticated module hub shall bind to 127.0.0.1:8001; FLOOR shall connect to that hub rather than open a separate listener in headless mode. Additional module-specific listeners, if needed, shall be assigned distinct ports starting at 8002 and remain private by default. This port plan does not constrain isolated test or preview deployments.
-VERIFICATION: In production, verify that a tailnet client reaches the NOC HTTPS endpoint without a port suffix, can load HELM after authenticating once cutover is complete, and cannot read protected data without valid PAT authentication. Verify that the upstream is PAT-protected and bound to IPv4 loopback, that only a host-local connection can reach the PAT-free listener on port 8000, and that remote requests cannot access it through the tailnet endpoint. Verify that the module hub binds only to IPv4 loopback on port 8001 and accepts the authenticated FLOOR connection there. Inspect the listener inventory for additional module port assignments.
+VERIFICATION: In production, verify that a tailnet client reaches the NOC HTTPS endpoint without a port suffix, can load HELM after authenticating, and cannot read protected data without valid PAT authentication. Verify that the upstream is PAT-protected and bound to IPv4 loopback, that only a host-local connection can reach the PAT-free listener on port 8000, and that remote requests cannot access it through the tailnet endpoint. Verify that the module hub binds only to IPv4 loopback on port 8001 and accepts the authenticated FLOOR connection there. Inspect the listener inventory for additional module port assignments.
 EVIDENCE: NOC tests/intake.test.mjs exercises PAT sign-in and secure cookies through an HTTP upstream with the external HTTPS origin. On refainery, the production cutover verified the tailnet-only Serve route on 443 forwarding to PAT-protected 127.0.0.1:8012, HTTP 401 on the unauthenticated tailnet API, a ready PAT-free local API on 127.0.0.1:8000, and FLOOR connected to the hub on 127.0.0.1:8001.
 
 [SYSTEM_REQUIREMENT]
@@ -258,16 +258,16 @@ EVIDENCE: FLOOR baseline: Partial — tests/web-requests.test.mjs covers basic H
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-040
-TITLE: Revalidate browser assets when their contents change
+TITLE: Prevent stale browser bundles and cached application data
 CATEGORY: Non-functional (cache correctness)
-STATEMENT: NOC shall serve the HELM entry document and its local runtime assets with content-derived asset versions. Only assets requested with a matching version may be served with immutable caching; HTML and application data shall not be stored by caches.
-VERIFICATION: Fetch the page and a referenced asset, compare the version with its content hash, then fetch an unversioned and a mismatched version and assert neither is immutable. Send a matching validator and assert a 304. Check that HTML and JSON responses carry no-store.
-EVIDENCE: FLOOR baseline: System scenario RF-SYST-005 — tests/asset-cache.test.mjs compares served bytes with page versions and checks immutable caching, revalidation, and no-store for pages and application data.
+STATEMENT: NOC shall serve the HELM entry document, runtime assets and application responses with Cache-Control: no-store.
+VERIFICATION: Fetch /, a WASM asset and the browser context on the two listeners. Verify no-store and authentication on the protected listener.
+EVIDENCE: tests/helm-route.test.mjs exercises the page, WASM and context cache policy.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-042
 TITLE: Serve only the defined browser routes and assets
 CATEGORY: Non-functional (content isolation)
 STATEMENT: HTTP requests outside the defined browser bootstrap, HELM distribution and API routes shall not expose application files, retired dashboards or fixture data.
-VERIFICATION: Fetch both supported pages and their assets; then request unknown paths, retired dashboard paths and encoded paths resolving outside the public routes. Assert the expected 404 responses and that none contains a sentinel from a private fixture file.
+VERIFICATION: Fetch the HELM page and its assets; then request unknown paths, retired dashboard paths and encoded paths resolving outside the public routes. Assert the expected 404 responses and that none contains a sentinel from a private fixture file.
 EVIDENCE: FLOOR baseline: Server scenario RF-SYST-018 — tests/server.test.mjs checks allowed and retired routes, unknown paths, traversal, and method and HEAD handling; software verifications RF-SWT-FLOOR-045 and RF-SWT-FLOOR-064 cover the content policy sent with those pages and route-table-only resolution with 404, 405 and bodiless HEAD responses.

@@ -7,28 +7,21 @@ checkout for FLOOR (the factory floor).
 
 [`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
 [`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe
-the target UI for the browser and native clients. Layout, navigation, drafts,
+the application UI for the browser and native clients. Layout, navigation, drafts,
 status and error presentation, and client-side reconciliation belong to HELM.
 NOC remains the API, CLI and module hub, and serves the browser bootstrap and
 HELM distribution. FLOOR and MESS remain authoritative for their data and
 operations.
 
-`RF-SYS-033`, `041`, and `090`–`092` retain their IDs under HELM. The
-[`legacy NOC UI baseline`](requirements/noc-legacy-ui.sdoc) preserves the old
-software IDs and links to DOM tests for regression coverage during migration.
-Standalone FLOOR browser refinements and the browser-facing clauses and tests
-in the MESS rollout documents likewise describe prior clients, not additional
-target UIs or HELM verification. Their provider, API and authorization clauses
-still apply at the respective service boundaries. HELM requirements do not
-claim implementation or verification from those links.
+`RF-SYS-033`, `041`, and `090`–`092` retain their IDs under HELM.
+Standalone FLOOR browser tests are evidence for that implementation only,
+not for the NOC-hosted HELM client.
 
 [HELM verification](requirements/helm-verification.sdoc) links paired system and software tests to `source/tests/system/scenarios.mjs` in HELM. See `docs/SYSTEM-TESTS.md` there for the isolated Chromium run and per-case evidence. These are partial tests: a resolved link is not a passing result and WASM cannot verify iOS parity.
 
-The prototype release does not imply a production cutover. Verify HELM against
-isolated NOC fixtures and agree on the required workflows before removing any
-legacy pages. Compatibility for old browser URLs (such as `/goals`,
-`?tab=desk`, and `/config`) is a cutover decision; old DOM structure,
-breakpoints, and URL conventions are not HELM acceptance criteria.
+HELM is served directly at `/`, with fragment navigation and no legacy
+application paths, redirects or fallback. Outstanding workflow and platform
+verification belongs to HELM.
 
 ## NOC system requirements
 
@@ -54,14 +47,10 @@ records evidence from `refAInery-noc/tests`. Most NOC tests drive a
 protocol-level FLOOR fixture rather than an assembled FLOOR, so the NOC
 verification records document the limits of their evidence. Existing
 inline `Implementation` and `Test` markers keep tracing those implementations
-and tests, including the legacy UI. New or revised target requirements may not
-yet have complete implementation or test evidence. A resolved link is not a
-test result. The legacy toolbar DOM stub, in particular, is not evidence for
-HELM layout, keyboard use, or assistive-technology operation.
+and tests. A resolved link is not evidence of a passing test.
 
 `RF-SYS-051` specifies NOC's resumable incremental feed, and `RF-SW-HELM-001`
-specifies how HELM commits its projection and independent cursor. This does
-not change the legacy browser reconnect behavior (`RF-SYS-019`). The exact
+specifies how HELM commits its projection and independent cursor. The exact
 sync data scope, cursor retention policy, and whether clients may queue new
 writes while offline are not specified here.
 

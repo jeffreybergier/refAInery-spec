@@ -1382,8 +1382,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-122
-TITLE: Carry the goal time bound through intake, storage, projections and the Goal Desk
-STATEMENT: In tests/time-bound.test.mjs assert the coordinator stores an omitted bound as 8h, accepts only 2h, 4h, 8h and unbound, and raises a retry conflict when only the bound changes, and that upgrading a v3 database adds the column with the 8h default. In tests/web-requests.test.mjs assert HTTP intake rejects invalid bounds and forwards the selected one, acknowledging the stored value; tests/noc-hub-integration.test.mjs and tests/host-pi.mjs assert acceptance and request-state projections carry the bound. In NOC, tests/intake.test.mjs asserts forward-only validation of the four accepted values and tests/desk.test.mjs asserts the form submits the selection and the Goal Desk distinguishes remaining budget, soft Wrap up, hard Wrap up with the grace countdown, and time-bound cancellation.
+TITLE: Carry the goal time bound through intake, storage and projections
+STATEMENT: In tests/time-bound.test.mjs assert the coordinator stores an omitted bound as 8h, accepts only 2h, 4h, 8h and unbound, and raises a retry conflict when only the bound changes, and that upgrading a v3 database adds the column with the 8h default. In tests/web-requests.test.mjs assert HTTP intake rejects invalid bounds and forwards the selected one, acknowledging the stored value; tests/noc-hub-integration.test.mjs and tests/host-pi.mjs assert acceptance and request-state projections carry the bound. In NOC, tests/intake.test.mjs asserts forward-only validation of the four accepted values.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-177
@@ -1867,15 +1867,6 @@ RELATIONS:
 UID: RF-SWT-FLOOR-173
 TITLE: Route and relay agent-addressed steering through the NOC hub
 STATEMENT: In tests/intake.test.mjs assert the per-agent steer route carries the addressed agent to floor.steer as agentInstanceId, the retired whole-tree steer route answers 404, a malformed agent identifier is refused, wrap-up rejects agent addressing, and the PAT, origin and content-type gates still protect the route. In tests/floor-hub.test.mjs assert a steer receipt is accepted only when it echoes the addressed agent, and a receipt addressing another agent, another operation, or reporting non-acceptance is not. In tests/durable-operations.test.mjs assert the per-agent route relays the caller's operation identifier unchanged, an identical retry replays the original acceptance, reuse with different content conflicts, and a silent peer answers the unknown outcome exactly once.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-FLOOR-179
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-FLOOR-174
-TITLE: Offer steering on the agent timeline and drop the Desk broadcast dialog
-STATEMENT: In tests/browser-detail.test.mjs assert an unfinished agent of a running request offers a steering form on its own timeline page that posts to the per-agent route, saves the unconfirmed command before it could be mistaken for delivered, and replays the exact saved bytes under the same operation identifier after a lost reply, while ordinary, settled and cancelling cases offer no form. In tests/desk.test.mjs assert the Goal Desk no longer offers a job-wide Steer dialog and points the operator at the agent timeline pages instead, and that a steer delivery displays as its single addressed target.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-179

@@ -161,7 +161,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-016
 TITLE: Expose intake capabilities and relay thinking overrides unchanged
-STATEMENT: NOC shall expose the FLOOR catalog with the eligible roots, spawnable agent tree, and available and default thinking levels per eligible agent kind. NOC intake shall shape-validate the submitted override map and relay it to FLOOR unchanged. RF-SW-HELM-002 owns how HELM presents and remembers these choices. The UI portion of RF-SWT-NOC-019 applies only to the legacy browser.
+STATEMENT: NOC shall expose the FLOOR catalog with the eligible roots, spawnable agent tree, and available and default thinking levels per eligible agent kind. NOC intake shall shape-validate the submitted override map and relay it to FLOOR unchanged. RF-SW-HELM-002 owns how HELM presents and remembers these choices.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
@@ -182,7 +182,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-018
 TITLE: Resolve web requests only from the declared route table
-STATEMENT: NOC's web listeners clarify the content-isolation obligation of RF-SYS-042: they shall resolve requests only from the declared route table, answering 404 for unknown, retired, traversed or percent-encoded paths and for methods outside GET, HEAD and POST, and shall never serve application or dependency files.
+STATEMENT: NOC's web listeners clarify the content-isolation obligation of RF-SYS-042: they shall resolve requests only from the declared route table, answering 404 for unknown, retired, traversed or percent-encoded paths and for methods outside GET, HEAD and POST, and shall never serve private source or dependency files. Serve HELM directly at / with only its named runtime assets. Return 503 for an unavailable bundle and never fall back to another UI.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-042
@@ -191,7 +191,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-025
 TITLE: Relay managed replies and expose their availability
-STATEMENT: NOC shall expose FLOOR's managed reply eligibility for the latest branch, relay the session key, operation identifier and literal reply text under the same credential and request-integrity guards as goal intake, and acknowledge only from FLOOR's receipt. RF-SYS-090 and RF-SW-HELM-002 own availability and retry presentation in HELM. The UI portion of RF-SWT-NOC-028 applies only to the legacy browser.
+STATEMENT: NOC shall expose FLOOR's managed reply eligibility for the latest branch, relay the session key, operation identifier and literal reply text under the same credential and request-integrity guards as goal intake, and acknowledge only from FLOOR's receipt. RF-SYS-090 and RF-SW-HELM-002 own availability and retry presentation in HELM.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
@@ -204,4 +204,13 @@ STATEMENT: NOC shall serve the read-only configuration projection and its existi
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-044
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-028
+TITLE: Expose session-ending outcomes independently of transcript tier
+STATEMENT: The session projection shall expose the selected branch’s terminal outcome and available reason independently of tier, pagination and empty transcript deltas. Distinguish cancellation, interruption, failure and response stops. Never assign a parent outcome to a child or historical branch, or promote a superseded failure or recoverable diagnostic.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-017
   ROLE: Refines

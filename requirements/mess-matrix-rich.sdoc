@@ -101,19 +101,6 @@ RELATIONS:
   VALUE: RF-SYS-MATRIX-002
   ROLE: Refines
 
-[SOFTWARE_REQUIREMENT]
-UID: RF-SW-MESS-016
-TITLE: Legacy NOC UI — render basic Matrix media and message details
-STATEMENT: This baseline applies to the legacy browser; RF-SW-HELM-005 governs the target client. The legacy view shall offer an on-demand media preview and download, a reply target preview, and paginated reaction and thread inspection. It shall render event content as text and construct URLs only to NOC routes. Unavailable content shall produce a visible error. Counts across loaded reaction pages shall be marked partial if more pages are available.
-VERIFICATION: Browser renderer tests exercise each control with Matrix-shaped projections, including unsafe strings, partial results and failure states.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SYS-MATRIX-001
-  ROLE: Refines
-- TYPE: Parent
-  VALUE: RF-SYS-MATRIX-002
-  ROLE: Refines
-
 [SOFTWARE_TEST]
 UID: RF-SWT-MESS-014
 TITLE: Verify bounded Matrix media retrieval and presentation
@@ -130,15 +117,6 @@ STATEMENT: Test exact room and event targeting, relation filtering and paginatio
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MESS-015
-  ROLE: Verifies
-
-[SOFTWARE_TEST]
-UID: RF-SWT-MESS-016
-TITLE: Verify browser rendering of Matrix media and details
-STATEMENT: Verify same-origin URLs, on-demand controls, text rendering, exact reply and thread targets, partial reactions, and media error feedback in the browser renderer.
-RELATIONS:
-- TYPE: Parent
-  VALUE: RF-SW-MESS-016
   ROLE: Verifies
 
 [SYSTEM_TEST]
