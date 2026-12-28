@@ -1977,7 +1977,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-046
 TITLE: Verify two independent Gufo workers and a grounded root answer in HELM
-STATEMENT: Only with explicit live authorization and idle local Gufo, submit the acceptance goal in scripts/gufo-goal.mjs through NOC as programmer. Require two distinct worker Pi sessions, one returning ALPHA 703 for 37 times 19, one BETA 943 for 41 times 23. Neither may call tools. Require the parent to receive each real answer once before its single status-only complete call, then provide ALPHA, BETA and TOTAL 1646 in a separate final answer. Verify unbound intake, Gufo provenance, stored completion and the visible goal. A correct sum alone is insufficient. Retain the request ID for read-only re-verification. Do not automatically cancel or resubmit on observer timeout.
+STATEMENT: Only with explicit live authorization and idle local Gufo, submit the acceptance goal in scripts/gufo-goal.mjs through NOC as gufo. Require two distinct gufo-agent Pi sessions, one returning ALPHA 703 for 37 times 19, one BETA 943 for 41 times 23. Neither may call tools. Require the parent to receive each real answer once before its single status-only complete call, then provide ALPHA, BETA and TOTAL 1646 in a separate final answer. Verify unbound intake, Gufo provenance, stored completion and the visible goal. A correct sum alone is insufficient. Retain the request ID for read-only re-verification. Do not automatically cancel or resubmit on observer timeout.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
