@@ -311,3 +311,11 @@ CATEGORY: Non-functional (execution lifecycle)
 STATEMENT: After the root's complete, failed or blocked report is acknowledged, FLOOR shall stop all remaining descendants, including nested agents, and release their provider seats. The terminal checkpoint shall preserve settled reports, distinguish interrupted agents from skipped agents that never started inference, and prevent the terminated work from resuming after a restart.
 VERIFICATION: Submit each root outcome while a worker is held and assert the worker disconnects, capacity is reusable, and the blocked or otherwise terminal request is not resumed after restart. Check a nested checkpoint for started and queued descendants, preserved reports and cleared pending work.
 EVIDENCE: RF-SWT-FLOOR-171 covers the checkpoint and real Pi worker shutdown.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-089
+TITLE: Keep FLOOR available independently of model providers
+CATEGORY: Non-functional (availability)
+STATEMENT: FLOOR shall start and serve coordinator status, request history and configured roots without requiring live model providers. It shall still reject invalid local configuration. Before accepting a goal it shall resolve only the providers required by the selected root and its reachable agents. A discovery outage shall reject affected submissions before durable intake, not block unrelated work, and require no restart after recovery. Already accepted work shall remain recoverable under its existing identity, bindings, cancellation and time limits during an outage.
+VERIFICATION: Boot with automatic Gufo discovery unavailable, inspect status and roots, attempt dependent and independent submissions, restore the endpoint and retry without restarting. Restart with pending work and verify that discovery failure does not consume or fail it.
+EVIDENCE: RF-SYST-045 covers startup and intake through NOC. RF-SWT-FLOOR-183 covers provider isolation and deferred discovery; RF-SWT-FLOOR-152 covers local skill validation.

@@ -1677,7 +1677,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-152
 TITLE: Gate startup on host discovery and profile skills (partial)
-STATEMENT: In tests/dispatch-lifecycle.test.mjs start the real RequestDispatcher against a scripted fake Pi executable: a granted profile skill missing from the fixture profile refuses startup with the unknown-skill diagnostic, intake stays closed, and no coordinator store is opened; with the configuration restored, startup succeeds and the catalog, settings, and status surfaces report the discovered host version, default model, and active agent configuration. PARTIAL evidence: the browser routes are checked through the dispatch accessors they serve from, not over HTTP.
+STATEMENT: In tests/dispatch-lifecycle.test.mjs start the real RequestDispatcher against a scripted fake Pi executable: a granted profile skill missing from the fixture profile refuses startup with the unknown-skill diagnostic, intake stays closed, and no coordinator store is opened; with the configuration restored, startup succeeds and the catalog, settings, and status surfaces report the installed host version and active agent configuration before model resolution. PARTIAL evidence: the browser routes are checked through the dispatch accessors they serve from, not over HTTP.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-138
@@ -1963,4 +1963,22 @@ STATEMENT: In tests/pi-session-index.test.mjs index the managed fixture with its
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-198
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-183
+TITLE: Start without Gufo and isolate discovery by delegation graph
+STATEMENT: In tests/host-model-discovery.test.mjs use a fake Pi and loopback /props endpoint. Assert no startup request, available roots, no durable intake on dependent discovery failure, admission of an unrelated root, deferred recovery and successful rediscovery on the same dispatcher after the endpoint returns. In tests/dispatch-lifecycle.test.mjs delay the first recovery probe and verify that scheduler admission still follows the stored order.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-199
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-045
+TITLE: Keep the NOC control plane available without provider discovery
+STATEMENT: Start the real headless FLOOR process with an automatic Gufo policy and no Gufo endpoint in its isolated Pi profile. Through the NOC hub verify readiness, configured roots, a retryable rejection for a dependent goal, an empty active queue and continued availability.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-089
   ROLE: Verifies

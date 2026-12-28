@@ -730,7 +730,7 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-076
-TITLE: Resolve provider capacity and agent models during startup
+TITLE: Resolve provider capacity and agent models before execution
 STATEMENT: Host discovery shall reject malformed policy and shall record, without gating on, the version the host Pi reports, query models from Pi without opening a persisted discovery session, and use the configured default model or Pi's selected model. It shall default each discovered provider to one seat unless overridden. It shall reject bindings not backed by a text-capable model with a positive context window and retain model identity, context window, reasoning flag, supported inputs and a valid output limit without copying credentials or transport configuration.
 RELATIONS:
 - TYPE: Parent
@@ -1376,7 +1376,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-138
 TITLE: Gate intake and the capability catalog on the discovered host
-STATEMENT: Startup shall discover the installed host runtime, resolve the configured model bindings against it, and fail before intake opens when a granted profile skill is unknown. The browser catalog and settings routes shall report only that discovered host and the currently active configuration.
+STATEMENT: Startup shall validate local host policy and the installed runtime without requiring live model discovery, and fail before intake opens when a granted profile skill is unknown. The browser catalog and settings routes shall report only that discovered host and the currently active configuration.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-037
@@ -1595,7 +1595,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-182
 TITLE: Discover offered thinking levels and expose the agent catalog
-STATEMENT: FLOOR shall probe the host Pi once per bound model at startup, recording the thinking levels the model offers and the host's default level for it, and shall freeze both into the resolved model catalog. An agent configured with a thinking level its bound model does not offer shall fail resolution before any session starts. The floor.roots projection shall expose the agent catalog — id, name, resolved model binding, offered levels, default level, configured level, and delegation edges — so intake clients can offer only the levels each bound model actually provides. A model that cannot be probed shall be exposed without levels, and clients shall offer no choice for it.
+STATEMENT: FLOOR shall probe the host Pi once per bound model when resolving a catalog or request, recording the thinking levels the model offers and the host's default level for it, and shall freeze both into the resolved model catalog. An agent configured with a thinking level its bound model does not offer shall fail resolution before any session starts. The floor.roots projection shall expose the agent catalog — id, name, resolved model binding, offered levels, default level, configured level, and delegation edges — so intake clients can offer only the levels each bound model actually provides. A model that cannot be probed shall be exposed without levels, and clients shall offer no choice for it.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-080
@@ -1734,6 +1734,15 @@ STATEMENT: FLOOR shall accept a literal operator reply only for a verified saved
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-199
+TITLE: Resolve live provider dependencies on demand
+STATEMENT: The dispatcher shall not fetch Gufo /props during initialization. It shall resolve the selected delegation graph before new intake, return a retryable 503 on discovery failure without a receipt or queue entry, and refresh automatic models and capacity on subsequent attempts. Recovery shall retry unavailable discovery for pending work without claiming a new request, changing frozen bindings or bypassing cancellation and budget enforcement. Idle coordinators shall not poll providers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-089
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
