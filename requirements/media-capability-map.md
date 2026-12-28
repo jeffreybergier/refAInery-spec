@@ -1,5 +1,7 @@
 # REC: YouTube and downloaded media in HELM
 
+The V1 [media wire contract](media-wire.md) defines the HTTP and hub interfaces. The planned StrictDoc traces are split by owner: [REC software](rec-media-software.sdoc) and [verification](rec-media-verification.sdoc), [NOC software](noc-media-software.sdoc) and [verification](noc-media-verification.sdoc), and [HELM software](helm-media-software.sdoc) and [verification](helm-media-verification.sdoc). Suffix `000` under the HELM media prefixes traces the amended `RF-SYS-HELM-002` parity gate. `Refines` and `Verifies` links record allocations and planned checks, not implementation or passing results.
+
 This slice of `RF-SYS-053` complements [RSS](rec-capability-map.md). The linked StrictDoc documents define acceptance. Numbers below are suffixes under the indicated system requirement prefix. These are planned capabilities; verification descriptions are not results.
 
 | Capability | Responsibility | Depends on | Requirements |

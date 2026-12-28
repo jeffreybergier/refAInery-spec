@@ -1,0 +1,255 @@
+[DOCUMENT]
+TITLE: REC media software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-003
+TITLE: Discover the authenticated playlist collection
+STATEMENT: REC shall discover owned, private and saved playlists via every continuation of the authenticated library and normalize Watch Later and Liked Videos to one ID each, without manual IDs or importing a browser profile.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-004
+TITLE: Refresh metadata every four hours and on request
+STATEMENT: REC shall schedule refresh on a four-hour cadence independent of the RSS timer and clients, coalesce overlapping refreshes, and run the same metadata-only reconciliation on eligible manual refresh.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-005
+TITLE: Preserve playlist occurrences and common video identity
+STATEMENT: REC shall persist separate playlist, video and occurrence identities; publish the provider order as contiguous ordinals, include genuinely empty playlists and reference one video row across repeated occurrences.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-006
+TITLE: Keep available descriptive metadata
+STATEMENT: REC shall normalize available video metadata into the V1 video row with typed, nullable optional fields; accept sparse videos and publish only scoped artwork IDs for validated raster artwork.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-007
+TITLE: Distinguish a failed refresh from authoritative removal
+STATEMENT: REC shall commit refreshed membership or collection removals only after all provider pages for the affected collection are confirmed; partial results shall leave the last committed rows intact and set noncurrent status. REC shall expose the committed state as one immutable, bounded V1 catalog snapshot, returning snapshot_expired for evicted or expired continuations, never substituting a newer page.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-008
+TITLE: Represent unavailable entries
+STATEMENT: REC shall retain inaccessible occurrences at their provider ordinal with a reason and a nullable video ID. Provider availability and any previously completed file shall be separate fields.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-009
+TITLE: Keep YouTube interaction read-only
+STATEMENT: REC shall isolate all YouTube integration to metadata, artwork and explicitly authorized acquisition reads; local viewing, playlist controls and download execution shall never write provider account state or send watch reports.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-010
+TITLE: Isolate provider outages
+STATEMENT: REC shall start and serve RSS, retained catalog and completed file reads even when the provider subsystem is unavailable; publish a sanitized failure instead of making unrelated routes depend on extractor initialization.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-010
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-011
+TITLE: Require explicit authorization for acquisition
+STATEMENT: REC shall allow provider media requests only against a persisted explicit download or playlist authorization; startup shall recover accepted unfinished work but discovery, view events and ordinary catalog reads cannot create authorization.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-012
+TITLE: Acquire one YouTube video with a 720p source ceiling
+STATEMENT: REC shall configure system yt-dlp without personal configuration, select the best compatible video source at or below 720p (720p first, then descending), and never request an above-ceiling source even if it could be resized; publish one muxed audiovisual file or an unavailable result.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-013
+TITLE: Prepare media for supported HELM clients
+STATEMENT: REC shall use FFmpeg to mux compatible separate tracks on the server and FFprobe to require a complete MP4 with H.264 video at or below 720p and AAC audio before publication. Already combined compatible media may bypass muxing but not validation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-013
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-014
+TITLE: Retain the acquisition queue independently of clients
+STATEMENT: REC shall commit job authorization, state and operation identity before returning acceptance and recover unfinished jobs, retaining pause and cancel dispositions across restart without an initiating connection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-014
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-015
+TITLE: Observe and control acquisitions
+STATEMENT: REC shall publish the seven wire job states, honest bytes/total/ETA and sanitized failure, and apply only applicable job transitions with stable identity; an acquired byte total is not completion until publication.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-016
+TITLE: Protect completed copies from incomplete work
+STATEMENT: REC shall stage source tracks and mux output in private temporary storage, atomically publish only validated completed bytes, and clean terminal or abandoned work without changing a previous completed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-016
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-017
+TITLE: Coalesce identical acquisitions
+STATEMENT: REC shall serialize publication and active compatible acquisition by canonical video/representation rather than playlist or device. Replayed operation IDs shall not repeat effects and a conflicting payload shall not be accepted.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-018
+TITLE: Keep explicitly acquired media until explicit removal
+STATEMENT: REC shall retain completed bytes under private state until an explicit remove with the matching revision. No scheduler, provider or device event shall prune them.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-018
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-019
+TITLE: Manage REC storage by completed file
+STATEMENT: REC shall expose separate complete/incomplete byte counts and report quota or write-space failure as recoverable. Matching removal shall reclaim only the selected representation, preserving its video metadata, views, history and unrelated files.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-020
+TITLE: Download a playlist snapshot
+STATEMENT: REC shall durably capture confirmed playlist membership for each explicit playlist command, deduplicate acquisition by video, reuse ready files and distinguish known unavailable jobs from unidentifiable entry placeholders.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-021
+TITLE: Bound provider activity
+STATEMENT: REC shall run at most one YouTube provider operation group at a time (one catalog refresh or one video acquisition, which may fetch its selected tracks), disable extractor retry loops, stop new provider attempts during a provider-wide throttle and block unchanged rejected credentials. RSS, library and job reads shall not wait on the provider worker.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-021
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-022
+TITLE: Confine provider credentials to REC
+STATEMENT: REC shall read only the owner-restricted youtube.cookies.txt from its private XDG configuration, reject nonregular, wrong-owner or group/other-accessible inputs, and pass only an owner-only working copy to isolated authorized provider processes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-022
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-023
+TITLE: Exclude credentials from synchronization and diagnostics
+STATEMENT: Deployment exclusion shall cover the reserved cookie path for every chezmoi profile before provisioning; REC shall redact credentials and working paths from diagnostic and persisted/replicated records and remove owner-only temporary jars after use or restart recovery.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-023
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-024
+TITLE: Recover from rejected credentials
+STATEMENT: REC shall durably gate authenticated attempts on the current credential identity after missing, invalid, expired or rejected status and lift the gate only after credential replacement, subject to the outstanding provider throttle.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-024
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-025
+TITLE: Keep provider access behind NOC
+STATEMENT: REC shall expose only sanitized catalog, scoped artwork IDs and validated media to NOC; artwork retrieval shall enforce the raster encoding, dimensions and wire bounds, not accept upstream URLs or expose private artifacts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-025
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-026
+TITLE: Own playback positions and viewing state in REC
+STATEMENT: REC shall persist canonical versioned state per video. Apply exact 480000 ms and strict 10/90 percent rules, preserve existing positions for unknown duration, clear on natural completion and invalidate ineligible stale bookmarks separately from history; reject stale version, epoch or play ID.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-026
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-027
+TITLE: Maintain shared viewing history
+STATEMENT: REC shall create one chronological history row per accepted actual playback start, mark only natural completion and compare and advance the history epoch on forget/clear; browse/acquisition/preparation shall not create rows. A replayed request or stale play event shall not restore deleted history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-027
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-REC-028
+TITLE: Back off after YouTube synchronization failures
+STATEMENT: REC shall persist one retry budget and eligibility timeline for each full refresh: 5, 10 and 15 minutes after the respective failures, extended by provider wait, success cancels remaining attempts, and exhaustion joins the next regular tick without catch-up. Manual calls, provider subprocess retries, restart and continuations cannot create another budget.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-028
+  ROLE: Refines

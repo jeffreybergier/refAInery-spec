@@ -1,0 +1,81 @@
+[DOCUMENT]
+TITLE: NOC media software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-001
+TITLE: Mediate completed media downloads
+STATEMENT: NOC shall dispatch the four V1 media routes only after applying the existing listener, origin, authorization, cache-scope and revocation policy, with rec-control write capability and request-header checks before hub dispatch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-002
+TITLE: Bound memory across large transfers
+STATEMENT: NOC shall pull at most 65536 decoded bytes at a time, permit at most one outstanding pull per response and wait on downstream drain before pulling again. Admission and per-transfer buffers shall be bounded independently of representation length.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-003
+TITLE: Resume only the same representation
+STATEMENT: NOC shall bind requested ranges to the scoped file ID and immutable revision; verify each reply's ID, offset, revision, total and decoded length. Set a strong revision ETag, reject mismatching If-Range, never fall back to full content and abort a started transfer on mismatching follow-up or source replacement.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-004
+TITLE: Retrieve bounded portions for downloads
+STATEMENT: NOC shall require one closed bounded byte range, return 206 with exact Content-Range, Content-Length and ETag and reject malformed or unsatisfiable ranges with 416 and no file bytes. The first pull shall begin at the requested start and the last end at the requested end.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-005
+TITLE: Isolate and terminate transfers
+STATEMENT: NOC shall cancel delivery on client close, explicit cancellation of the HTTP request, revocation, source timeout or validation failure, release transfer resources and ignore late replies. Slow or ended transfers shall not block unrelated hub traffic.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-NOC-006
+TITLE: Restrict media access to module representations
+STATEMENT: NOC shall validate V1 request shapes and scoped identifiers before selecting the fixed REC RPC, validate bounded success envelopes and map errors without disclosing secrets. It shall have no module-storage or arbitrary upstream fetch fallback. Catalog cursors and artwork IDs shall route only to their defined REC operations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-006
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-045
+  ROLE: Refines

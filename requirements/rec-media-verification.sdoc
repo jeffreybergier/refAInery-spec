@@ -1,0 +1,505 @@
+[DOCUMENT]
+TITLE: REC media verification — planned, no execution evidence
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-003
+TITLE: Component check: Discover the authenticated playlist collection
+STATEMENT: Feed overlapping special collections on two pages plus private and saved lists; assert one row per playlist and exact continuation calls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-003
+TITLE: Acceptance: Discover the authenticated playlist collection
+STATEMENT: Supply a paginated synthetic authenticated provider fixture with owned, private and saved playlists and both special collections. From fresh HELM profiles through NOC, check all pages, no duplicate special collections and no requirement to enter IDs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-004
+TITLE: Component check: Refresh metadata every four hours and on request
+STATEMENT: Advance a fake clock over two scheduled ticks and a manual request; change RSS interval and assert playlist diffs, no timer drift and zero media requests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-004
+TITLE: Acceptance: Refresh metadata every four hours and on request
+STATEMENT: With a controlled clock and no HELM connected, check scheduled refreshes at four and eight hours, not hourly. Change RSS frequency, request an intervening manual refresh and compare the resulting catalog with the provider. Count zero media acquisitions. Issue the manual request through NOC and check both catalog and job counters.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-004
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-005
+TITLE: Component check: Preserve playlist occurrences and common video identity
+STATEMENT: Refresh A,B,A then reorder by identifiable occurrence; assert stable playlist/video/occurrence IDs and distinct A occurrences. Check a second playlist shares A and a third has count zero.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-005
+TITLE: Acceptance: Preserve playlist occurrences and common video identity
+STATEMENT: Sync A,B,A and another list containing A. Rename and reorder the lists. Check all occurrences, one video identity for A, and retention of an empty third list. Read every page through NOC and compare the occurrence IDs and ordinals with both clients.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-006
+TITLE: Component check: Keep available descriptive metadata
+STATEMENT: Normalize fixtures with full metadata, date-only publication, unknown durations and bad artwork; assert exact typed values, nulls and retained playable entries.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-006
+TITLE: Acceptance: Keep available descriptive metadata
+STATEMENT: Mix complete entries with missing durations, artwork and dates. Check known values survive and missing values are not invented. Compare the catalog and rendered sparse entries without visiting the upstream provider from HELM.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-007
+TITLE: Component check: Distinguish a failed refresh from authoritative removal
+STATEMENT: Fail the final page after a changed first page; assert no candidate changes leak. Then finish a confirmed zero-entry result and assert membership clears. Walk a paged catalog across a concurrent commit and replay a cursor; assert identical staged pages, enforced row/byte bounds and rejection after expiry, eviction or restart.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-007
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-007
+TITLE: Acceptance: Distinguish a failed refresh from authoritative removal
+STATEMENT: Fail a continuation, return an unexpected login page and interrupt a refresh. Verify previous entries survive and status is not current. Then return a confirmed empty playlist and verify its membership clears. Read an in-flight catalog snapshot through NOC and confirm it contains only committed membership.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-007
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-008
+TITLE: Component check: Represent unavailable entries
+STATEMENT: Insert a deleted placeholder with no ID between two valid videos and restrict an acquired video; assert order and range reads of its unchanged revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-008
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-008
+TITLE: Acceptance: Represent unavailable entries
+STATEMENT: Put a restricted placeholder between playable items, then withdraw provider access to an acquired item. Check order, reason where known and continued access to the copy. On HELM verify the placeholder and the downloaded copy can coexist without hiding neighboring entries.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-008
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-009
+TITLE: Component check: Keep YouTube interaction read-only
+STATEMENT: Capture the provider adapter calls and subprocess options for refresh, download and each local view operation; require a read-only call set and no watch-reporting option.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-009
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-009
+TITLE: Acceptance: Keep YouTube interaction read-only
+STATEMENT: Record provider operations during refresh, download, playback, completion and history clearing. Verify no account mutation or watch-reporting request. Inspect the synthetic provider's request and state journals after both clients perform the operations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-009
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-010
+TITLE: Component check: Isolate provider outages
+STATEMENT: Start REC with a missing extractor and replay a rejecting provider call while requesting RSS and rec.file; assert unchanged fixture bytes and independent responses.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-010
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-010
+TITLE: Acceptance: Isolate provider outages
+STATEMENT: Start without the extractor, then simulate provider rejection at runtime. Read RSS and retrieve a completed representation in both conditions. Make reads through NOC and confirm unavailable acquisition is visible rather than being reported as a service-wide failure.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-010
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-011
+TITLE: Component check: Require explicit authorization for acquisition
+STATEMENT: Exercise refresh, every view event, file reads and restart with one accepted job; compare the persisted authorization ledger and observed selected media requests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-011
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-011
+TITLE: Acceptance: Require explicit authorization for acquisition
+STATEMENT: Trace provider media requests across these events, including a restart with one accepted job. Only the accepted job may acquire bytes. Drive the read and playback events from HELM and inventory provider requests before and after submitting its explicit command.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-011
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-012
+TITLE: Component check: Acquire one YouTube video with a 720p source ceiling
+STATEMENT: Capture requested format IDs with a compatible 720p, missing 720p, incompatible 720p and only 1080p. Assert the selected height before any media bytes are fetched and one result slot per video.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-012
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-012
+TITLE: Acceptance: Acquire one YouTube video with a 720p source ceiling
+STATEMENT: Offer 1080p, 720p and 480p, then remove 720p, then offer only 1080p. Inspect actual source requests for 720p, 480p and no video respectively. For each successful acquisition verify one library item with a single audiovisual file, not independently managed tracks. Compare provider fixture requests with source heights and confirm HELM lists one finished file, not separate tracks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-013
+TITLE: Component check: Prepare media for supported HELM clients
+STATEMENT: Hold muxing open and inject missing audio, unsupported video and invalid output. Assert no rec.file for rejected revisions and one positive-length video/mp4 representation for each valid path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-013
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-013
+TITLE: Acceptance: Prepare media for supported HELM clients
+STATEMENT: Acquire both pre-muxed and separate-track YouTube sources. Check that neither track is served during processing. Play and seek each final file offline with synchronized audio and video on iOS 6, modern iOS and WASM. Reject missing-track and incompatible results before publication. Record actual playback and seek observations separately for legacy iOS, modern iOS and WASM.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-013
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-014
+TITLE: Component check: Retain the acquisition queue independently of clients
+STATEMENT: Crash after acceptance and again mid-write; replay the command and assert stable job ID, one completed slot and no automatic restart of a paused or cancelled job.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-014
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-014
+TITLE: Acceptance: Retain the acquisition queue independently of clients
+STATEMENT: Enqueue from iOS, disconnect, restart REC mid-job and observe recovery and one completed result from WASM. Verify the completed file through NOC and compare its bytes with the fixture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-014
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-015
+TITLE: Component check: Observe and control acquisitions
+STATEMENT: Drive download to processing with bytes equal to total, pause and resume across restart, cancel processing and retry failure. Check unknown totals/ETA are null and rejected transitions have no effect.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-015
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-015
+TITLE: Acceptance: Observe and control acquisitions
+STATEMENT: Exercise each transition with known and unknown lengths. Pause, restart and resume, cancel during processing, then retry a failed operation. Compare reported progress and final state with actual work. Inspect both job and copy indicators from a second HELM client throughout the sequence.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-015
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-016
+TITLE: Component check: Protect completed copies from incomplete work
+STATEMENT: Fail write, mux and validation at separate points, cancel during mux, then restart with abandoned files. Assert no candidate is readable and prior completed bytes and revision are unchanged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-016
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-016
+TITLE: Acceptance: Protect completed copies from incomplete work
+STATEMENT: Interrupt muxing, cancel, truncate output and fail validation. Check no partial result is served, no separate track files remain after resolution and previously completed bytes remain identical. Check both library inventory and NOC byte access before and after restart.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-016
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-017
+TITLE: Component check: Coalesce identical acquisitions
+STATEMENT: Race two distinct operation IDs for the same video plus an exact replay and a conflicting action using the first ID. Assert shared job or completed slot and one extraction/download.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-017
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-017
+TITLE: Acceptance: Coalesce identical acquisitions
+STATEMENT: Request the same video simultaneously from two clients via different playlists and retry one command. Verify one provider download and both intended device transfers. Confirm each explicitly requesting device independently finishes its intended transfer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-017
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-018
+TITLE: Component check: Keep explicitly acquired media until explicit removal
+STATEMENT: Inject clock advance, quota pressure, metadata removal and lost credentials while exercising view and local-copy changes; assert no unlink except on matching remove.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-018
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-018
+TITLE: Acceptance: Keep explicitly acquired media until explicit removal
+STATEMENT: Apply each condition, restart and retrieve the same bytes. Explicitly remove the copy and confirm it is no longer served. Retrieve via NOC after every condition and verify removal does not clear history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-018
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-019
+TITLE: Component check: Manage REC storage by completed file
+STATEMENT: Fill a bounded store mid-write, assert no eviction; remove the selected current revision and verify counter deltas, retained rows and successful explicit retry after freeing space.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-019
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-019
+TITLE: Acceptance: Manage REC storage by completed file
+STATEMENT: Fill a bounded store during acquisition. Verify no eviction, remove one whole YouTube file while retaining other videos and history, compare usage and retry. Compare NOC status and disk usage with a disposable storage fixture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-019
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-020
+TITLE: Component check: Download a playlist snapshot
+STATEMENT: Submit a repeated, ready and unavailable video plus an ID-less placeholder; mutate membership before the worker runs. Assert only the captured eligible IDs authorize media requests and unavailable items remain visible.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-020
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-020
+TITLE: Acceptance: Download a playlist snapshot
+STATEMENT: Request a list with a duplicate, an acquired item and an unavailable entry. Add another item during processing. Check requests and results against the original snapshot. Restart after acceptance and verify the same capture is honored through HELM's downloads and catalog.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-021
+TITLE: Component check: Bound provider activity
+STATEMENT: Queue a large batch, hold the active provider operation and inject throttle, extractor failure and auth rejection; count group concurrency and subprocess attempts, and read RSS and a completed file while held.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-021
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-021
+TITLE: Acceptance: Bound provider activity
+STATEMENT: Queue a large playlist, inject throttling and authentication rejection, and verify bounded activity, no retry loop and continued unrelated reads. Exercise a second client through NOC while the first starts the queued work.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-021
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-022
+TITLE: Component check: Confine provider credentials to REC
+STATEMENT: Use a mode matrix and synthetic sentinel; have the fake extractor modify its input, then assert the original is unchanged and NOC sees no secret or cookie path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-022
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-022
+TITLE: Acceptance: Confine provider credentials to REC
+STATEMENT: Use synthetic credentials. Reject insecure permissions and check the original remains unchanged after a provider writes its working cookie jar. Inspect NOC and HELM traffic for the fixture secret. Check subprocess and filesystem behavior without using any real credentials.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-022
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-023
+TITLE: Component check: Exclude credentials from synchronization and diagnostics
+STATEMENT: Check the effective ignore policy for each host profile with a sentinel path, and scan captured logs, catalog, errors and private work after success, cancellation, error and startup recovery.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-023
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-023
+TITLE: Acceptance: Exclude credentials from synchronization and diagnostics
+STATEMENT: Check effective exclusions for each host profile with a synthetic file. Exercise success, cancellation, crash recovery and provider errors. Search captured artifacts for a sentinel and check for leftover working copies. Verify using synthetic credentials in isolated config; absence of deployment exclusions is a failure, not evidence of safe provisioning.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-023
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-024
+TITLE: Component check: Recover from rejected credentials
+STATEMENT: Reject credentials, exercise scheduled/manual/download attempts before and after restart, then replace the jar. Count zero gated provider calls and prove replacement does not bypass a later throttle.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-024
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-024
+TITLE: Acceptance: Recover from rejected credentials
+STATEMENT: Remove, expire and reject a synthetic credential. Check status and retained data. Verify zero further authenticated requests with the same credentials across retries, manual refresh, restart and the next scheduled sync. Replace the credential and verify manual refresh succeeds once any provider throttle expires. Read status through HELM and verify actionable reason without secret material or deleted copies.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-024
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-025
+TITLE: Component check: Keep provider access behind NOC
+STATEMENT: Inject signed artwork URLs, non-raster bytes and oversized raster fixtures. Assert bounded validated rec.artwork replies, missing artwork fallback and no upstream URL, credential or path in outputs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-025
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-025
+TITLE: Acceptance: Keep provider access behind NOC
+STATEMENT: Capture traffic while browsing and downloading with signed fixture URLs. Verify only NOC is contacted by HELM and no upstream secrets or paths appear in responses, errors or links. Also check artwork failures use placeholders and only NOC requests are observed on HELM.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-025
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-026
+TITLE: Component check: Own playback positions and viewing state in REC
+STATEMENT: Test 479000, 480000 and 481000 ms and 59, 60, 61, 539, 540, 541 seconds of a 600-second asset. Race later rewind and completion against delayed progress; assert exact eligibility, result guards and unchanged state for stale writes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-026
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-026
+TITLE: Acceptance: Own playback positions and viewing state in REC
+STATEMENT: Start fresh clients with independent stores. Test 7:59, 8:00 and 8:01; on a 600-second item test 59, 60, 61, 539, 540 and 541 seconds. Only 61 and 539 resume. Switch from audio-only presentation to video across devices. Test unknown then known duration, stale short bookmarks, replay and completion. Restart REC and discard HELM projections; verify viewed state survives independently of bookmarks. Confirm cross-client continuity through NOC survives restarting REC with persistent state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-026
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-027
+TITLE: Component check: Maintain shared viewing history
+STATEMENT: Replay a start ID exactly, complete a short item, then forget or clear. Deliver old starts and completion after deletion and assert no new row, unchanged file bytes and no duplicate history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-027
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-027
+TITLE: Acceptance: Maintain shared viewing history
+STATEMENT: Prepare but do not play an item, play a short item to completion and partially play a longer one. Inspect history from another client, remove the playlist, remove one entry and clear history. Verify media remains and cleared entries do not reappear on resync. Reconnect a previously offline writer after clear and verify its old operations cannot restore any cleared row.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-027
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-REC-028
+TITLE: Component check: Back off after YouTube synchronization failures
+STATEMENT: With fake time assert 12:00, 12:05, 12:15, 12:30 then 16:00; restart and interleave manual calls, success and a later Retry-After. Count actual calls and verify throttle blocks new acquisition and status projects next eligibility.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-REC-028
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-REC-028
+TITLE: Acceptance: Back off after YouTube synchronization failures
+STATEMENT: With a controlled clock and immediate transient failures starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, request refresh from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media. Read the failure and next eligible time through NOC while using RSS and a retained REC file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-028
+  ROLE: Verifies

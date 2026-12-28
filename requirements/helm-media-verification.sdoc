@@ -1,0 +1,595 @@
+[DOCUMENT]
+TITLE: HELM media verification — planned, no execution evidence
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-000
+TITLE: Component check: Require feature parity across all supported HELM platforms
+STATEMENT: Run shared state-machine fixtures against native and WASM adapter seams and inspect source/build manifests for duplicate workflow logic. Verify the fork uses the shared session rather than Retro-DLP's local bookmark store, and record all platform-specific adapter responsibilities.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-000
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-000
+TITLE: Acceptance: Require feature parity across all supported HELM platforms
+STATEMENT: Run RF-SYST-MEDIA-HELM-001 through RF-SYST-MEDIA-HELM-030 against equivalent permissions and isolated NOC fixtures on NOC-hosted WASM, legacy iOS 6 and modern iOS, plus any other supported release target. Record each case and target independently. Fail the release gate for any missing, stubbed, skipped, failing or unverified required workflow; document OS-permitted exceptions only where explicitly allowed, not as inferred passes. Review the changed build inputs for shared logic and bounded platform adapters.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-001
+TITLE: Component check: Navigate REC destinations
+STATEMENT: Drive the shared router into every destination and back; open RSS and a device/REC download without a playlist key. Assert route, selection and no unintended actions.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-001
+TITLE: Acceptance: Navigate REC destinations
+STATEMENT: Visit each destination on both targets, read an RSS article, return through Back and open a download whose source playlist is gone. Verify each with equivalent native and WASM permissions; use a deleted source playlist fixture.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-002
+TITLE: Component check: Browse and refresh YouTube playlists
+STATEMENT: Use empty, repeated, missing-artwork and stale lists with a failed next provider page. Assert old data and status, order/counts, one POST and no download requests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-002
+TITLE: Acceptance: Browse and refresh YouTube playlists
+STATEMENT: Compare both clients with a fixture containing empty, repeated and unavailable entries. Request refresh, fail a continuation and check the retained collection and status. Verify retained order, two special collections and no misleading empty display after failed refresh.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-003
+TITLE: Component check: Show video metadata and viewing state
+STATEMENT: Render full and sparse models plus a viewed short item; capture view, download and artwork requests and assert just the permitted scoped artwork read.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-003
+TITLE: Acceptance: Show video metadata and viewing state
+STATEMENT: Render full and sparse entries, including a viewed short item with no progress. Check zero acquisition and viewing updates during browsing. Verify unavailable art and unknown duration are shown without invented values.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-004
+TITLE: Component check: Distinguish source, REC and device availability
+STATEMENT: Render neither, each location alone, both and withdrawn provider with pending work; verify independent indicators and no separate track controls or implicit jobs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-004
+TITLE: Acceptance: Distinguish source, REC and device availability
+STATEMENT: Show REC only, device only, both, neither and a withdrawn source. Verify one availability indicator per location, with no track selector or separate audio download. Include a withdrawn video playable only on one device.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-004
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-005
+TITLE: Component check: Browse retained metadata offline
+STATEMENT: Inject repeated cursor, dangling entry, oversized page and disconnect before final page; assert no partial replacement, then retry from the first page and confirm local state is untouched.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-005
+TITLE: Acceptance: Browse retained metadata offline
+STATEMENT: Disconnect after synchronization and then separately disconnect REC from NOC. Browse the retained list and confirm only complete local copies offer playback. Repeat with a cursor expiry while HELM remains connected to NOC; stale catalog and local playback must remain usable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-006
+TITLE: Component check: Restore playlist and video selections
+STATEMENT: Round-trip IDs, change playlist order, resolve on an empty projection and reject wrong-kind or malformed IDs. Assert no writes or playback start on selection/navigation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-006
+TITLE: Acceptance: Restore playlist and video selections
+STATEMENT: Copy links across clients, reorder a playlist and reload. Verify durable selection, safe unavailable states and no playback or write side effects. Exercise WASM Back and Forward as well as cross-client copy/open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-006
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-007
+TITLE: Component check: Manage REC acquisitions remotely
+STATEMENT: Drive command creation and exact retry after lost response, exercise action eligibility for each job state and assert read-only mode neither persists intent nor sends writes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-007
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-007
+TITLE: Acceptance: Manage REC acquisitions remotely
+STATEMENT: Start from one device, disconnect it and exercise controls from another. Check read-only access cannot submit or queue changes. Exercise both an individual and playlist acquisition and verify job recovery after disconnect.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-007
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-008
+TITLE: Component check: Require explicit device downloads
+STATEMENT: Feed replica, render, playback and foreign device events with a completed REC file; assert no new local job or GET, then confirm the explicit action creates one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-008
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-008
+TITLE: Acceptance: Require explicit device downloads
+STATEMENT: Refresh, browse, play a local file and complete a remote acquisition. Verify no media transfer until an explicit device request, and none to the other client. Monitor both clients’ file request counters and deliberate download stores.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-008
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-009
+TITLE: Component check: Coordinate both stages from one request
+STATEMENT: Drive absent, already pending, ready and processing-failed cases with mock NOC and store. Check stage labels, zero pulls before ready, byte equality and no playback handoff.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-009
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-009
+TITLE: Acceptance: Coordinate both stages from one request
+STATEMENT: Request absent, pending and completed videos. Verify no transfer before REC finishes muxing and validation, and none on mux failure. Compare the completed local file byte-for-byte with REC, disconnect and play it with sound. Confirm no redundant acquisition or additional track files. Exercise the single action without subsequent user confirmation between the two stages.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-009
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-010
+TITLE: Component check: Recover authorized device transfers
+STATEMENT: Restart after persisted and uncommitted chunks; inject wrong ETag, wrong Content-Range, truncated response, equal-length replacement and cancellation. Assert no append across mismatch, no cancelled restart and exact final bytes for the valid resume.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-010
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-010
+TITLE: Acceptance: Recover authorized device transfers
+STATEMENT: Interrupt each stage, restart offline, reconnect and compare final bytes. Replace a partial source, cancel another and verify neither is incorrectly resumed. Include suspension as well as network loss and verify the recovered progress labels.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-010
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-011
+TITLE: Component check: Manage downloads outside playlists
+STATEMENT: Populate each state with known/unknown progress, delete playlist metadata and assert membership, labels, control affordances and command scopes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-011
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-011
+TITLE: Acceptance: Manage downloads outside playlists
+STATEMENT: Populate each state, remove the originating playlist and operate the remaining downloads from the overview on both clients. Operate both locations and verify absent totals are not shown as completion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-011
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-012
+TITLE: Component check: Remove only the selected copy
+STATEMENT: Mock each removal and a stale REC revision; assert correct local storage calls versus POST, no track operations and preservation of the other location.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-012
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-012
+TITLE: Acceptance: Remove only the selected copy
+STATEMENT: Place the same video on two devices and REC. Remove it from one device, verify the other copies, then remove it from REC. Resynchronize and play the remaining device copy with sound. Confirm the unaffected device continues playing the same file offline.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-012
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-013
+TITLE: Component check: Retain deliberate downloads separately from caches
+STATEMENT: Evict caches, reject writes by quota and corrupt/remove a completed fixture. Assert totals, no pruning and that unavailable files cannot be handed to the player.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-013
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-013
+TITLE: Acceptance: Retain deliberate downloads separately from caches
+STATEMENT: Clear disposable caches, induce quota failure and externally remove a file. Verify storage totals, retained copies and corrected availability before and after explicit removal. Repeat after restart and explicitly reclaim storage from Downloads.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-013
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-014
+TITLE: Component check: Play completed local files only
+STATEMENT: Supply REC-only, source-only, corrupt and partial references, then a valid local file with network functions disabled. Assert decoder receives only the completed file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-014
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-014
+TITLE: Acceptance: Play completed local files only
+STATEMENT: Attempt playback with provider-only, REC-only and partial files. Check no playback or automatic transfer. Complete the download, disable networking, play and seek on both clients without remote media requests. Verify seek and audible playback from completed copies while every remote endpoint is disabled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-014
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-015
+TITLE: Component check: Provide a reusable media player
+STATEMENT: Open audio and audiovisual fixtures from playlist and Downloads then remove the playlist. Assert the same session/transport API and same local-source checks for all entry points.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-015
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-015
+TITLE: Acceptance: Provide a reusable media player
+STATEMENT: Play a YouTube video from a playlist and from Downloads after removing the playlist. Exercise shared controls with a provider-independent audio file. Exercise play, pause and seek on provider-independent audio and the local video.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-015
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-016
+TITLE: Component check: Control playback and video presentation
+STATEMENT: Feed started, paused, seeking, rate-changed and stopped callbacks; assert command and presentation state. Verify fullscreen and aspect changes do not create another decoder/session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-016
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-016
+TITLE: Acceptance: Control playback and video presentation
+STATEMENT: Operate each control on both targets while playing and paused. Check timing, rate and aspect changes against the same fixture. Compare onscreen values with observed engine state and visible aspect behavior on each target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-016
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-017
+TITLE: Component check: Adapt transport to duration
+STATEMENT: Table-test 480000/480001 ms, 5000/5001 ms, both ends and an unknown duration. Assert exact clamp, navigation availability and preservation of play/pause for both command sources.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-017
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-017
+TITLE: Acceptance: Adapt transport to duration
+STATEMENT: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Compare external and onscreen controls. Include identical short/long outcomes for onscreen and supported external control invocations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-017
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-018
+TITLE: Component check: Listen to video without displaying it
+STATEMENT: Toggle while playing and paused; inspect session identity, near-continuous position, rate and identical local file inventory. Reject extraction, network fetch or a replacement play intent.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-018
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-018
+TITLE: Acceptance: Listen to video without displaying it
+STATEMENT: Switch twice mid-item while offline and again while paused. Verify continuity and unchanged local files. Verify switching back to video does not replay or seek the item.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-018
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-019
+TITLE: Component check: Separate playback lifetime from presentation
+STATEMENT: Move a fake engine across route and view lifecycles, then reopen; assert one session and no duplicate start, pause or decoder creation caused by navigation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-019
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-019
+TITLE: Acceptance: Separate playback lifetime from presentation
+STATEMENT: Dismiss during playback, browse MESS, News and FLOOR, reopen and check one advancing player with the same queue and current occurrence. Verify Now Playing reports progress for the same item before and after reopening.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-019
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-020
+TITLE: Component check: Reach Now Playing from other destinations
+STATEMENT: Publish change, pause, advance and stop events; assert indicator item/state, target and inactive behavior after stop.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-020
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-020
+TITLE: Acceptance: Reach Now Playing from other destinations
+STATEMENT: Inspect the indicator from unrelated destinations through pause, resume, advancement and stop. Verify it tracks the active item and never revives a stopped session. Verify the route opens the current session rather than resetting its queue or position.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-020
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-021
+TITLE: Component check: Snapshot only downloaded playlist occurrences
+STATEMENT: Build from 100 occurrences with 12 playable including a duplicate, start at the second occurrence and add a new copy mid-play. Assert fixed eligible order, auto-advance and zero new download calls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-021
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-021
+TITLE: Acceptance: Snapshot only downloaded playlist occurrences
+STATEMENT: With 12 of 100 entries playable, check count and exact order including a repeated video. Start at its second occurrence, add another download during playback and verify the snapshot stays fixed. Repeat with none eligible and zero acquisition requests. Verify visible count and exact order, including the second occurrence start and empty-state behavior.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-021
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-022
+TITLE: Component check: Bound player preparation
+STATEMENT: Instrument decoder and file preparation for one, 12 and 1000 eligible occurrences. Assert at most two concurrently prepared/preparing, unchanged with queue size, and release on replacement and stop.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-022
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-022
+TITLE: Acceptance: Bound player preparation
+STATEMENT: Compare prepared players and open media files at startup and during advancement for small and large playlists. Capture prepared-player and file-handle counts rather than relying on startup time alone.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-022
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-023
+TITLE: Component check: Distinguish playback failure and completion
+STATEMENT: Inject natural end for a valid sequence and then a decoder error or missing file on next. Assert final replay state, failed target, no skip and no completion event for failure.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-023
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-023
+TITLE: Acceptance: Distinguish playback failure and completion
+STATEMENT: Finish a valid queue, then remove or corrupt a queued file after selection. Check replay in the first case and explicit failure at the correct occurrence in the second. Verify failure never appears as watched-to-completion in shared REC history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-023
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-024
+TITLE: Component check: Continue background audio
+STATEMENT: With a lifecycle fixture, simulate background, lock, advancement and forced suspend; assert no unintended destruction/completion and preserved occurrence and position.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-024
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-024
+TITLE: Acceptance: Continue background audio
+STATEMENT: Exercise background, lock and foreground during playback and advancement on each target. Record platform restrictions separately; do not count an untested transition as passing. List observed OS restrictions and evidence per target; a skipped check is not a pass.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-024
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-025
+TITLE: Component check: Integrate platform media controls
+STATEMENT: Record adapter metadata/commands through progression and stop; compare supported Previous/Next and pause/resume to the shared duration table and assert unsupported commands are not registered.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-025
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-025
+TITLE: Acceptance: Integrate platform media controls
+STATEMENT: Compare metadata and remote commands with the active item before and after advancement, while hidden and after stop. Check unsupported controls do not misrepresent availability. Test actual supported remote/headphone actions and record unavailable platform facilities per target.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-025
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-026
+TITLE: Component check: Respect interruptions and user intent
+STATEMENT: Simulate interruption of playing then paused sessions, deny OS resume and change user intent to pause while interrupted. Assert exact resume gating and retained selection.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-026
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-026
+TITLE: Acceptance: Respect interruptions and user intent
+STATEMENT: Interrupt playing and paused sessions, deny resumption and pause during interruption. Confirm no unintended restart or loss of selection. Confirm a forced interruption does not mark a completed view.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-026
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-027
+TITLE: Component check: Apply REC bookmark policy on every playback path
+STATEMENT: Exercise late callbacks after advance and audio/video transitions. Assert event target, no prepare-only start, the 8-minute and strict 10/90 cutoffs and zero for a new short-item session. Assert natural end only clears the outgoing item's bookmark.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-027
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-027
+TITLE: Acceptance: Apply REC bookmark policy on every playback path
+STATEMENT: Exercise both presentation modes and all transitions at the eight-minute and 10/90 percent boundaries. Reopen an active short item, then start it anew. Advance in the background and verify only the outgoing bookmark clears on completion. Inspect both playback position and REC state, not merely request presence.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-027
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-028
+TITLE: Component check: Restore playback and viewing state from REC
+STATEMENT: Discard projected viewing state and rebuild it from REC while retaining device files; verify all presentations use one video ID and only eligible bookmarks restore.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-028
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-028
+TITLE: Acceptance: Restore playback and viewing state from REC
+STATEMENT: Pause a long video in Audio Only mode on iOS, synchronize, then resume with video visible from another playlist on WASM. Reverse roles, discard local projections and verify REC restores state. Play a short item and verify the other client sees viewing but starts at zero. Check a fresh authorized device from both video and Audio Only paths.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-028
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-029
+TITLE: Component check: Reconcile offline playback without a second source of truth
+STATEMENT: Race queued offline start/progress/completion and duplicate acknowledgments against another client’s rewind, replay and clear, with restart between capture and reply; assert no guard substitution, regression or duplicate effect and zero read-only write intents.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-029
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-029
+TITLE: Acceptance: Reconcile offline playback without a second source of truth
+STATEMENT: Play offline, reconnect and verify REC and a fresh client converge. Race delayed updates with a later deliberate rewind, replay, completion and history clear on another client. Repeat delivery and verify no regression or duplicate history. Check read-only operation counters. Confirm both clients and a fresh profile converge after the conflict.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-029
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-HELM-030
+TITLE: Component check: Present shared viewing history
+STATEMENT: Project entries with ties, short completed and long resumable media, a REC-only item and read-only mode; assert sort, affordances and exact guarded command payloads without file writes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-HELM-030
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-HELM-030
+TITLE: Acceptance: Present shared viewing history
+STATEMENT: Mix completed short and partially played long items, including a REC-only copy. Verify actions, chronology and cross-device clearing without changing storage. Verify a delayed disconnected client cannot resurrect cleared history on reconnect.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-030
+  ROLE: Verifies

@@ -1,0 +1,306 @@
+[DOCUMENT]
+TITLE: HELM media software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-000
+TITLE: Require feature parity across all supported HELM platforms
+STATEMENT: HELM shall implement media destination identity, catalog/control codec, job and queue state machines, viewing policy and application UI once in shared HELM. Native and WASM adapters may implement only platform services, including storage, presentation, decode and system media integration. Keep the independent MRC UIKit/AVFoundation player fork and apply the same workflows and permissions on all release targets, including legacy iOS.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-001
+TITLE: Navigate REC destinations
+STATEMENT: The shared REC router shall expose News, YouTube, Downloads, History and Now Playing as separate destinations with working Back navigation, preserving existing RSS destinations and permitting entry without playlist context.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-002
+TITLE: Browse and refresh YouTube playlists
+STATEMENT: HELM shall render confirmed playlist kind, title, ordered occurrences, entry and REC-download counts, artwork or fallback, and distinguish empty, refreshing, stale and unconfirmed results. Manual refresh shall send exactly the rec-control refresh action and show failure and next eligibility from status.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-003
+TITLE: Show video metadata and viewing state
+STATEMENT: HELM shall present typed optional video metadata, REC viewed/completed state and only eligible progress. Browse and artwork display shall perform no viewing writes or media acquisition.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-004
+TITLE: Distinguish source, REC and device availability
+STATEMENT: HELM shall compute separate provider, REC job/file and device job/file states by canonical video ID and show location-specific actions for the single YouTube representation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-005
+TITLE: Browse retained metadata offline
+STATEMENT: HELM shall validate and stage the entire bounded rec.catalog cursor walk in its credential-scoped store, atomically replace remote projection only at a terminal page and retain the previous projection on disconnect, expiry or invalid response. Offline/REC-unavailable remote rows shall be marked stale and local completed files shall stay independently usable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-006
+TITLE: Restore playlist and video selections
+STATEMENT: Shared HELM route encoding shall use canonical REC playlist and video IDs, not local keys or positions. Authorized fresh clients shall resolve a target through NOC; missing or unauthorized targets shall show a safe unavailable state without mutating REC or device state.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-006
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-007
+TITLE: Manage REC acquisitions remotely
+STATEMENT: HELM shall send scoped rec-control acquire, job and file operations only when authorized, demonstrate separate pending/accepted/failed/uncertain states, and reuse the same operation identity for delivery retries while observing durable REC job state independently of the initiating client.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-008
+TITLE: Require explicit device downloads
+STATEMENT: HELM shall create a durable local-transfer intention only from an explicit Download to This Device action scoped to the invoking profile/device; no catalog reconciliation, playback, REC completion or other-device job may synthesize one.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-009
+TITLE: Coordinate both stages from one request
+STATEMENT: A device intent shall join or request a compatible REC acquisition when necessary, wait for the validated current file descriptor and then transfer that exact file on that device; display distinct acquisition and transfer states without starting playback, conversion or extra track downloads.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-010
+TITLE: Recover authorized device transfers
+STATEMENT: HELM shall persist device intent and verified contiguous offset along with ID, revision and length, validating 206 headers and exact range before accepting a chunk. After interruption, recover only matching revisions; never auto-resume a cancelled or stale-revision job.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-010
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-011
+TITLE: Manage downloads outside playlists
+STATEMENT: The shared downloads overview shall derive REC and local job and copy lists independently of playlist membership, show honest progress for queued/active/paused/failed/completed work and expose only state- and location-appropriate controls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-012
+TITLE: Remove only the selected copy
+STATEMENT: HELM local removal shall delete only the selected whole local file and its local availability. REC removal shall send only the selected file ID and revision and reconcile remote availability without deleting a device file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-013
+TITLE: Retain deliberate downloads separately from caches
+STATEMENT: HELM shall store deliberate complete and incomplete files separately from disposable caches and use platform-local storage outside the in-memory WASM SQLite mirror. Report media usage and no-space failures; invalidate missing, invalid or partial files without automatically deleting valid completed files.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-013
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-014
+TITLE: Play completed local files only
+STATEMENT: The player entry point shall require a validated, completed local representation and receive only its platform-local file or handle. Do not turn preparation or a play request into any network or download fallback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-014
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-015
+TITLE: Provide a reusable media player
+STATEMENT: HELM shall use one provider-independent playback session model for supported audio and audiovisual files, receiving item identity, local source and capability metadata without requiring playlist context.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-015
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-016
+TITLE: Control playback and video presentation
+STATEMENT: Shared player commands shall bind actual engine state to play, pause, stop, scrub/seek, elapsed and remaining time, playback speed and previous/next; video presentation adapters shall expose full-screen and aspect fit/fill without changing session identity.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-016
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-017
+TITLE: Adapt transport to duration
+STATEMENT: Use the Retro-DLP content thresholds in shared transport: known duration at most 480000 ms treats Previous after 5000 ms as restart, otherwise selects previous occurrence; Next selects next. For longer known duration seek -30000/+60000 ms with clamping and unchanged play intent. Unknown duration shall not guess a long seek; use available occurrence navigation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-017
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-018
+TITLE: Listen to video without displaying it
+STATEMENT: HELM shall implement Audio Only as a presentation toggle for the same completed video and its audio track. Keep the same occurrence, position, rate and paused/playing state with no media rewrite or new decode source.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-018
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-019
+TITLE: Separate playback lifetime from presentation
+STATEMENT: Own one active playback session above view lifetimes. View dismissal and unrelated navigation shall not tear down an active session; reopened views bind to the existing selection, queue and transport.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-019
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-020
+TITLE: Reach Now Playing from other destinations
+STATEMENT: All unrelated destinations shall consume the shared active-session projection for current item, transport and route back. Clear active status on stop without using indicator activation to start a new session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-020
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-021
+TITLE: Snapshot only downloaded playlist occurrences
+STATEMENT: Build an immutable queue of ordered eligible occurrence IDs with completed playable local files, retaining duplicates and reporting eligible count. Start at the selected eligible occurrence, advance only within that snapshot and report an empty queue without any playback or acquisition.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-021
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-022
+TITLE: Bound player preparation
+STATEMENT: HELM shall prepare only the current and at most one next occurrence, releasing obsolete prepared players and file handles on advance, stop or queue replacement; never pre-open the entire snapshot.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-022
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-023
+TITLE: Distinguish playback failure and completion
+STATEMENT: HELM shall classify actual end-of-media separately from failures. On normal final completion retain the last selection for explicit replay. Halt on a missing or failed included occurrence and show that occurrence without skipping or emitting its completion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-023
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-024
+TITLE: Continue background audio
+STATEMENT: Platform adapters shall support background/lock audio where the OS permits and report forced interruption to shared transport without synthesizing completion or dropping session identity and eligible progress.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-024
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-025
+TITLE: Integrate platform media controls
+STATEMENT: Adapters shall publish available platform metadata for current item (including artwork and elapsed time when supported), clear it on stop and forward system/headphone commands to the same shared transport rules as onscreen controls. Do not advertise unsupported controls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-025
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-026
+TITLE: Respect interruptions and user intent
+STATEMENT: Shared transport shall track the latest user play intent separately from platform interruption permission. Resume only when both permit, preserving current item, occurrence and eligible position regardless of denial.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-026
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-027
+TITLE: Apply REC bookmark policy on every playback path
+STATEMENT: HELM shall attach video, play ID and causal guard to the originating playback session before dispatch. Emit actual start, progress during play and on pause, seek, interruption, stop or departure, and natural completion only; apply REC eligibility on direct play, advancement and replay, preserving live position when reopening the same session.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-027
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-026
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-028
+TITLE: Restore playback and viewing state from REC
+STATEMENT: HELM shall source durable views, completion, bookmarks and history only from credential-scoped REC projections through NOC. The active player, local bytes and device job records remain local; use no separate authoritative bookmark/history database.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-028
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-029
+TITLE: Reconcile offline playback without a second source of truth
+STATEMENT: HELM shall persist pending write intent for authorized users only, serialize causal playback events and retry identical frozen payloads after uncertainty. On stale guard discard that chain without rebase, refresh REC projection and avoid recreating history or disturbing local transport.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-029
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MEDIA-HELM-030
+TITLE: Present shared viewing history
+STATEMENT: HELM shall render REC history newest first with deterministic tie ordering, show viewed, completed and eligible resume state, and allow replay/resume only for playable local copies. Authorized forget/clear shall send the proper history scope and epoch and leave all files intact.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-030
+  ROLE: Refines

@@ -1,0 +1,145 @@
+[DOCUMENT]
+TITLE: NOC media verification — planned, no execution evidence
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-001
+TITLE: Component check: Mediate completed media downloads
+STATEMENT: Use mock hub counters on both listener modes. Exercise missing, revoked and URL auth, wrong cache scope, cross-origin POST, wrong request header and read-only POST; assert no rejected call reaches REC.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-001
+TITLE: Acceptance: Mediate completed media downloads
+STATEMENT: Exercise both listener policies, missing and revoked credentials, URL credentials and incomplete media. Check that rejected requests obtain no bytes and unauthorized requests never reach REC. Make a valid request afterward and compare scoped bytes through NOC without direct REC contact.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-002
+TITLE: Component check: Bound memory across large transfers
+STATEMENT: Use virtual large files and a blocked writable response. Assert no next pull while blocked, maximum chunk and in-flight counts and bounded queued work at configured concurrency capacity.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-002
+TITLE: Acceptance: Bound memory across large transfers
+STATEMENT: Transfer files exceeding the module message and process memory budgets to a slow reader. Compare peak buffering for increasing sizes and verify source reads stop when buffers fill. Compare maximum buffered bytes and outstanding reads as lengths grow; run simultaneous catalog traffic without waiting for a held download.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-003
+TITLE: Component check: Resume only the same representation
+STATEMENT: Use equal-length old/new revisions and malformed second replies. Assert old continuation and wrong If-Range are refused; assert no new-revision bytes are appended after first old chunk.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-003
+TITLE: Acceptance: Resume only the same representation
+STATEMENT: Interrupt and resume a transfer and compare bytes. Replace the source with different bytes of equal size and verify the old continuation is refused. Compare the resulting file bytes after a valid resumed transfer and retain a failed state on mismatched continuation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-004
+TITLE: Component check: Retrieve bounded portions for downloads
+STATEMENT: Test an interior 65537-byte range, first and final single bytes, and missing, open, suffix, multipart, reversed, oversized and overflow intervals. Assert exact response headers, pull intervals and output bytes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-004
+TITLE: Acceptance: Retrieve bounded portions for downloads
+STATEMENT: Retrieve first, interior and final intervals and compare offsets, total length and bytes. Reject out-of-bounds intervals and verify no preceding payload is sent. Leave the file deliberately incomplete on a HELM client and check no playback is possible.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-004
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-005
+TITLE: Component check: Isolate and terminate transfers
+STATEMENT: Hold rec.file replies or downstream output; inject each termination and flush late replies. Assert released slots, no post-revocation writes and independent RSS/FLOOR and second-client progress.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-005
+TITLE: Acceptance: Isolate and terminate transfers
+STATEMENT: Hold slow downloads open alongside RSS and FLOOR operations. Cancel one, disconnect another and revoke a third credential. Verify prompt resource release, continued unrelated operations and no further protected delivery to revoked clients. Verify revoked clients cannot restart delivery using the previous credential.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MEDIA-NOC-006
+TITLE: Component check: Restrict media access to module representations
+STATEMENT: Inject path/URL/foreign IDs, oversize pages, invalid status/field shapes and bad artwork data. Assert rejection or sanitized gateway error, no file opens or arbitrary fetches, and exact RPC routing for valid catalog, control, artwork and file requests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MEDIA-NOC-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MEDIA-NOC-006
+TITLE: Acceptance: Restrict media access to module representations
+STATEMENT: Try foreign identifiers, paths and external URLs. Verify no filesystem read or provider request and confirm valid retrieval traverses the module interface. Trace approved media and artwork through the registered REC hub peer only, and confirm malformed module responses do not look like a successful empty catalog.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-NOC-MEDIA-006
+  ROLE: Verifies

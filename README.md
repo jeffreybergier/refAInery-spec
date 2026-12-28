@@ -84,6 +84,20 @@ refines the video portion of `RF-SYS-053`. The [catalog](requirements/rec-youtub
 [NOC transfers](requirements/noc-media.sdoc) and [HELM downloads and playback](requirements/helm-media.sdoc)
 are planned system requirements, not implementation or passing test evidence.
 
+The [media wire contract](requirements/media-wire.md) defines REC, NOC and
+HELM interoperability. The capability map links the corresponding software,
+component test and system acceptance records. Run the scoped trace check from
+the media integration spec checkout:
+
+```sh
+./check --component REC --component NOC --component HELM
+```
+
+Use isolated REC and NOC state, synthetic provider metadata and credentials,
+and redistributable media fixtures for the planned acceptance checks. The
+HELM parity gate (`RF-SYST-MEDIA-HELM-000`) requires separate platform results;
+trace validation and Chromium results alone do not satisfy it.
+
 [`requirements/mess-system.sdoc`](requirements/mess-system.sdoc) expands
 `RF-SYS-052` into chat and email requirements. Like a ship's mess hall, MESS
 is where conversations happen. The iMessage adapter uses `imsg` directly on
