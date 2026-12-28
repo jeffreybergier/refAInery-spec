@@ -1,0 +1,91 @@
+[DOCUMENT]
+TITLE: REC — YouTube catalog and credentials
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-003
+TITLE: Discover the authenticated playlist collection
+STATEMENT: REC shall discover the playlists accessible in the authenticated YouTube library without manual playlist configuration, including private and saved playlists exposed there, Watch Later and Liked Videos.
+VERIFICATION: Supply a paginated account fixture with owned, private and saved playlists and both special collections. Check all pages, no duplicate special collections and no requirement to enter IDs.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-004
+TITLE: Refresh metadata every four hours and on request
+STATEMENT: REC shall schedule YouTube catalog and membership refresh every four hours independently of RSS and connected clients, and accept an immediate manual refresh. Both paths shall reconcile additions, removals, renames and reordering without acquiring audio or video. Overlapping requests may share a refresh.
+VERIFICATION: With a controlled clock and no HELM connected, check scheduled refreshes at four and eight hours, not hourly. Change RSS frequency, request an intervening manual refresh and compare the resulting catalog with the provider. Count zero media acquisitions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-005
+TITLE: Preserve playlist occurrences and common video identity
+STATEMENT: REC shall preserve playlist identities, provider order, repeated occurrences and genuinely empty playlists. Each occurrence of a video across all playlists shall reference the same underlying video regardless of position or title.
+VERIFICATION: Sync A,B,A and another list containing A. Rename and reorder the lists. Check all occurrences, one video identity for A, and retention of an empty third list.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-006
+TITLE: Keep available descriptive metadata
+STATEMENT: REC shall retain available titles, channels, durations, artwork references, publication information and availability for discovered videos. Missing optional fields shall not prevent browsing otherwise usable entries.
+VERIFICATION: Mix complete entries with missing durations, artwork and dates. Check known values survive and missing values are not invented.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-007
+TITLE: Distinguish a failed refresh from authoritative removal
+STATEMENT: REC shall retain the last confirmed catalog for affected collections when authentication, extraction, connectivity or pagination fails, report incomplete synchronization, and reconcile removals only from a confirmed complete result.
+VERIFICATION: Fail a continuation, return an unexpected login page and interrupt a refresh. Verify previous entries survive and status is not current. Then return a confirmed empty playlist and verify its membership clears.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-008
+TITLE: Represent unavailable entries
+STATEMENT: REC shall preserve unavailable playlist positions and report private, deleted, restricted or otherwise inaccessible content as identified by the provider without blocking other entries or previously acquired copies.
+VERIFICATION: Put a restricted placeholder between playable items, then withdraw provider access to an acquired item. Check order, reason where known and continued access to the copy.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-009
+TITLE: Keep YouTube interaction read-only
+STATEMENT: REC shall not request changes to YouTube playlists, subscriptions, likes, watch history or other account state during discovery, acquisition or playback. Local viewing activity shall not be synchronized to YouTube.
+VERIFICATION: Record provider operations during refresh, download, playback, completion and history clearing. Verify no account mutation or watch-reporting request.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-010
+TITLE: Isolate provider outages
+STATEMENT: Loss of YouTube, its credentials or extraction dependencies shall not disable RSS, the retained media library or transfer of completed media.
+VERIFICATION: Start without the extractor, then simulate provider rejection at runtime. Read RSS and retrieve a completed representation in both conditions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-022
+TITLE: Confine provider credentials to REC
+STATEMENT: REC shall accept YouTube cookies only from owner-restricted private configuration outside source and media storage. Only REC and its authorized provider processes shall receive the material. Provider operations shall not overwrite the configured original or import unrelated browser credentials.
+VERIFICATION: Use synthetic credentials. Reject insecure permissions and check the original remains unchanged after a provider writes its working cookie jar. Inspect NOC and HELM traffic for the fixture secret.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-023
+TITLE: Exclude credentials from synchronization and diagnostics
+STATEMENT: The deployment shall exclude YouTube credentials from source control and chezmoi synchronization on every host. REC shall keep real credentials out of fixtures, exports, diagnostics, download records and replicated state. Temporary copies shall be owner-only and removed after use or recovered after abnormal termination.
+VERIFICATION: Check effective exclusions for each host profile with a synthetic file. Exercise success, cancellation, crash recovery and provider errors. Search captured artifacts for a sentinel and check for leftover working copies.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-024
+TITLE: Recover from rejected credentials
+STATEMENT: REC shall identify missing, invalid, expired or rejected authentication where distinguishable and give HELM actionable, sanitized status. Replacing credentials shall restore access on a successful refresh without a rebuild, catalog reset or loss of acquired media.
+VERIFICATION: Remove, expire and replace a synthetic credential. Check status, retained data and successful manual refresh without changing unrelated configuration.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-025
+TITLE: Keep provider access behind NOC
+STATEMENT: HELM shall obtain YouTube metadata, artwork and media only through NOC. REC shall expose neither authenticated upstream URLs nor private paths or credentials to clients.
+VERIFICATION: Capture traffic while browsing and downloading with signed fixture URLs. Verify only NOC is contacted by HELM and no upstream secrets or paths appear in responses, errors or links.

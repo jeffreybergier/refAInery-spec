@@ -76,6 +76,12 @@ The [REC capability map](requirements/rec-capability-map.md),
 sync worker, credential-scoped store and durable outbox through NOC. This is
 not evidence of a shipped reader or of video support.
 
+The [YouTube and media capability map](requirements/media-capability-map.md)
+refines the video portion of `RF-SYS-053`. The [catalog](requirements/rec-youtube.sdoc),
+[REC library and viewing state](requirements/rec-media.sdoc),
+[NOC transfers](requirements/noc-media.sdoc) and [HELM downloads and playback](requirements/helm-media.sdoc)
+are planned system requirements, not implementation or passing test evidence.
+
 [`requirements/mess-system.sdoc`](requirements/mess-system.sdoc) expands
 `RF-SYS-052` into chat and email requirements. Like a ship's mess hall, MESS
 is where conversations happen. The iMessage adapter uses `imsg` directly on

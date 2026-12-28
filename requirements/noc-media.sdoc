@@ -1,0 +1,55 @@
+[DOCUMENT]
+TITLE: NOC — Completed media transfers
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-001
+TITLE: Mediate completed media downloads
+STATEMENT: NOC shall deliver completed module representations under the same listener, authorization and revocation policy as other protected content. All client transfers shall pass through NOC without direct module access or credentials in URLs.
+VERIFICATION: Exercise both listener policies, missing and revoked credentials, URL credentials and incomplete media. Check that rejected requests obtain no bytes and unauthorized requests never reach REC.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-002
+TITLE: Bound memory across large transfers
+STATEMENT: NOC shall keep in-flight media bounded independently of file length and apply backpressure to the source when a client cannot consume bytes promptly.
+VERIFICATION: Transfer files exceeding the module message and process memory budgets to a slow reader. Compare peak buffering for increasing sizes and verify source reads stop when buffers fill.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-003
+TITLE: Resume only the same representation
+STATEMENT: NOC shall allow a transfer to resume from a verified offset only against the same representation and revision. Removed or replaced content shall not be spliced into an incomplete copy.
+VERIFICATION: Interrupt and resume a transfer and compare bytes. Replace the source with different bytes of equal size and verify the old continuation is refused.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-004
+TITLE: Retrieve bounded portions for downloads
+STATEMENT: NOC shall allow authorized retrieval of a specified byte interval of completed media without retransmitting preceding bytes. Invalid ranges shall not return unrelated data. Partial access does not authorize playback before local completion.
+VERIFICATION: Retrieve first, interior and final intervals and compare offsets, total length and bytes. Reject out-of-bounds intervals and verify no preceding payload is sent.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-005
+TITLE: Isolate and terminate transfers
+STATEMENT: Active transfers shall leave unrelated commands, synchronization and module traffic available. Cancellation, disconnect and revocation shall terminate affected delivery and release associated resources without disrupting other authorized clients.
+VERIFICATION: Hold slow downloads open alongside RSS and FLOOR operations. Cancel one, disconnect another and revoke a third credential. Verify prompt resource release, continued unrelated operations and no further protected delivery to revoked clients.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-NOC-MEDIA-006
+TITLE: Restrict media access to module representations
+STATEMENT: NOC shall accept only scoped identifiers for representations exposed by the authoritative module. It shall neither read module storage directly nor accept arbitrary paths or upstream fetch destinations.
+VERIFICATION: Try foreign identifiers, paths and external URLs. Verify no filesystem read or provider request and confirm valid retrieval traverses the module interface.

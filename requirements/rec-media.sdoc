@@ -1,0 +1,97 @@
+[DOCUMENT]
+TITLE: REC — Acquired media and shared viewing state
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-011
+TITLE: Require explicit authorization for acquisition
+STATEMENT: REC shall acquire media only for an explicit user download request to REC or a device. Startup, refresh, browsing, playback, advancement and newly discovered entries shall never authorize acquisition. Existing authorized work may continue after interruption.
+VERIFICATION: Trace provider media requests across these events, including a restart with one accepted job. Only the accepted job may acquire bytes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-012
+TITLE: Offer Audio and Video with a 720p source ceiling
+STATEMENT: REC shall offer independent Audio and Video downloads. Video shall select the best compatible source at or below 720p, preferring 720p and falling back to lower resolutions as in Retro-DLP Medium. No fallback shall fetch higher resolution video, even for later downscaling. If no eligible source exists, report unavailability. Audio shall acquire audio alone. Neither choice shall replace the other.
+VERIFICATION: Offer 1080p, 720p and 480p, then remove 720p, then offer only 1080p. Inspect actual source requests for 720p, 480p and no video respectively. Request Audio and check no video payload is acquired and the earlier video remains.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-013
+TITLE: Prepare media for supported HELM clients
+STATEMENT: REC shall publish only completed representations prepared for playback on all supported HELM targets, including legacy iOS. Processing shall not be required on the device before playback.
+VERIFICATION: Acquire representative audio, muxed video and separate-track sources. Play and seek each completed result on iOS 6, modern iOS and WASM. Reject an incompatible fixture before publication.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-014
+TITLE: Retain the acquisition queue independently of clients
+STATEMENT: REC shall durably retain accepted operations and their state across client disconnects and service restarts. Work shall continue without the requesting client.
+VERIFICATION: Enqueue from iOS, disconnect, restart REC mid-job and observe recovery and one completed result from WASM.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-015
+TITLE: Observe and control acquisitions
+STATEMENT: REC shall distinguish queued, downloading, processing, paused, completed, failed and cancelled acquisitions. It shall support pause, resume, cancellation and retry where applicable and expose transferred bytes, totals and estimates where known without presenting unknown progress as completion.
+VERIFICATION: Exercise each transition with known and unknown lengths. Pause, restart and resume, cancel during processing, then retry a failed operation. Compare reported progress and final state with actual work.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-016
+TITLE: Protect completed copies from incomplete work
+STATEMENT: REC shall isolate incomplete acquisitions and publish a representation only after successful processing and validation. Cancellation, interruption and failure shall preserve existing completed copies.
+VERIFICATION: Interrupt acquisition and conversion, truncate output and fail validation. Check no partial result is served and previously completed bytes remain identical.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-017
+TITLE: Coalesce identical acquisitions
+STATEMENT: Repeated or concurrent compatible requests for the same item and representation across clients and playlists shall converge on one acquisition and one stored result. Distinct device transfer intentions shall be preserved.
+VERIFICATION: Request the same video simultaneously from two clients via different playlists and retry one command. Verify one provider download and both intended device transfers.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-018
+TITLE: Keep explicitly acquired media until explicit removal
+STATEMENT: REC shall not automatically delete completed media. Watching, age, storage pressure, playlist changes, credential expiry, loss of provider access and removal of device copies shall not remove a REC copy.
+VERIFICATION: Apply each condition, restart and retrieve the same bytes. Explicitly remove the copy and confirm it is no longer served.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-019
+TITLE: Manage REC storage by representation
+STATEMENT: REC shall report completed and incomplete storage use and permit explicit removal of individual representations without deleting unrelated files, catalog metadata, viewing state or history. Insufficient space shall cause a recoverable failure.
+VERIFICATION: Fill a bounded store during acquisition. Verify no eviction, remove audio while retaining video and history, compare usage and retry.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-020
+TITLE: Download a playlist snapshot
+STATEMENT: An explicit playlist download shall authorize only eligible entries in the playlist snapshot at request time for the selected representation. Reuse compatible completed copies and report unavailable entries. Future additions shall require new authorization.
+VERIFICATION: Request a list with a duplicate, an acquired item and an unavailable entry. Add another item during processing. Check requests and results against the original snapshot.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-021
+TITLE: Bound provider activity
+STATEMENT: REC shall limit concurrent provider work and repeated attempts after throttling, extraction or authentication errors while keeping catalog reads, RSS and completed media available.
+VERIFICATION: Queue a large playlist, inject throttling and authentication rejection, and verify bounded activity, no retry loop and continued unrelated reads.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-026
+TITLE: Own playback positions and viewing state in REC
+STATEMENT: REC alone shall persist the authoritative playback bookmark, viewed and completion state for each video across playlists, devices and Audio and Video representations. Short items of known duration up to and including eight minutes shall never retain a resume position. For longer items only positions strictly above 10 percent and strictly below 90 percent of duration shall be retained and restored. Confirmed positions outside that interval, stale ineligible bookmarks and natural completion shall clear the bookmark. Unknown duration shall not erase an existing bookmark. Bookmark eligibility alone shall neither mark a video completed nor erase viewing history.
+VERIFICATION: Start fresh clients with independent stores. Test 7:59, 8:00 and 8:01; on a 600-second item test 59, 60, 61, 539, 540 and 541 seconds. Only 61 and 539 resume. Switch audio to video across devices. Test unknown then known duration, stale short bookmarks, replay and completion. Restart REC and discard HELM projections; verify viewed state survives independently of bookmarks.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-027
+TITLE: Maintain shared viewing history
+STATEMENT: REC shall own chronological viewing history independently of playlist membership and downloaded copies. Actual playback shall record viewing, including short items, and natural completion shall record completion. Browsing, downloading and preparing an unplayed item shall not record viewing. The user shall be able to remove individual history entries or clear history without removing media.
+VERIFICATION: Prepare but do not play an item, play a short item to completion and partially play a longer one. Inspect history from another client, remove the playlist, remove one entry and clear history. Verify media remains and cleared entries do not reappear on resync.

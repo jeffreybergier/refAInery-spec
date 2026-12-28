@@ -1,0 +1,199 @@
+[DOCUMENT]
+TITLE: HELM — YouTube, device downloads and local playback
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-001
+TITLE: Navigate REC destinations
+STATEMENT: HELM shall expose News, YouTube, Downloads, History and Now Playing within REC. News shall retain existing RSS workflows. Downloads, History and Now Playing shall not require opening a provider playlist.
+VERIFICATION: Visit each destination on both targets, read an RSS article, return through Back and open a download whose source playlist is gone.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-002
+TITLE: Browse and refresh YouTube playlists
+STATEMENT: YouTube shall list Watch Later, Liked Videos and other synchronized playlists directly, showing available titles, artwork, entry and download counts and refresh status. HELM shall offer manual refresh and show ordered contents, distinguishing empty lists from incomplete or failed refreshes.
+VERIFICATION: Compare both clients with a fixture containing empty, repeated and unavailable entries. Request refresh, fail a continuation and check the retained collection and status.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-003
+TITLE: Show video metadata and viewing state
+STATEMENT: HELM shall show available titles, channels, durations, artwork and publication information alongside REC viewing state and eligible progress without acquiring media or marking items viewed.
+VERIFICATION: Render full and sparse entries, including a viewed short item with no progress. Check zero acquisition and viewing updates during browsing.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-004
+TITLE: Distinguish source, REC and device availability
+STATEMENT: HELM shall distinguish provider availability, pending work and completed Audio and Video copies separately on REC and this device. Actions shall identify their representation and destination.
+VERIFICATION: Show REC-only video with device-only audio, both copies, neither and a withdrawn source. Verify labels and permitted actions for each.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-005
+TITLE: Browse retained metadata offline
+STATEMENT: HELM shall present synchronized playlists and media metadata offline, identify stale remote information and distinguish usable local copies from actions requiring connectivity.
+VERIFICATION: Disconnect after synchronization and then separately disconnect REC from NOC. Browse the retained list and confirm only complete local copies offer playback.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-006
+TITLE: Restore playlist and video selections
+STATEMENT: Playlists and individually viewable media shall obey HELM canonical URL requirements. Opening a link shall restore selection without playing, downloading or recording a view.
+VERIFICATION: Copy links across clients, reorder a playlist and reload. Verify durable selection, safe unavailable states and no playback or write side effects.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-007
+TITLE: Manage REC acquisitions remotely
+STATEMENT: Authorized HELM clients shall initiate Audio or Video acquisitions for items and playlist snapshots, monitor, pause, resume, cancel and retry work, and remove completed REC copies. Accepted REC work shall not depend on the initiating client staying connected.
+VERIFICATION: Start from one device, disconnect it and exercise controls from another. Check read-only access cannot submit or queue changes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-008
+TITLE: Require explicit device downloads
+STATEMENT: HELM shall retain media on the current device only following an explicit device download request for the selected representation. Sync, playback, acquisition on REC and requests on other devices shall not initiate local downloads.
+VERIFICATION: Refresh, browse, play a local file and complete a remote acquisition. Verify no media transfer until an explicit device request, and none to the other client.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-009
+TITLE: Coordinate both stages from one request
+STATEMENT: Download to This Device shall authorize acquisition on REC if needed followed by transfer of the completed representation to this device. HELM shall reuse existing compatible work and show the two stages separately. No second command shall be required. Neither stage shall start playback.
+VERIFICATION: Request absent, pending and already acquired representations. Confirm correct stages, no redundant acquisition and no transfer until REC completion. Fail acquisition and check no device transfer starts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-010
+TITLE: Recover authorized device transfers
+STATEMENT: HELM shall retain accepted device intentions and recoverable progress through disconnection, suspension and restart. Resume only against the same verified representation when execution and connectivity permit. Cancelled work shall not restart automatically.
+VERIFICATION: Interrupt each stage, restart offline, reconnect and compare final bytes. Replace a partial source, cancel another and verify neither is incorrectly resumed.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-011
+TITLE: Manage downloads outside playlists
+STATEMENT: Downloads shall distinguish queued, active, paused, failed and completed work, show available progress, and provide applicable transfer controls including pause, resume, cancel and retry. Completed copies shall be browsable by On REC and On This Device.
+VERIFICATION: Populate each state, remove the originating playlist and operate the remaining downloads from the overview on both clients.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-012
+TITLE: Remove only the selected copy
+STATEMENT: Removal shall explicitly identify the storage location and representation. Device removal shall leave REC and other clients unchanged. REC removal shall not delete completed device copies.
+VERIFICATION: Place both formats on two devices and REC. Delete one device audio copy and the REC video. Resynchronize and check all other copies remain playable locally where present.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-013
+TITLE: Retain deliberate downloads separately from caches
+STATEMENT: HELM shall report device media usage and permit explicit reclamation. It shall not automatically prune completed downloads for age, completion, low space or cache maintenance. Missing, externally evicted, invalid or partial files shall not appear playable. Report insufficient space without sacrificing existing downloads.
+VERIFICATION: Clear disposable caches, induce quota failure and externally remove a file. Verify storage totals, retained copies and corrected availability before and after explicit removal.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-014
+TITLE: Play completed local files only
+STATEMENT: HELM shall play only validated, completed device-local media. Playback shall never stream from REC or YouTube or play a partial download. Within an available client, playback shall work without NOC, REC, YouTube or provider reauthentication.
+VERIFICATION: Attempt playback with provider-only, REC-only and partial files. Check no playback or automatic transfer. Complete the download, disable networking, play and seek on both clients without remote media requests.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-015
+TITLE: Provide a reusable media player
+STATEMENT: HELM shall play supported audio and audiovisual representations independently of provider and playlist membership through one application playback model.
+VERIFICATION: Play audio and video from a playlist and from Downloads after removing the playlist. Exercise the same controls with a provider-independent fixture.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-016
+TITLE: Control playback and video presentation
+STATEMENT: HELM shall provide play, pause, stop, scrubbing, seek, elapsed and remaining time, speed selection and previous and next actions reflecting actual playback. Video shall support full-screen and aspect fit and fill.
+VERIFICATION: Operate each control on both targets while playing and paused. Check timing, rate and aspect changes against the same fixture.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-017
+TITLE: Adapt transport to duration
+STATEMENT: For known durations up to and including eight minutes, Previous shall restart the item after five seconds of playback position and otherwise select the preceding entry; Next selects the following entry. For longer content the controls shall seek back 30 or forward 60 seconds. Clamp seeks to the item, preserve play or pause and disable unavailable navigation.
+VERIFICATION: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Compare external and onscreen controls.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-018
+TITLE: Listen to video without displaying it
+STATEMENT: HELM shall switch between video and audio-only presentation of the same local video without further acquisition, changing the selected occurrence, seeking or changing rate. This mode shall not create an Audio download.
+VERIFICATION: Switch twice mid-item while offline and again while paused. Verify continuity and unchanged local files.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-019
+TITLE: Separate playback lifetime from presentation
+STATEMENT: HELM shall maintain one application-wide active playback session. Dismissing an actively playing player or navigating elsewhere shall not stop audio. Returning shall restore the same session without restarting playback.
+VERIFICATION: Dismiss during playback, browse MESS, News and FLOOR, reopen and check one advancing player with the same queue and current occurrence.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-020
+TITLE: Reach Now Playing from other destinations
+STATEMENT: HELM shall expose the current item, playback state and a route back to active playback from other application destinations.
+VERIFICATION: Inspect the indicator from unrelated destinations through pause, resume, advancement and stop. Verify it tracks the active item and never revives a stopped session.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-021
+TITLE: Snapshot only downloaded playlist occurrences
+STATEMENT: Playlist playback shall snapshot the ordered occurrences with completed playable device copies, retain duplicates, show how many entries are included and permit starting at a selected eligible occurrence. Advance automatically through that queue without downloading missing items. Report an empty playable selection without starting playback.
+VERIFICATION: With 12 of 100 entries playable, check count and exact order including a repeated video. Start at its second occurrence, add another download during playback and verify the snapshot stays fixed. Repeat with none eligible and zero acquisition requests.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-022
+TITLE: Bound player preparation
+STATEMENT: HELM shall begin playback without opening, decoding or buffering every file in the queue. Concurrent media preparation shall remain bounded independently of playlist length.
+VERIFICATION: Compare prepared players and open media files at startup and during advancement for small and large playlists.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-023
+TITLE: Distinguish playback failure and completion
+STATEMENT: Normal final completion shall retain the last selection for replay. A failure of an included entry shall be visible and shall not silently skip, replace or mark it completed.
+VERIFICATION: Finish a valid queue, then remove or corrupt a queued file after selection. Check replay in the first case and explicit failure at the correct occurrence in the second.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-024
+TITLE: Continue background audio
+STATEMENT: HELM shall continue active audio across navigation, dismissal, backgrounding and device lock when the operating system permits. A forced interruption shall preserve session identity and eligible progress rather than report completion.
+VERIFICATION: Exercise background, lock and foreground during playback and advancement on each target. Record platform restrictions separately; do not count an untested transition as passing.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-025
+TITLE: Integrate platform media controls
+STATEMENT: HELM shall expose available lock-screen metadata, title, artwork, elapsed time and playback state and honor supported system and headphone transport commands using the same duration rules as onscreen controls.
+VERIFICATION: Compare metadata and remote commands with the active item before and after advancement, while hidden and after stop. Check unsupported controls do not misrepresent availability.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-026
+TITLE: Respect interruptions and user intent
+STATEMENT: Audio interruptions shall preserve the current item, occurrence and eligible position. Resume only when permitted by both the platform and the user's current playback intention.
+VERIFICATION: Interrupt playing and paused sessions, deny resumption and pause during interruption. Confirm no unintended restart or loss of selection.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-027
+TITLE: Apply REC bookmark policy on every playback path
+STATEMENT: HELM shall report viewing and eligible progress to REC during playback and on pause, seek, interruption, stop, item change and completion. Apply RF-SYS-REC-026 on direct play, playlist advancement and replay. Short items start at zero in each new playback, not on return to the same active session. Late events shall remain associated with the outgoing item.
+VERIFICATION: Exercise both formats and all transitions at the eight-minute and 10/90 percent boundaries. Reopen an active short item, then start it anew. Advance in the background and verify only the outgoing bookmark clears on completion.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-028
+TITLE: Restore playback and viewing state from REC
+STATEMENT: HELM shall use REC through NOC as the sole durable source of bookmarks, viewing state, completion and history. All devices and representations shall reflect the same video state. HELM shall not maintain a separate device history or bookmark database. Device copy availability and active transport remain local.
+VERIFICATION: Pause long audio on iOS, synchronize, then resume video from another playlist on WASM. Reverse roles, discard local projections and verify REC restores state. Play a short item and verify the other client sees viewing but starts at zero.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-029
+TITLE: Reconcile offline playback without a second source of truth
+STATEMENT: HELM may use a disposable projection of REC state and pending offline updates for synchronization only. It shall reconcile pending viewing, progress, replay and completion through REC on reconnection without treating stale progress as newer intent, resurrecting cleared history or persisting ineligible resume positions. Read-only clients shall not queue writes.
+VERIFICATION: Play offline, reconnect and verify REC and a fresh client converge. Race delayed updates with a later deliberate rewind, replay, completion and history clear on another client. Repeat delivery and verify no regression or duplicate history. Check read-only operation counters.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-MEDIA-030
+TITLE: Present shared viewing history
+STATEMENT: History shall show REC viewing activity chronologically, distinguish viewed, completed and resumable items, and offer replay or eligible resume for local copies. Authorized users shall be able to remove one history entry or clear history independently of media storage.
+VERIFICATION: Mix completed short and partially played long items, including a REC-only copy. Verify actions, chronology and cross-device clearing without changing storage.
