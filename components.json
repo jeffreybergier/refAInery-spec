@@ -121,6 +121,8 @@
       "source/tests/media_session_test.c",
       "source/tests/media_store/media_store_test.c",
       "source/tests/media_ui/media_flow_test.c",
+      "source/tests/media_ui/media_parity_test.c",
+      "source/tests/media_ui/media_parity_wasm.mjs",
       "source/tests/media_ui/media_view_test.c",
       "source/tests/media_worker/media_catalog_test.c",
       "source/tests/media_worker/media_http_test.c",
