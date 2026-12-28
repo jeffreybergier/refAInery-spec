@@ -1,4 +1,4 @@
-# refAInery specification
+# refAInery SPEC
 
 The StrictDoc specification sits beside `refAInery-floor/`, the current
 checkout for FLOOR (the factory floor).
