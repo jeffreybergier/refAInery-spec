@@ -65,6 +65,7 @@
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",
       "tests/helm-route.test.mjs",
+      "tests/helm-auth.test.mjs",
       "tests/intake.test.mjs",
       "tests/mess-rich-http.test.mjs",
       "tests/rec.test.mjs",
@@ -85,7 +86,13 @@
       "tests/journey.mjs",
       "tests/library.test.mjs",
       "tests/peer.test.mjs",
-      "tests/service.test.mjs"
+      "tests/service.test.mjs",
+      "tests/media-acquisition.test.mjs",
+      "tests/media-library.test.mjs",
+      "tests/media-service.test.mjs",
+      "tests/viewing-history.test.mjs",
+      "tests/youtube-catalog.test.mjs",
+      "tests/youtube-provider.test.mjs"
     ]
   },
   "MESS": {
@@ -104,8 +111,23 @@
   "HELM": {
     "checkout": "../refAInery-helm",
     "production_roots": ["source"],
-    "extensions": [".c", ".h"],
+    "extensions": [".c", ".h", ".m", ".mjs"],
     "test_files": [
+      "source/iOS/tests/check.py",
+      "source/iOS/tests/media_adapter_test.m",
+      "source/iOS/tests/playback_sample_test.c",
+      "source/tests/media_native_test.c",
+      "source/tests/media_session_test.c",
+      "source/tests/media_store/media_store_test.c",
+      "source/tests/media_ui/media_flow_test.c",
+      "source/tests/media_ui/media_view_test.c",
+      "source/tests/media_worker/media_catalog_test.c",
+      "source/tests/media_worker/media_http_test.c",
+      "source/tests/media_worker/media_lane_test.c",
+      "source/tests/media_worker/media_worker_test.c",
+      "source/tests/system/web_media_abi_test.c",
+      "source/tests/system/media-transfer.test.mjs",
+      "source/tests/web_media.test.mjs",
       "source/tests/rec_test.c",
       "source/tests/rec_view_test.c",
       "source/tests/store_test.c",
