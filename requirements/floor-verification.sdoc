@@ -282,7 +282,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-029
 TITLE: Separate delegation handoff from goal status
-STATEMENT: Assert only spawn yields. Restart the loopback host after a recorded status but before its answer and verify the same session finishes without resubmission.
+STATEMENT: Assert that spawn_agent and wait_agent yield while update_goal allows an answer. Restart after a recorded status and verify completion without resubmission.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-017
@@ -1749,7 +1749,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-160
 TITLE: Acknowledge a spawn with a staged receipt and a notification promise
-STATEMENT: In tests/agent-tree.test.mjs drive a spawn round through the assembled workflow and assert the spawn_agent receipt names the child instance, its agent kind and its title, states that the child is staged, and promises an agent_returned notification when that child finishes. Assert the staged child and its pending spawn intent are committed before the receipt is returned, that the caller is not prompted again for that child, and that the caller holds no provider seat while the child is queued. Assert the caller's prompted phase still ends after the spawn round.
+STATEMENT: Verify the staged spawn receipt identifies the child and promises notification, and the intent commits before returning success. Verify independent re-admission for a parent granted wait_agent.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-184
@@ -1803,7 +1803,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-166
 TITLE: Admit a woken parent only through the shared scheduler
-STATEMENT: In tests/host-pi.mjs use a one-seat provider. Settle a child and assert the woken parent waits behind earlier same-priority work and a higher-priority waiter, without preempting the running phase. Assert it sees all the reports that settled while it was queued.
+STATEMENT: In tests/host-pi.mjs saturate four slots with four parent requests and hold all child replies. Require all four workers to start and all four parents to park, with wait_agent and again using only list_agents. Then release workers and verify four completions. Also exercise single-seat implicit waits, explicit waits, and priority/FIFO re-admission under contention.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-190

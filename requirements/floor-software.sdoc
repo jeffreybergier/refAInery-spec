@@ -86,7 +86,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-009
 TITLE: Order eligible phases within a provider pool
-STATEMENT: The scheduler shall grant free seats to waiters in user-interactive, user-initiated, then background order, breaking ties by waiter sequence. When a suspended parent reacquires a seat, the scheduler shall create a new waiter sequence while retaining the request priority.
+STATEMENT: Order provider waiters by user-interactive, user-initiated, background, then internal agent tier, breaking ties by waiter sequence. Assign agent to child execution slots only, never to intake requests. Re-entry after waiting creates a fresh waiter.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-007
@@ -122,7 +122,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-013
 TITLE: Run each agent in its own conversation and return each child to its parent
-STATEMENT: After a spawn round is acknowledged and the parent's provider seat is released, the workflow shall mark the parent waiting and make the children runnable. The runner shall admit each child through the shared provider scheduler, run each admitted child in a separate Pi conversation in the same configured working directory, and return each child to its own parent with an agent_returned lifecycle input as that child settles, without waiting for the remaining children of the same round.
+STATEMENT: After releasing the parent seat and verifying the entire spawn round, queue children independently. For agents granted wait_agent also queue the parent. A standalone argument-free wait_agent requires outstanding reports. Explicit waits and clean prose with children outstanding shall park without holding a seat. Deliver ready reports in spawn order at admission or between active tool rounds.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-010
@@ -161,7 +161,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-017
 TITLE: Yield on delegation and allow an answer after status
-STATEMENT: Only successful spawns shall yield after the complete tool round. A successful root status shall permit the final answer, not further tool execution. Recovery shall require the matching durable receipt and reuse the saved answer or request only the missing answer.
+STATEMENT: Successful spawns and explicit waits yield after a verified tool round. A saturated parent blocking a queued child may also yield after its tools finish. Root status shall permit only the final answer. Recovery shall require matching durable receipts and reuse a saved answer or request only the missing answer.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-012
@@ -1667,7 +1667,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-190
 TITLE: Admit a woken parent only through the shared scheduler
-STATEMENT: An agent_returned delivery shall place the parent in the shared per-provider scheduler's waiting set at its request's priority and shall not admit it directly. The woken parent shall acquire its seat in arrival order within its priority, shall not preempt a running phase or overtake an earlier waiter, and shall issue no model request while waiting. A child settling shall neither consume nor reserve a seat on its parent's behalf.
+STATEMENT: Admit each woken parent through the provider scheduler. A pending child in the same full pool shall cause a parent to park after its next tool round when there is no report ready. Validate that round in native history. Never interrupt running tools, wait while holding capacity, or reserve a seat on behalf of a waiting parent.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-084
