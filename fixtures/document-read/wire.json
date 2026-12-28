@@ -1,0 +1,459 @@
+{
+  "profile": "rf-md-1",
+  "documents": {
+    "localReference": {
+      "profile": "rf-md-1",
+      "state": "ready",
+      "revision": "5f5d03b339333b5c01015c0b1135083c15e8df9a9b933bdc751c745e209ae126",
+      "bytes": 1248,
+      "offset": 0,
+      "nextOffset": null,
+      "markdown": "# Heading one\n\n## Heading two\n\n### Heading three\n\n#### Heading four\n\n##### Heading five\n\n###### Heading six\n\nMixed **strong *combined***, *emphasis*, ~~old~~ and `inline`; a [wrapped example link](https://example.invalid/guide) beside 日本語、café、🇯🇵、👩‍💻.\n\nSoft\nbreak and hard  \nline; \\*literal\\* &amp; entity.\n\n> Outer quote\n> > Inner quote\n>\n> 3. First item with a long continuation that must wrap on a phone.\n>    - [x] checked\n>    - [ ] unchecked\n> 4. Next item.\n\n---\n\n````js\n\tconst marks = \"``` * #\";\n    日本語  \nlast\n````\n\n    indented *literal*\n\n```text\nunclosed *literal* inside code sample\n```\n\n| Thing | Value | Long Japanese cell | Status | Last |\n| --- | ---: | --- | --- | --- |\n| Tea | 500 | 日本語の長い表のセルを狭い画面で読む | Ready | Reach me |\n\nSafe bare https://example.invalid/help; [script](JaVaScRiPt:alert%281%29), [disguised](jav&#x61;script:noop), [file](file:///synthetic.txt), [data](data:text/plain,x), [internal](/api/mess/send), [scheme-relative](//example.invalid/no), [credentials](https://user@example.invalid/no).\n\n![External alt](https://example.invalid/not-loaded.png) <b>literal tag</b> unmatched **delimiter\n\n```mermaid\ngraph TD; One-->Two;\n```\n\nEnd of example.",
+      "assets": []
+    },
+    "empty": {
+      "profile": "rf-md-1",
+      "state": "ready",
+      "revision": "bd174f6cc4307b73309080bf626f567e0c692dc187843882f66ae7d8e77734ed",
+      "bytes": 0,
+      "offset": 0,
+      "nextOffset": null,
+      "markdown": "",
+      "assets": []
+    },
+    "oversized": {
+      "profile": "rf-md-1",
+      "state": "oversized"
+    },
+    "pending": {
+      "profile": "rf-md-1",
+      "state": "pending"
+    },
+    "unavailable": {
+      "profile": "rf-md-1",
+      "state": "unavailable"
+    },
+    "attachmentOnly": {
+      "profile": "rf-md-1",
+      "state": "attachment-only"
+    }
+  },
+  "exchanges": {
+    "rec": {
+      "query": {
+        "path": "/api/rec/bodies",
+        "format": "doc-v1",
+        "refs": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "projection": {
+        "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "read": true,
+        "title": "*Literal title*"
+      },
+      "result": {
+        "bodies": [
+          {
+            "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "document": {
+              "profile": "rf-md-1",
+              "state": "ready",
+              "revision": "a14a8096778b8cd32e04f7543973547a0340b7e6fd6b31f351d0022a0333a968",
+              "bytes": 83,
+              "offset": 0,
+              "nextOffset": null,
+              "markdown": "# Tea\n\n![Cup](rec:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+              "assets": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              ]
+            }
+          }
+        ]
+      },
+      "media": {
+        "path": "/api/rec/media",
+        "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "denied": {
+        "wrongRefStatus": 404,
+        "noExternalProxyLookup": true
+      }
+    },
+    "mail": {
+      "owner": {
+        "account": "demo-a",
+        "mailbox": "archive-fixture",
+        "id": "42"
+      },
+      "read": {
+        "path": "/api/mess/mail/read",
+        "format": "doc-v1",
+        "account": "demo-a",
+        "mailbox": "archive-fixture",
+        "id": "42"
+      },
+      "result": {
+        "id": "42",
+        "subject": "*Literal subject*",
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "200764d5901e2636f4f50b3615cce05d683c5d78283afe74da7e48d8ada58477",
+          "bytes": 194,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "\\*literal\\*  \n\n\\# not a heading  \n1\\. not a list  \n\\!\\[not an image\\]\\(https\\:\\/\\/example\\.invalid\\/image\\)  \nhttps\\:\\/\\/example\\.invalid\\/literal  \n&#9;keep tab and \\`ticks\\` \\&amp; 👩‍💻",
+          "assets": []
+        },
+        "attachments": [
+          {
+            "id": "p1",
+            "name": "receipt.txt",
+            "mime": "text/plain",
+            "size": 3,
+            "tooLarge": false
+          }
+        ]
+      },
+      "thread": {
+        "path": "/api/mess/mail/thread",
+        "format": "doc-v1",
+        "account": "demo-a",
+        "id": "thread-fixture",
+        "result": {
+          "messages": [
+            {
+              "mailbox": "archive-fixture",
+              "id": "42",
+              "document": {
+                "profile": "rf-md-1",
+                "state": "ready",
+                "revision": "200764d5901e2636f4f50b3615cce05d683c5d78283afe74da7e48d8ada58477",
+                "bytes": 194,
+                "offset": 0,
+                "nextOffset": null,
+                "markdown": "\\*literal\\*  \n\n\\# not a heading  \n1\\. not a list  \n\\!\\[not an image\\]\\(https\\:\\/\\/example\\.invalid\\/image\\)  \nhttps\\:\\/\\/example\\.invalid\\/literal  \n&#9;keep tab and \\`ticks\\` \\&amp; 👩‍💻",
+                "assets": []
+              }
+            }
+          ]
+        }
+      },
+      "sync": {
+        "path": "/api/mess/mail/sync",
+        "format": "doc-v1",
+        "bodies": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "result": {
+          "bodies": [
+            {
+              "ref": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "document": {
+                "profile": "rf-md-1",
+                "state": "ready",
+                "revision": "200764d5901e2636f4f50b3615cce05d683c5d78283afe74da7e48d8ada58477",
+                "bytes": 194,
+                "offset": 0,
+                "nextOffset": null,
+                "markdown": "\\*literal\\*  \n\n\\# not a heading  \n1\\. not a list  \n\\!\\[not an image\\]\\(https\\:\\/\\/example\\.invalid\\/image\\)  \nhttps\\:\\/\\/example\\.invalid\\/literal  \n&#9;keep tab and \\`ticks\\` \\&amp; 👩‍💻",
+                "assets": []
+              }
+            }
+          ]
+        }
+      },
+      "content": {
+        "path": "/api/mess/mail/content",
+        "format": "doc-v1",
+        "account": "demo-a",
+        "mailbox": "archive-fixture",
+        "id": "42",
+        "result": {
+          "document": {
+            "profile": "rf-md-1",
+            "state": "ready",
+            "revision": "200764d5901e2636f4f50b3615cce05d683c5d78283afe74da7e48d8ada58477",
+            "bytes": 194,
+            "offset": 0,
+            "nextOffset": null,
+            "markdown": "\\*literal\\*  \n\n\\# not a heading  \n1\\. not a list  \n\\!\\[not an image\\]\\(https\\:\\/\\/example\\.invalid\\/image\\)  \nhttps\\:\\/\\/example\\.invalid\\/literal  \n&#9;keep tab and \\`ticks\\` \\&amp; 👩‍💻",
+            "assets": []
+          }
+        }
+      },
+      "otherAccount": {
+        "account": "demo-b",
+        "mailbox": "archive-fixture",
+        "id": "42",
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "d64ef033772d8a5de9378c2a902610dbd2ff94a2398a7281efc36ec57bd20721",
+          "bytes": 22,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "**Different account.**",
+          "assets": []
+        }
+      },
+      "attachment": {
+        "path": "/api/mess/mail/attachment",
+        "account": "demo-a",
+        "mailbox": "archive-fixture",
+        "id": "42",
+        "part": "p1",
+        "expectedBase64": "VGVh",
+        "wrongPartStatus": 404
+      }
+    },
+    "chat": {
+      "history": {
+        "path": "/api/mess/history",
+        "format": "doc-v1",
+        "id": "!room:example.invalid"
+      },
+      "sameEventRead": {
+        "path": "/api/mess/event",
+        "format": "doc-v1",
+        "id": "!room:example.invalid",
+        "event": "$repeat"
+      },
+      "present": {
+        "id": "!room:example.invalid",
+        "event": "$repeat",
+        "replyTo": "$original",
+        "text": "A reply 😀😀",
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "52665a24ccecc0a03e32116a981dee6523a089148f576101fd31207f8a5a3cb4",
+          "bytes": 11,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "**A reply**",
+          "assets": []
+        },
+        "parts": [
+          {
+            "document": {
+              "profile": "rf-md-1",
+              "state": "ready",
+              "revision": "52665a24ccecc0a03e32116a981dee6523a089148f576101fd31207f8a5a3cb4",
+              "bytes": 11,
+              "offset": 0,
+              "nextOffset": null,
+              "markdown": "**A reply**",
+              "assets": []
+            }
+          },
+          {
+            "emoji": "😀",
+            "available": true
+          },
+          {
+            "emoji": "😀",
+            "available": true
+          }
+        ]
+      },
+      "edit": {
+        "id": "!room:example.invalid",
+        "event": "$repeat",
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "077463033140199f19198e15e6197e57dce8bfc6bceac710818c7d258126f74d",
+          "bytes": 8,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "Updated.",
+          "assets": []
+        }
+      },
+      "redaction": {
+        "id": "!room:example.invalid",
+        "event": "$repeat",
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "162f258a823cce2d83e05dede5301e3aaed89d554296fb32901ebc9b9ff67823",
+          "bytes": 17,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "[Removed message]",
+          "assets": []
+        },
+        "redacted": true,
+        "parts": []
+      }
+    },
+    "floor": {
+      "detail": {
+        "path": "/api/pi-sessions/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "tier": 4,
+        "order": "desc",
+        "format": "doc-v1"
+      },
+      "result": {
+        "entries": [
+          {
+            "line": 23,
+            "kind": "assistant",
+            "title": "*Literal title*",
+            "context": "demo-agent",
+            "timestamp": "2026-12-28T10:00:00Z",
+            "body": [
+              {
+                "format": "document",
+                "document": {
+                  "profile": "rf-md-1",
+                  "state": "ready",
+                  "revision": "ca6d03d36af12737320ed36e3f1cc39b9d18e95dd23dc928d3e7b3af295130bc",
+                  "bytes": 18,
+                  "offset": 0,
+                  "nextOffset": null,
+                  "markdown": "# Goal\n\n- [ ] Read",
+                  "assets": []
+                }
+              },
+              {
+                "format": "document",
+                "document": {
+                  "profile": "rf-md-1",
+                  "state": "ready",
+                  "revision": "9143f0d21f2c2da33c6266f627ae729e07281d6c2b2ef1f1019c90b8c9d6f9c7",
+                  "bytes": 56,
+                  "offset": 0,
+                  "nextOffset": null,
+                  "markdown": "````\n\tconst marks = \"``` * #\";\n    日本語  \nlast\n````",
+                  "assets": []
+                }
+              },
+              {
+                "format": "image",
+                "alt": "[Image]"
+              },
+              {
+                "format": "document",
+                "document": {
+                  "profile": "rf-md-1",
+                  "state": "ready",
+                  "revision": "52665a24ccecc0a03e32116a981dee6523a089148f576101fd31207f8a5a3cb4",
+                  "bytes": 11,
+                  "offset": 0,
+                  "nextOffset": null,
+                  "markdown": "**A reply**",
+                  "assets": []
+                }
+              }
+            ]
+          }
+        ],
+        "nextOffset": null
+      },
+      "bodyRequest": {
+        "path": "/api/pi-sessions/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "format": "doc-v1",
+        "tier": 4,
+        "order": "desc",
+        "line": 23,
+        "card": 0,
+        "piece": 1,
+        "revision": "9143f0d21f2c2da33c6266f627ae729e07281d6c2b2ef1f1019c90b8c9d6f9c7",
+        "offset": 0
+      },
+      "resultForPiece": {
+        "document": {
+          "profile": "rf-md-1",
+          "state": "ready",
+          "revision": "9143f0d21f2c2da33c6266f627ae729e07281d6c2b2ef1f1019c90b8c9d6f9c7",
+          "bytes": 56,
+          "offset": 0,
+          "nextOffset": null,
+          "markdown": "````\n\tconst marks = \"``` * #\";\n    日本語  \nlast\n````",
+          "assets": []
+        }
+      },
+      "denied": {
+        "wrongTierDoesNotExposePiece": true,
+        "changedRevisionStatus": 409
+      }
+    }
+  },
+  "scope": {
+    "first": "synthetic-credential-a",
+    "second": "synthetic-credential-b",
+    "sameOwnerIds": true,
+    "cacheMixed": false,
+    "unauthenticated": 401,
+    "wrongScopeHeaderStatus": 401
+  },
+  "migration": {
+    "legacy": {
+      "mail": [
+        {
+          "ref": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "body": "old *literal*",
+          "html": "<img src='https://example.invalid/no-load'>",
+          "bytes": 12
+        },
+        {
+          "ref": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "body": "",
+          "html": "<p>HTML only</p>",
+          "bytes": 0
+        }
+      ],
+      "rec": [
+        {
+          "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "body": "# Tea",
+          "bytes": 5
+        }
+      ],
+      "floor": [
+        {
+          "id": "23:0",
+          "body": "# Old flattened"
+        }
+      ],
+      "chat": [
+        {
+          "id": "$repeat",
+          "text": "old *literal*"
+        }
+      ],
+      "read": [
+        "demo-a/42",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "outbox": [
+        "synthetic-pending-op"
+      ],
+      "draft": [
+        "demo-a/archive-fixture/42"
+      ],
+      "subscription": [
+        "https://example.invalid/feed"
+      ],
+      "position": "23:0"
+    },
+    "steps": [
+      "cold offline",
+      "partial page",
+      "same upstream IDs after reconnect",
+      "commit new revision",
+      "reopen offline",
+      "switch credential scope"
+    ],
+    "expected": [
+      "legacy plain displays literally",
+      "HTML-only shows reconnect",
+      "never commit partial or active HTML",
+      "retain state",
+      "no duplicate send",
+      "other scope sees nothing"
+    ]
+  }
+}

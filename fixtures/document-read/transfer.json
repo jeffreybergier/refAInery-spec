@@ -1,0 +1,76 @@
+{
+  "units": "UTF-8 decoded bytes",
+  "pageLimit": 65536,
+  "maxDocumentBytes": 2097152,
+  "maxResponseJsonBytes": 1048576,
+  "recipes": [
+    {
+      "id": "split-and-resume",
+      "prefix": "aaaaaaaaaaaa",
+      "repeatAscii": {
+        "unit": "a",
+        "count": 65522
+      },
+      "separator": "日",
+      "tail": "\n\n### Anchor\n\n| A | B |\n|---|---|\n| 茶 | 500 |\n\n```\n*literal*\n```\n\n[Link](https://example.invalid/continued)\n",
+      "repeatTail": 2300,
+      "expect": {
+        "firstNextOffset": 65534,
+        "firstCharacterOfSecondPage": "日",
+        "badOffset": 65535,
+        "badOffsetStatus": 400,
+        "bytesGreaterThan": 262144,
+        "exactReassembly": true
+      },
+      "faults": [
+        "drop second page",
+        "replay first page",
+        "return third page early",
+        "replace revision before second page"
+      ]
+    },
+    {
+      "id": "boundary-exact",
+      "repeatAscii": {
+        "unit": "x",
+        "count": 2097152
+      },
+      "expect": {
+        "state": "ready",
+        "pageCount": 32
+      }
+    },
+    {
+      "id": "boundary-over",
+      "repeatAscii": {
+        "unit": "x",
+        "count": 2097153
+      },
+      "expect": {
+        "state": "oversized"
+      }
+    },
+    {
+      "id": "limit-nesting",
+      "prefixRepeat": {
+        "unit": "> ",
+        "count": 65
+      },
+      "tail": "Deep",
+      "expect": {
+        "readableFallbackOrExplicitFailure": true
+      }
+    },
+    {
+      "id": "long-timeline",
+      "rowCount": 4096,
+      "repeatTwoOpenings": [
+        "Same opening.",
+        "Same opening."
+      ],
+      "expect": {
+        "preserveSelectedIdOnBack": true
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # MESS Mail delta: Read incoming content
 
-Status: implemented · Capability: `mail-incoming-content` · Formal requirement: [RF-SW-MAIL-005](mess-mail-daily.sdoc)
+Status: canonical Markdown delta proposed; legacy body reads and incoming attachments have partial baseline evidence · Capability: `mail-incoming-content` · Formal requirement: [RF-SW-MAIL-005](mess-mail-daily.sdoc)
 
 Refines message and attachment reading in [RF-SYS-067](mess-system.sdoc); extends the Markdown reading path in [RF-SYS-MAIL-001](mess-mail.sdoc).
 

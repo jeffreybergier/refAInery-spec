@@ -5,7 +5,14 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
-The [Markdown reading capability map](requirements/document-capability-map.md) links the planned common body format, HELM reader and module conversion requirements. These contracts are not implementation evidence.
+The [Markdown reading capability map](requirements/document-capability-map.md) links
+the common body format, HELM reader and module conversion requirements. The [wire
+and storage contract](requirements/document-wire-v1.md), [software refinements](requirements/document-software.sdoc)
+and [synthetic fixtures](fixtures/document-read/README.md) are the shared handoff.
+The [system acceptance cases](requirements/document-acceptance.sdoc) and [software
+checks](requirements/document-verification.sdoc) trace 39 chains: 38 document
+requirements and the revised Mail cutover. The [trace audit](requirements/document-trace-audit.md)
+distinguishes source links, partial executable evidence and unverified behavior.
 
 [`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
 [`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe
@@ -211,8 +218,14 @@ explicitly scoped run or an alternate checkout:
 ```
 
 The launcher copies the working-tree contents of in-scope Git-tracked files,
-including tracked tests, into a temporary snapshot. The `INTEGRATION` component
-opts into `unversioned_tests` for `scripts/test-mess-send.mjs` in the parent.
+including tracked tests, into a temporary snapshot. Document reading requires sibling
+revisions containing the corresponding registered tests. HELM stages first-party C
+and Objective-C from its platform and shared production roots, keeps tests explicit,
+and excludes vendored dependencies. The `INTEGRATION` component
+opts into `unversioned_tests` for the explicitly registered umbrella tests in
+`../scripts/`. From the umbrella, run `scripts/test-all.mjs --with-spec --with-host`
+or `node --test scripts/test-document-read.mjs scripts/test-mess-send.mjs` for
+just the assembled NOC/producer acceptance slices. Those slices don't run HELM.
 This mode stages only explicitly named regular files, never scans the directory,
 and rejects production roots, missing tests, symlinks and paths outside it.
 The check publishes:
@@ -274,10 +287,11 @@ or enforce a minimum percentage.
 Both workflows use GitHub's built-in read-only token for their own checkout and
 read the other public repo anonymously. A private cross-repo checkout would
 need separate read access and is not wired into these workflows. When adding
-new IDs and their markers together, publish the spec IDs first: the spec check
-can report zero implementation links for those IDs against older FLOOR code,
-but new FLOOR markers need the IDs to exist in the spec's default branch.
-Review full coverage after both repositories have the matching changes.
+new IDs and their markers together, publish the spec IDs first if the staged
+file inventory is unchanged. The document-reading inventory also expects new
+tracked FLOOR tests, while new FLOOR markers expect the spec IDs, so the
+independent default-branch checks require a coordinated rollout. Use matching
+isolated checkouts to verify the pair first.
 
 ## Run the linked tests
 

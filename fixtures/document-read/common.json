@@ -1,0 +1,60 @@
+{
+  "id": "reference",
+  "profile": "rf-md-1",
+  "markdown": "# Heading one\n\n## Heading two\n\n### Heading three\n\n#### Heading four\n\n##### Heading five\n\n###### Heading six\n\nMixed **strong *combined***, *emphasis*, ~~old~~ and `inline`; a [wrapped example link](https://example.invalid/guide) beside 日本語、café、🇯🇵、👩‍💻.\n\nSoft\nbreak and hard  \nline; \\*literal\\* &amp; entity.\n\n> Outer quote\n> > Inner quote\n>\n> 3. First item with a long continuation that must wrap on a phone.\n>    - [x] checked\n>    - [ ] unchecked\n> 4. Next item.\n\n---\n\n````js\n\tconst marks = \"``` * #\";\n    日本語  \nlast\n````\n\n    indented *literal*\n\n```text\nunclosed *literal* inside code sample\n```\n\n| Thing | Value | Long Japanese cell | Status | Last |\n| --- | ---: | --- | --- | --- |\n| Tea | 500 | 日本語の長い表のセルを狭い画面で読む | Ready | Reach me |\n\nSafe bare https://example.invalid/help; [script](JaVaScRiPt:alert%281%29), [disguised](jav&#x61;script:noop), [file](file:///synthetic.txt), [data](data:text/plain,x), [internal](/api/mess/send), [scheme-relative](//example.invalid/no), [credentials](https://user@example.invalid/no).\n\n![External alt](https://example.invalid/not-loaded.png) <b>literal tag</b> unmatched **delimiter\n\n```mermaid\ngraph TD; One-->Two;\n```\n\nEnd of example.",
+  "copy": [
+    {
+      "block": "mixed paragraph",
+      "text": "Mixed strong combined, emphasis, old and inline; a wrapped example link beside 日本語、café、🇯🇵、👩‍💻."
+    },
+    {
+      "block": "first ordered item, no children",
+      "text": "First item with a long continuation that must wrap on a phone."
+    },
+    {
+      "block": "first fenced block",
+      "text": "\tconst marks = \"``` * #\";\n    日本語  \nlast"
+    },
+    {
+      "block": "five-column table",
+      "text": "Thing\tValue\tLong Japanese cell\tStatus\tLast\nTea\t500\t日本語の長い表のセルを狭い画面で読む\tReady\tReach me"
+    }
+  ],
+  "visual": {
+    "widths": [
+      320,
+      960
+    ],
+    "themes": [
+      "After Hours",
+      "Cleanroom"
+    ],
+    "gestureCases": [
+      "copy on wrapped link does not navigate",
+      "single deliberate click opens safe link",
+      "drag over code never copies",
+      "pan table without shifting prose; vertical drag scrolls document",
+      "clipboard denial reports failure"
+    ],
+    "expectedBlockKinds": [
+      "heading-1",
+      "heading-2",
+      "heading-3",
+      "heading-4",
+      "heading-5",
+      "heading-6",
+      "paragraph",
+      "paragraph",
+      "nested-quote/list/task",
+      "rule",
+      "fenced-code",
+      "indented-code",
+      "fenced-code",
+      "pipe-table",
+      "paragraph",
+      "paragraph",
+      "inert-diagram-code",
+      "paragraph"
+    ]
+  }
+}
