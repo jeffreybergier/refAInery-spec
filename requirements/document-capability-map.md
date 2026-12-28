@@ -1,6 +1,6 @@
 # Markdown reading across refAInery
 
-These are planned requirements, not a claim of passing software or device tests. Use the five system documents together. Numbers are suffixes under `RF-SYS-` plus the indicated prefix. The [software refinements](document-software.sdoc) mirror all 38 parents, with `RF-SW-MAIL-DOC-001` for the revised mail surfaces. Review the [baseline inventory](document-source-inventory.md), [wire and storage contract](document-wire-v1.md), and [shared synthetic fixtures and visual reference](../fixtures/document-read/README.md) together before implementation.
+These are requirements, not a claim of passing software or device tests. Use the five system documents together. Numbers are suffixes under `RF-SYS-` plus the indicated prefix. The [software refinements](document-software.sdoc) mirror all 38 parents, with `RF-SW-MAIL-DOC-001` for the revised mail surfaces. See the [acceptance cases](document-acceptance.sdoc), [software verification cases](document-verification.sdoc), and [remaining trace and evidence gaps](document-trace-audit.md). Review the [baseline inventory](document-source-inventory.md), [wire and storage contract](document-wire-v1.md), and [shared synthetic fixtures and visual reference](../fixtures/document-read/README.md) together.
 
 | Capability | Requirements | Dependencies |
 |---|---|---|

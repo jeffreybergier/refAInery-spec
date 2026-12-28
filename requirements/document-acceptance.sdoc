@@ -1,0 +1,414 @@
+[DOCUMENT]
+TITLE: refAInery — document reading system acceptance
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-001
+TITLE: Route bodies and keep chrome literal
+STATEMENT: Open a goal, chat, mail, article and local explanation with formatting; compare the body UI and literal title, sender, preview and editor in both clients.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-002
+TITLE: Preserve declared source semantics
+STATEMENT: Compare authored syntax with the same literal punctuation, consecutive blank lines, exact tool text and mixed ordered pieces; verify saved source remains unchanged.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-003
+TITLE: Read the full profile without interpreting HTML
+STATEMENT: Open common.json on Chromium and iOS 6; inspect all supported blocks and spans, soft/hard breaks, fallback text and inert raw HTML.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-004
+TITLE: Preserve HTML reading order and data relationships
+STATEMENT: Open equivalent converted mail and articles; check heading, code, list and quote order, receipt values, flattened layout and readable merged table headings.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-005
+TITLE: Reject active content at both boundaries
+STATEMENT: Through NOC open hostile source material and a separately forged canonical body; assert no external fetch, local file access, attachment authorization, form action or mutation.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-006
+TITLE: Relay exact scoped values through NOC
+STATEMENT: Use two profiles and multiple owners with matching IDs; compare descriptors, metadata, order and bytes, deny expired authorization in flight, and ensure no other owner's copy is displayed.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-007
+TITLE: Recover a long interrupted document
+STATEMENT: Read to the tail of a long multibyte body after interruption and revision change; verify no gaps or duplicated text, distinct non-ready states, 2 MiB acceptance and cap-plus-one failure.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-007
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-008
+TITLE: Upgrade a populated offline library
+STATEMENT: Open seeded v0 stores offline, interrupt refresh and relaunch. Verify retained usable literal copies, no active HTML, and unchanged read state, drafts, outbox, subscriptions, timeline position and receipts.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-008
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-DOC-009
+TITLE: Keep authoring and review literal
+STATEMENT: Type and restore formatting punctuation in a draft, read and copy a body, review and explicitly send; verify literal author bytes and no send on read or copy.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-009
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-001
+TITLE: Share one compact and full reader
+STATEMENT: Read the reference inline and expanded on Chromium and iOS 6; compare semantics, order and controls, not pixel identity.
+EVIDENCE: Chromium slice exists; system-test source marker and remaining target/scenario evidence are open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-002
+TITLE: Flow mixed styles without artificial breaks
+STATEMENT: Inspect all six headings, inline styles, contrast, links and spacing at narrow and wide sizes in both themes.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-003
+TITLE: Wrap Japanese and emoji safely
+STATEMENT: Read and copy multilingual text at narrow widths with fallback glyphs; confirm useful Japanese breaks and unchanged combining/emoji sequences.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-004
+TITLE: Display nested lists, quotes and inert tasks
+STATEMENT: Open a narrow reference with nested quotes, ordered start 3 and two task states; touch task indicators and check no action or state change.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-005
+TITLE: Read and pan exact code
+STATEMENT: Pan one long code block, reach its trailing text and copy exact whitespace; another block and surrounding prose must not move.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-006
+TITLE: Reach all columns without widening the pane
+STATEMENT: Use the wide reference table on narrow and wide clients; inspect headers and boundaries, reach the fifth column, then scroll vertically over the table.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-007
+TITLE: Expand timeline entries and return to their anchor
+STATEMENT: Expand the selected long entry among repeated chat/FLOOR entries, backfill or append while open, then return to the same logical entry and position.
+EVIDENCE: Chromium slice exists; system-test source marker and remaining target/scenario evidence are open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-007
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-008
+TITLE: Copy one complete block
+STATEMENT: Double-tap and double-click paragraph, nested list item, code and table; compare whole-block plain text and observe success and clipboard-denied feedback.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-008
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-009
+TITLE: Arbitrate copy, links, dragging and editing
+STATEMENT: Double-activate a link, drag across code, single-activate the link, then edit text with native gestures; check distinct outcomes.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-009
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-010
+TITLE: Open only deliberately activated safe links
+STATEMENT: Activate each visible run of a wrapped safe link; reject disguised/internal destinations and observe no opener, credentials or referrer propagation.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-010
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-011
+TITLE: Show only owner-authorized illustrations
+STATEMENT: Compare allowed REC image and repeated MESS artwork with missing, revoked and cross-owner references in mail and FLOOR; inspect alternates and resource requests.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-011
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-012
+TITLE: Keep a passage and hit targets through reflow
+STATEMENT: Change width or orientation while reading and resolve an image above the anchor; confirm stable passage, reachable ends, and rebuilt copy and link targets.
+EVIDENCE: Chromium slice exists; system-test source marker and remaining target/scenario evidence are open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-012
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-HELM-DOC-013
+TITLE: Stay usable under document limits
+STATEMENT: On Chromium and disposable ARMv7, record time/memory and navigate Back after deep, malformed and very large documents; re-open a small document.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-013
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-001
+TITLE: Select one useful mail alternative
+STATEMENT: Open MIME cases with both alternatives, HTML-only, tracker-only, empty, attachment-only, pending and unavailable bodies; verify each visible state.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-002
+TITLE: Read the same mail revision by every route
+STATEMENT: Read synchronized, exact and thread mail for overlapping IDs; reopen offline, check native account/mailbox/message identity, no raw alternatives, and correct attachment access.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-003
+TITLE: Keep correspondence structure and literal text
+STATEMENT: Open newsletter, receipt, nested quote and literal mail; compare reading/copy order, hard breaks and meaningful links without duplicated alternatives.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-004
+TITLE: Keep mail image URLs and attachments separate
+STATEMENT: Open hostile mail and observe no remote request on render or tap. Explicitly download an authorized part then try the wrong message/part.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-005
+TITLE: Keep ordinary chat literal by adapter
+STATEMENT: Read, edit, quote and reopen plain multiline Matrix, bridged LINE and iMessage samples with literal markup-like punctuation.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-006
+TITLE: Preserve rich parts and remove stale redactions
+STATEMENT: Open rich reply with repeated art, then edit and redact; check indexed art, quote display, thread/reaction identity and stale content removal.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-006
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MESS-DOC-007
+TITLE: Review and queue readable outgoing quote text
+STATEMENT: Reply to plain mail and forward HTML-only mail; verify readable quotes and literal author text, no action on read, then one reviewed queue operation.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-007
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-REC-DOC-001
+TITLE: Prefer full article then summary then link
+STATEMENT: Open RSS and Atom examples including XHTML with a content base, usable summary fallback and link-only; no linked-page download.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-REC-DOC-002
+TITLE: Keep REC asset and article revisions scoped
+STATEMENT: Refresh an article with illustrations and keep its read flag. Open one allowed image and try stale, foreign and undeclared tokens.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-REC-DOC-003
+TITLE: Keep identity and state across conversion changes
+STATEMENT: Refresh seeded old items including a titleless ID-less item without a URL; verify no duplicate, placement/read retention, stale fallback, and a new body ref where bytes change.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-REC-DOC-004
+TITLE: Read descriptions without playback when a catalog exists
+STATEMENT: With a synthetic catalog, read video and playlist descriptions offline; inspect literal provider text and no playback, acquisition or viewing receipt. Without a catalog, verify no new networking path.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-FLOOR-DOC-001
+TITLE: Read authorized authored transcript pieces
+STATEMENT: Submit literal input and read its authored projection along with delegation, answer and steer; compare stored text and deny excluded tiers.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-FLOOR-DOC-002
+TITLE: Read and copy literal tools without formatting bleed
+STATEMENT: Open a mixed card with JSON, command and diagnostics beside authored prose; copy exact tool whitespace and inspect surrounding formatting.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-FLOOR-DOC-003
+TITLE: Preserve cards and scoped piece locators
+STATEMENT: Paginate repeated cards with image slots and interleaved continuation, change tier/filter, and verify exact visible card metadata and denied old locators.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-FLOOR-DOC-004
+TITLE: Convert only complete authored box tables
+STATEMENT: Compare pipe tables and complete aligned prose frames with partial, mixed, indented and fenced frames; ensure transcript remains unchanged.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-FLOOR-DOC-005
+TITLE: Keep FLOOR body images and actions inert
+STATEMENT: Read forged image, approval and route prose; inspect no resource acquisition or queue effect, while independently authorized controls remain usable.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-005
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYS-TEST-MAIL-DOC-001
+TITLE: Verify revised mail cutover across HELM, NOC and MESS
+STATEMENT: Browse overlapping account IDs and paged mailbox, read synced and exact HTML-only and long Unicode messages plus native thread, reopen during offline upgrade with a draft, check scoped attachment, unchanged read/review/queue and usable Chats when mail fails.
+EVIDENCE: Acceptance case declared; no system-test source marker at the reviewed revision.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-001
+  ROLE: Verifies

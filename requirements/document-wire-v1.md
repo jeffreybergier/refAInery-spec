@@ -1,6 +1,6 @@
-# Document Read v1 — proposed shared wire and storage contract
+# Document Read v1 — shared wire and storage contract
 
-Status: **proposed for review; no implementation or device evidence**. This delta follows the [capability map](document-capability-map.md); the five system documents and `document-software.sdoc` govern acceptance. Assumptions: preserve existing identities and read/write API boundaries; add no generic content server, new storage service, or platform renderer; 2 MiB documents and 64 KiB pages are V1 guardrails to validate on iOS 6. REC media description projection is conditional on the separately specified catalog, not a requirement to build it here.
+Status: **approved contract**. Approval does not imply implementation completeness or device acceptance; see the [trace audit](document-trace-audit.md). This delta follows the [capability map](document-capability-map.md); the five system documents and `document-software.sdoc` govern acceptance. Assumptions: preserve existing identities and read/write API boundaries; add no generic content server, new storage service, or platform renderer; 2 MiB documents and 64 KiB pages are V1 guardrails to validate on iOS 6. REC media description projection is conditional on the separately specified catalog, not a requirement to build it here.
 
 ## Common value
 

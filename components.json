@@ -45,6 +45,8 @@
       "tests/runtime-config.test.mjs",
       "tests/scheduler.test.mjs",
       "tests/server.test.mjs",
+      "tests/session-documents-integration.test.mjs",
+      "tests/session-documents.test.mjs",
       "tests/session-live.test.mjs",
       "tests/session-markdown.test.mjs",
       "tests/session-preview.test.mjs",
@@ -62,6 +64,8 @@
     "production_roots": ["source"],
     "extensions": [".js", ".ts", ".mts", ".cts", ".css", ".html"],
     "test_files": [
+      "tests/document-http.test.mjs",
+      "tests/document-wire.test.mjs",
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",
       "tests/helm-route.test.mjs",
@@ -80,6 +84,9 @@
     "extensions": [".mjs", ".ts", ".mts", ".cts"],
     "test_files": [
       "tests/collector.test.mjs",
+      "tests/document-fixtures.mjs",
+      "tests/document-rpc.mjs",
+      "tests/document.test.mjs",
       "tests/feeds.test.mjs",
       "tests/integration.mjs",
       "tests/journey.mjs",
@@ -92,7 +99,14 @@
     "checkout": "../refAInery-mess",
     "production_roots": ["source"],
     "extensions": [".mjs", ".ts", ".mts", ".cts"],
-    "test_files": ["tests/rich-matrix.test.mjs"]
+    "test_files": [
+      "tests/cache.test.mjs",
+      "tests/document-routes.test.mjs",
+      "tests/document-rpc.test.mjs",
+      "tests/document.test.mjs",
+      "tests/mail-sync.test.mjs",
+      "tests/rich-matrix.test.mjs"
+    ]
   },
   "INTEGRATION": {
     "checkout": "..",
@@ -103,9 +117,13 @@
   },
   "HELM": {
     "checkout": "../refAInery-helm",
-    "production_roots": ["source"],
-    "extensions": [".c", ".h"],
+    "production_roots": ["source/iOS", "source/native", "source/shared", "source/web"],
+    "extensions": [".c", ".h", ".m"],
     "test_files": [
+      "source/tests/backfill_test.c",
+      "source/tests/document_test.c",
+      "source/tests/noc_worker_test.c",
+      "source/tests/test_document_store.c",
       "source/tests/rec_test.c",
       "source/tests/rec_view_test.c",
       "source/tests/store_test.c",
@@ -114,6 +132,7 @@
       "source/tests/listview_test.c",
       "source/tests/noc_transport_test.c",
       "source/tests/noc_sync_test.c",
+      "source/tests/system/document.test.mjs",
       "source/tests/system/scenarios.mjs",
       "source/tests/system/scroll.test.mjs"
     ]
