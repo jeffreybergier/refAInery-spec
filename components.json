@@ -67,6 +67,7 @@
       "tests/helm-route.test.mjs",
       "tests/helm-auth.test.mjs",
       "tests/intake.test.mjs",
+      "tests/media-acceptance.system.mjs",
       "tests/mess-rich-http.test.mjs",
       "tests/rec.test.mjs",
       "tests/session-feed.test.mjs",
