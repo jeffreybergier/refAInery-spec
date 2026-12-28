@@ -27,7 +27,7 @@ VERIFICATION: Supply a paginated account fixture with owned, private and saved p
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-004
 TITLE: Refresh metadata every four hours and on request
-STATEMENT: REC shall schedule YouTube catalog and membership refresh every four hours independently of RSS and connected clients, and accept an immediate manual refresh. Both paths shall reconcile additions, removals, renames and reordering without acquiring audio or video. Overlapping requests may share a refresh.
+STATEMENT: REC shall schedule YouTube catalog and membership refresh every four hours independently of RSS and connected clients, and accept an immediate manual refresh subject to the credential and backoff protections in RF-SYS-REC-024 and RF-SYS-REC-028. Both paths shall reconcile additions, removals, renames and reordering without acquiring audio or video. Overlapping requests may share a refresh.
 VERIFICATION: With a controlled clock and no HELM connected, check scheduled refreshes at four and eight hours, not hourly. Change RSS frequency, request an intervening manual refresh and compare the resulting catalog with the provider. Count zero media acquisitions.
 
 [SYSTEM_REQUIREMENT]
@@ -81,8 +81,14 @@ VERIFICATION: Check effective exclusions for each host profile with a synthetic 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-024
 TITLE: Recover from rejected credentials
-STATEMENT: REC shall identify missing, invalid, expired or rejected authentication where distinguishable and give HELM actionable, sanitized status. Replacing credentials shall restore access on a successful refresh without a rebuild, catalog reset or loss of acquired media.
-VERIFICATION: Remove, expire and replace a synthetic credential. Check status, retained data and successful manual refresh without changing unrelated configuration.
+STATEMENT: REC shall identify missing, invalid, expired or rejected authentication where distinguishable and give HELM actionable, sanitized status. Confirmed missing, invalid, expired or rejected credentials shall suspend authenticated YouTube requests until the credentials change. Replacing credentials shall permit a new refresh subject to any outstanding provider throttle, without a rebuild, catalog reset or loss of acquired media.
+VERIFICATION: Remove, expire and reject a synthetic credential. Check status and retained data. Verify zero further authenticated requests with the same credentials across retries, manual refresh, restart and the next scheduled sync. Replace the credential and verify manual refresh succeeds once any provider throttle expires.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-028
+TITLE: Back off after YouTube synchronization failures
+STATEMENT: After a transient YouTube catalog or membership synchronization failure, REC shall allow at most three retries for the entire refresh, waiting 5, 10 and 15 minutes respectively from each preceding failure. Honor longer provider-directed waits. Stop retrying on success. After the third failed retry, wait for the next regular four-hour sync without shifting the schedule or replaying missed runs. Overlapping scheduled and manual requests, multiple clients, playlist pagination, extractor retries and REC restarts shall not bypass the wait or multiply the attempt budget. Provider-wide throttling shall also block new YouTube acquisition requests for the indicated wait. Confirmed credential failures follow RF-SYS-REC-024 instead. HELM shall show the last failure and next eligible sync time without exposing credentials.
+VERIFICATION: With a controlled clock and immediate transient failures starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, request refresh from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-025

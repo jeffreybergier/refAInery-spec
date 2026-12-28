@@ -5,7 +5,7 @@ This slice of `RF-SYS-053` complements [RSS](rec-capability-map.md). The linked 
 | Capability | Responsibility | Depends on | Requirements |
 |---|---|---|---|
 | `youtube-account` | REC authentication and isolation | Existing REC service | [REC](rec-youtube.sdoc) 009–010, 022–025 |
-| `youtube-catalog` | Discover and refresh playlists every four hours or on demand | youtube-account | REC 003–008 |
+| `youtube-catalog` | Discover and refresh playlists every four hours or on demand, with shared retry limits | youtube-account | REC 003–008, 028 |
 | `media-library` | REC representations, retention and storage | Existing REC service | [REC](rec-media.sdoc) 016–019 |
 | `media-acquisition` | Explicit Audio or Video acquisition, at most 720p | youtube-catalog, media-library | REC 011–015, 020–021 |
 | `media-transfer` | Authorized bounded downloads through NOC | media-library, existing hub | [NOC-MEDIA](noc-media.sdoc) 001–006 |
