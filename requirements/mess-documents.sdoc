@@ -1,0 +1,61 @@
+[DOCUMENT]
+TITLE: MESS — readable mail and chat bodies
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-001
+TITLE: Prefer useful HTML at the mail source
+STATEMENT: MESS shall select the message body, excluding unrelated attachment parts. For multipart alternatives prefer the usable HTML body converted to Markdown over plain text. If HTML is absent, unreadable, empty after conversion or only tracking material, use the literal-preserving plain alternative. Clearly distinguish attachment-only, pending and unavailable bodies from a successful empty conversion.
+VERIFICATION: Read conflicting alternatives with unique markers, HTML-only, text-only, recoverably malformed HTML, tracking-only HTML, failed conversion, pending and attachment-only messages. Verify the expected single result without duplicate alternatives or unrelated attachment text.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-002
+TITLE: Deliver one mail body through every reading path
+STATEMENT: On-demand reads, continuation, thread reads and background synchronization shall agree on the same Markdown body for the same message revision. Do not expose original HTML or alternative raw plain bodies through HELM reading endpoints or store parallel representations in HELM. Remove the format selector and HTML-only referral. Preserve account, mailbox and message scope, envelope information and attachment access.
+VERIFICATION: Compare complete synchronized and on-demand reads, including long Japanese HTML-only mail. Inspect traffic and upgraded local stores for alternative fields. Attempt old HTML retrieval and verify it cannot return raw content. Reopen offline without changing read flags.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-003
+TITLE: Preserve correspondence structure and meaning
+STATEMENT: Preserve quoted history, signature lines, paragraph order, meaningful links, receipt values and explicit breaks while discarding decorative newsletter layout. Render plain mail literally, including punctuation and blank lines. Do not duplicate multipart alternatives or hide prior correspondence merely because it is quoted.
+VERIFICATION: Read a nested reply, a receipt inside a layout table, a multi-column newsletter and plain mail containing Markdown syntax. Verify order, distinct values, line breaks and exact literal punctuation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-004
+TITLE: Exclude remote mail images
+STATEMENT: MESS and HELM shall neither retrieve remote mail images nor offer a remote-image loading action. Retain useful descriptions without exposing tracking URLs as image controls. Treat inline MIME resources as scoped attachments or descriptive placeholders, not external requests. Continue to authorize explicit attachment downloads independently.
+VERIFICATION: Include tracking pixels, CSS backgrounds, remote images with alternative text and content-ID parts. Observe zero external loads during conversion, sync, opening, copying and reopening. Verify explicit authorized attachment bytes and denial for a different message.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-005
+TITLE: Keep ordinary chat messages literal and multiline
+STATEMENT: MESS shall preserve line breaks, blank lines and literal punctuation in plain Matrix, bridged LINE and iMessage text, replies, thread entries and captions. HELM shall not interpret plain asterisks, list prefixes, headings or image syntax as formatting. Apply the same behavior after sync, edits and offline reopening.
+VERIFICATION: Send synthetic multiline text with blank lines, asterisks, a numbered line, a hash prefix and emoji through each supported source. Compare inline display, full view, quote and clipboard text after reload.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-006
+TITLE: Preserve explicitly rich chat and artwork
+STATEMENT: Convert supported explicitly formatted chat content to safe Markdown, falling back to its literal counterpart if unusable. Preserve structured emoji order, repeated artwork, replies, edits, redactions, reactions and thread identities independently of Markdown. Do not present a quoted fallback twice or pass provider HTML to HELM.
+VERIFICATION: Exercise a formatted Matrix reply with repeated LINE emoji, unsupported markup, a replacement edit and redaction. Check order, exact reply target, single quotation, fallback and removal of stale content.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MESS-DOC-007
+TITLE: Keep reading conversion out of message submission
+STATEMENT: Quoted replies and forwards shall use readable text appropriate for the existing outbound format, not serialized display markup. Preserve literal author input and existing recipient, review, queue and delivery semantics. No read conversion shall modify the source message or create a draft or send on its own.
+VERIFICATION: Reply to mixed-format mail and forward an HTML-only message with links and code. Compare review with the synthetic outgoing payload, including literal draft punctuation. Verify no automatic queue activity or source rewrite.

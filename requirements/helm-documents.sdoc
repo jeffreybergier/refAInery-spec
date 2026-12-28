@@ -1,0 +1,97 @@
+[DOCUMENT]
+TITLE: HELM — reusable SDL document reader
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-001
+TITLE: Share one document reader across HELM
+STATEMENT: All HELM platforms shall use one SDL document presentation model for the RF-SYS-DOC-003 profile. Compact messages and full readers shall agree on semantics, reading order, links and copy boundaries without a web view, separate browser DOM reader or module-specific parser.
+VERIFICATION: Open the common fixture in both modes on legacy iOS and WASM. Compare structure and behavior, allowing font metrics and line counts to vary.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-002
+TITLE: Give prose a readable typographic hierarchy
+STATEMENT: Distinguish heading levels, paragraph spacing, bold, italic, combined emphasis, strikeout, inline code, quotations, rules and links in each theme. Use appropriate font variants where available, readable fallback otherwise. Preserve mixed inline styles within a flowing line rather than forcing breaks at each style or link.
+VERIFICATION: Inspect mixed emphasis around a wrapped link at narrow and wide widths in every theme. Verify legible contrast, distinct hierarchy and no clipped ascenders, overlap or spurious full-line breaks.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-003
+TITLE: Wrap multilingual text without corrupting characters
+STATEMENT: Wrap Japanese without requiring spaces, respect Japanese punctuation boundaries where space permits and support mixed Latin, Japanese, full-width characters and emoji using available fallback fonts. Never split a grapheme cluster between lines or corrupt combining marks, variation selectors or joined emoji during wrapping, clipping or copying.
+VERIFICATION: Render Japanese paragraphs, decomposed accents, flags and joined emoji at narrow boundaries. Compare copied Unicode with the original even where a legacy font lacks a glyph.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-004
+TITLE: Preserve nesting in narrow panes
+STATEMENT: Show ordered numbering, bullets, hanging indentation, nested quotations and visibly checked or unchecked task items. Constrain indentation so deep content remains readable. Displaying or touching task indicators shall not change the source or create tasks.
+VERIFICATION: Wrap nested lists inside a quote on the narrowest supported pane. Check numbering, continuation lines and task marks, then confirm no source or outbox mutation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-005
+TITLE: Present code and terminal output literally
+STATEMENT: Show inline code distinctly and preformatted blocks in a monospaced presentation with readable glyph fallback. Preserve meaningful whitespace, indentation, punctuation and line boundaries. Permit independent horizontal scrolling of overwide preformatted blocks without moving surrounding prose.
+VERIFICATION: Open a long shell command, indented JSON, diff, Markdown sample and terminal output. Reach both ends of each line and compare copied text including spaces and tabs with the input.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-006
+TITLE: Keep wide tables navigable
+STATEMENT: Distinguish table headers and cell boundaries, wrap suitable cell text and allow independent horizontal scrolling when columns cannot fit. Keep all columns reachable without widening the document. Vertical gestures over tables and code shall still allow document scrolling.
+VERIFICATION: Read a five-column table with long Japanese cells and two independent code blocks on a phone and in a wide browser. Reach the last cell, scroll vertically and confirm other blocks have not moved horizontally.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-007
+TITLE: Render messages inline with access to the full document
+STATEMENT: Render chat and FLOOR body formatting directly in timeline entries. Bound oversized entries with a clear expansion action to the complete readable document. Preserve the focused entry and timeline position on return. Keep compact navigation previews plain and readable without leaking formatting escapes.
+VERIFICATION: Alternate short and long entries with identical openings, links, quotes and code. Expand a particular entry, reach its final line, return and verify position and identity after new entries arrive.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-008
+TITLE: Copy a whole text block with one double tap
+STATEMENT: Double-tapping a readable text block, or double-clicking with a pointer, shall copy that complete block as readable plain text in one action. A block is a paragraph, heading, list item excluding nested items, code block, table or equivalent standalone message text. Copy beyond visual wraps and the viewport, preserving intentional breaks, literal punctuation and code whitespace without Markdown delimiters, neighboring blocks, badges or hidden targets. Separate table cells and rows legibly. Provide brief success or failure feedback without selection handles, a selection mode or a copy menu.
+VERIFICATION: Double-tap and double-click the middle of a wrapped paragraph, nested list, long code block and wide table. Inspect clipboard contents against expected plain text. Include offscreen lines, Japanese, emoji and literal asterisks. Refuse clipboard permission and check honest feedback without losing position.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-009
+TITLE: Keep copy distinct from navigation and scrolling
+STATEMENT: A recognized copy gesture shall not also follow a link, open a message, toggle an item or submit an action. Scrolling and dragging shall not copy. Never copy a truncated preview as though it were a complete block. Preserve normal editing gestures in submission fields.
+VERIFICATION: Double-tap linked text and a collapsed long paragraph, then scroll and drag. Verify exactly one copy per completed gesture, no navigation, and a complete block or an explicit request to expand if content is unavailable. Confirm normal single-action navigation still works.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-010
+TITLE: Open only deliberate safe links
+STATEMENT: Distinguish safe HTTP and HTTPS destinations from inert text and make wrapped links actionable across their visible runs. Only explicit user navigation may open an external destination. Do not pass application credentials, private referrers or browser opener access. Treat unsupported, malformed and disguised unsafe schemes as inert.
+VERIFICATION: Activate wrapped links on both targets, inspect the destination and verify no application secrets or opener. Try mixed-case script, file, data, custom command and relative application targets. Confirm that opening a document alone causes no navigation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-011
+TITLE: Keep image presentation scoped to the source
+STATEMENT: Display only authorized module-managed illustrations and existing structured artwork under the source's policy. Preserve useful alternative text or an unavailable indication for missing or blocked content. An arbitrary image reference in prose shall not fetch an external URL or import another module's access rights.
+VERIFICATION: Compare a valid REC image, a forged REC reference in mail, a repeated Matrix emoji and an external image in FLOOR. Simulate revoked access and inspect requests and fallback text.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-012
+TITLE: Keep the current passage visible through reflow
+STATEMENT: Reflow for orientation, column width, text metrics and late image dimensions without losing the reader's logical position. Recompute link and copy hit areas from the new layout. Keep the beginning and end reachable.
+VERIFICATION: Start halfway through a long document, rotate, resize, change columns and resolve an image above the viewport. Confirm the same passage remains visible and hit tests target the intended link and paragraph.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-DOC-013
+TITLE: Bound rendering work on legacy clients
+STATEMENT: Keep navigation and scrolling responsive for long documents and histories. Bound parsing, layout, image and text rendering resources; avoid full-document textures and repeated whole-history work on scroll. Release unused resources. Excessive nesting, invalid input and resource limits shall yield a readable fallback or explicit failure without trapping the user or damaging stored content.
+VERIFICATION: Record device-specific time and memory budgets before testing. Measure a long document and a multi-thousand-entry timeline on iOS 6 and Chromium. Repeatedly open, scroll, resize and close, then exercise excessive nesting and allocation failure. Verify stable resource use, usable Back and successful subsequent reads.

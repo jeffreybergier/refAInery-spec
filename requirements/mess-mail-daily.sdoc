@@ -37,9 +37,9 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-005
-TITLE: Read full text and inert HTML and download incoming attachments
-STATEMENT: HELM shall choose the message view from the email's content type - plain text when a plain-text part is present, HTML otherwise - and offer an explicit Auto, HTML and plain-text view choice so the user can override the content-type default and hold an explicit view across messages until changed. NOC shall make the truncated plain-text remainder available on demand and serve bounded responses. HELM shall display HTML only in an isolated view that cannot execute active content or fetch remote resources. NOC shall expose attachment metadata and serve bounded binary downloads only through the applicable mail authorization boundary using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
-VERIFICATION: Read a long Unicode body and HTML-only mail. Verify the content-type default and the Auto/HTML/plain view choice - plain text for mixed mail, HTML for HTML-only mail, and an explicit override that persists until changed - plus hostile markup that cannot execute or send remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
+TITLE: Read canonical Markdown and download incoming attachments
+STATEMENT: MESS shall select useful HTML first and convert it to Markdown, falling back to literal-preserving plain content under RF-SYS-MESS-DOC-001. NOC shall serve bounded continuations of the same Markdown revision. HELM shall display this body without raw alternatives, a format switch or remote image loading. NOC shall expose attachment metadata and serve bounded binary downloads only through the applicable mail authorization boundary using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
+VERIFICATION: Read a long Unicode body and HTML-only mail. Compare synchronized and on-demand bodies for mixed mail, empty HTML fallback and hostile markup. Check that only the canonical body reaches HELM and no markup executes or sends remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-067

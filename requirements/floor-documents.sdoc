@@ -1,0 +1,49 @@
+[DOCUMENT]
+TITLE: FLOOR — Markdown transcript and goal bodies
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-FLOOR-DOC-001
+TITLE: Preserve authored prose from submission to transcript
+STATEMENT: FLOOR shall expose submitted goals, follow-ups, steering prose, agent answers, delegation instructions, returned reports, summaries and other already-visible authored prose as Markdown for HELM. Preserve source formatting without an HTML round trip. Apply this only after submission and do not alter saved prompts, model input, transcript records or visibility permissions.
+VERIFICATION: Submit a synthetic goal containing headings and a task list. Compare original input and saved data with inline and expanded display, including a delegated report and a summary. Verify no additional private or filtered content becomes visible.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-FLOOR-DOC-002
+TITLE: Keep tools and diagnostics literal
+STATEMENT: Preserve commands, tool arguments, JSON, diffs, terminal output, logs, diagnostics and other literal pieces as readable preformatted material. Do not infer prose from punctuation or let embedded fences change subsequent formatting. Keep source text and whitespace available for whole-block copying.
+VERIFICATION: Place a command, JSON with backticks, a diff, multiline shell output and Markdown-like errors between two formatted paragraphs. Verify literal display and clipboard equality, correct surrounding prose and no executable actions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-FLOOR-DOC-003
+TITLE: Preserve transcript card identity and boundaries
+STATEMENT: Preserve ordered body pieces, image placeholders, card kinds, context, timestamps, delegation targets and failure indications. Keep structured fields separate from displayed prose. Preserve existing tier, filtering, order, cursor and backfill behavior with no unmarked preview truncation in a full entry.
+VERIFICATION: Page through mixed-content, repeated and long cards in each permitted tier. Change filters, append messages and reopen offline. Compare entry identities, complete content, order, disclosed fields and navigation targets with the authorized source.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-FLOOR-DOC-004
+TITLE: Retain table recognition without corrupting terminal examples
+STATEMENT: Preserve authored pipe tables and the existing recognition of complete terminal box tables in prose. Leave partial, mixed, misaligned, indented or explicitly literal examples as text or preformatted code. Never rewrite the stored transcript to achieve presentation.
+VERIFICATION: Reuse valid and invalid frame cases from RF-SW-FLOOR-096. Compare wide-table navigation with malformed frames and the same valid frame inside a fenced example. Check unchanged saved input.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-FLOOR-DOC-005
+TITLE: Keep transcript images and application actions inert
+STATEMENT: FLOOR document bodies shall show prose image references as inert descriptive text. Keep existing authorized structured attachments and application actions distinct from markup. Text resembling an approval, command, retry, goal submission or application route shall confer no action authority.
+VERIFICATION: Open and copy a synthetic report containing remote images, forged internal resources, apparent action links and code. Verify no requests, submissions or queue changes and that legitimate separate controls still enforce their normal permissions.

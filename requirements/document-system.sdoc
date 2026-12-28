@@ -1,0 +1,73 @@
+[DOCUMENT]
+TITLE: refAInery — shared Markdown reading contract
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-001
+TITLE: Use one reading format for body text
+STATEMENT: Each originating module shall provide a canonical UTF-8 Markdown reading body for human-readable documents, messages, captions and descriptive text. HELM shall use the same rendering path for these and locally generated explanatory bodies. Titles, envelope fields, navigation labels, status badges, statistics, compact list previews and editable fields remain literal UI text. Structured metadata and attachments remain separate from prose.
+VERIFICATION: Inventory all body surfaces. Show the same formatted paragraph in REC, MESS Mail, MESS Chats, FLOOR and a local explanation. Confirm a subject, sender, list preview and button containing Markdown punctuation remain literal.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-002
+TITLE: Distinguish authored Markdown from literal input
+STATEMENT: Producers shall preserve authored Markdown and encode literal material so it displays without interpreting punctuation as formatting. Preserve intentional line breaks, blank lines and the order of mixed content. Never infer that text is authored Markdown solely from its punctuation. Preserve the underlying records unchanged.
+VERIFICATION: Compare authored and literal versions of a heading, an asterisk pair, a numbered line, a URL-shaped image reference, backslashes, backticks and Japanese text separated by CRLF and blank lines. Verify literal text survives rendering and copying without added escapes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-003
+TITLE: Define a common readable Markdown profile
+STATEMENT: The profile shall support CommonMark paragraphs, soft and hard breaks, six heading levels, nested emphasis and strong text, escapes, entities, ordered and unordered nested lists, nested quotations, thematic breaks, links, image descriptions, inline code and fenced and indented code. Also support pipe tables, strikethrough, read-only task lists and bare HTTP(S) URLs. Raw HTML shall not be interpreted. Unsupported constructs shall remain readable without executing or silently dropping their text.
+VERIFICATION: Maintain one cross-module example document covering each construct, combinations, unclosed delimiters, markup inside code, unsupported diagrams and literal tags. Compare visible reading order and structure across clients.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-004
+TITLE: Preserve meaningful HTML content without page layout
+STATEMENT: REC and MESS shall convert HTML on the producing module, before transmission. Preserve meaningful reading order, paragraph boundaries, explicit line breaks, lists, emphasis, quotes, links, headings and code. Preserve cell boundaries and header relationships in data tables. Flatten decorative tables into reading order. Where Markdown cannot express a complex table, present a readable equivalent without joining unrelated values.
+VERIFICATION: Convert a nested newsletter, invoice, merged-cell table, malformed fragment, entities and preformatted text containing literal backticks. Confirm Tea and 500 stay distinguishable, no layout grid survives and the code copies unchanged.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-005
+TITLE: Keep documents inert at both trust boundaries
+STATEMENT: Producers shall remove executable and decorative page machinery, including scripts, styles, embedded pages, form actions and trackers. Neither conversion nor rendering shall perform external resource loads. HELM shall independently reject unsafe actions even in a malformed or forged body. No body may execute code, read local files, submit a form, initiate a module command or grant access to another object's resources.
+VERIFICATION: Inject hostile HTML at conversion and hostile Markdown directly at the reader. Monitor external requests, file access, commands and form submissions on open, scroll, copy and reopen. Require none.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-006
+TITLE: Carry documents unchanged through NOC
+STATEMENT: NOC shall preserve the producing module's document content, identity, order, revision and resource scope under existing authorization. NOC shall not convert document formats. HELM shall obtain remote bodies and authorized resources through NOC only. Switching profiles or accounts shall not expose another scope's documents.
+VERIFICATION: Compare the authorized producer and HELM bodies, including mixed scripts and identical identifiers in two profiles. Reject unauthorized reads and mismatched resource references. Check that no direct module connection is required.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-007
+TITLE: Deliver complete long bodies in bounded transfers
+STATEMENT: Full readers shall not inherit composer or preview limits. When a body needs several transfers, preserve UTF-8, document structure and one consistent revision. Identify pending, incomplete, oversized and unavailable bodies explicitly. Recover interrupted reads without missing or repeating text or presenting mixed revisions as complete.
+VERIFICATION: Load a supported body over 256 KiB with a multibyte character, a link, a table and a code fence spanning transfer boundaries. Interrupt, resume and then replace the revision during another read. Verify exact content or explicit incomplete status, including at the documented maximum and beyond.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-008
+TITLE: Upgrade existing offline libraries without resetting user state
+STATEMENT: Retain usable committed documents under existing offline policies. Distinguish obsolete encodings and conversion revisions from current ones. Migrate or refresh affected bodies without requiring an application reset, mixing formats, duplicating records or losing read state, drafts, outbox items, subscriptions or transcript position. Never display old HTML as active markup.
+VERIFICATION: Upgrade populated iOS and browser profiles offline, reconnect with unchanged upstream identifiers and interrupt migration. Verify safe fallback, eventual convergence, offline reopening, no duplicate sends and preservation of unrelated state.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-DOC-009
+TITLE: Limit formatting to reading
+STATEMENT: Submission boxes, draft editing and outgoing review shall show the actual literal input, not a rich preview. Do not introduce a Markdown editor or change outbound message semantics. Only after submission may the displayed message render formatting according to its source's declared semantics. Sending or quoting shall not introduce conversion escapes into outbound text.
+VERIFICATION: Type, edit, save and restore the same multiline asterisk-delimited text in a FLOOR goal, follow-up, chat and mail draft. Inspect actual synthetic submission data and subsequent reads. Expect formatting in authored FLOOR prose but literal text in plain chat.

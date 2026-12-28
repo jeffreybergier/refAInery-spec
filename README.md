@@ -5,6 +5,8 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
+The [Markdown reading capability map](requirements/document-capability-map.md) links the planned common body format, HELM reader and module conversion requirements. These contracts are not implementation evidence.
+
 [`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
 [`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe
 the application UI for the browser and native clients. Layout, navigation, drafts,

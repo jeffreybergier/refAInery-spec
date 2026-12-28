@@ -1,0 +1,43 @@
+[DOCUMENT]
+TITLE: REC — article and media descriptions
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-DOC-001
+TITLE: Normalize full articles and fallback summaries
+STATEMENT: REC shall apply the common reading contract to RSS and Atom bodies from text, HTML and XHTML. Prefer usable full content, then the supplied summary, then the link-only state. Keep article titles and list previews plain. Conversion shall not fetch a linked page to fill missing text.
+VERIFICATION: Compare RSS description and encoded content, Atom text, HTML and XHTML, empty full content and a link-only item. Verify literal line breaks, normalized prose, correct fallback and no article-page request.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-DOC-002
+TITLE: Preserve article structure and scoped references
+STATEMENT: Preserve data tables, nested lists, explicit breaks and preformatted samples without replacing literal characters. Resolve relative references against the appropriate feed, item or content base. Keep allowed illustrations scoped to REC, with alternative text and no uncontrolled image destinations.
+VERIFICATION: Ingest nested base URLs, escaped labels, a two-column table, repeated images, unsafe links and code containing backtick runs. Check targets, reading order and exact copied code on both clients.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-DOC-003
+TITLE: Refresh converted articles without changing identity
+STATEMENT: A conversion change shall allow regeneration from available source content without changing article identity, placement, read state or subscriptions solely because formatting changed. Expose a new body revision when output changes. Where source material is unavailable keep the last usable copy until replaced.
+VERIFICATION: Upgrade a read article with no publisher ID, title or article URL, then ingest the same source twice under the new converter. Verify one item, unchanged state, stable subsequent revision and replacement of the cached body without a library reset.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-DOC-004
+TITLE: Treat media descriptions as reading bodies
+STATEMENT: When supplied, video and playlist descriptions and other media descriptions shall follow the common document contract. Preserve literal provider line breaks and distinguish descriptions from plain titles and availability labels. Opening descriptions shall not authorize media acquisition or playback.
+VERIFICATION: Open synthetic multiline video and playlist descriptions with time labels, links and literal formatting characters online and from committed state. Verify no media requests or viewing-state changes.
