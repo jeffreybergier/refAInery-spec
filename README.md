@@ -5,7 +5,7 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
-The [Markdown reading capability map](requirements/document-capability-map.md) links the planned common body format, HELM reader and module conversion requirements. These contracts are not implementation evidence.
+The [Markdown reading capability map](requirements/document-capability-map.md) links the planned common body format, HELM reader and module conversion requirements. The proposed [wire and storage contract](requirements/document-wire-v1.md), [software refinements](requirements/document-software.sdoc) and [synthetic fixtures](fixtures/document-read/README.md) are the shared handoff, not implementation evidence.
 
 [`requirements/helm-system.sdoc`](requirements/helm-system.sdoc) and
 [`requirements/helm-software.sdoc`](requirements/helm-software.sdoc) describe

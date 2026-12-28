@@ -38,7 +38,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-005
 TITLE: Read canonical Markdown and download incoming attachments
-STATEMENT: MESS shall select useful HTML first and convert it to Markdown, falling back to literal-preserving plain content under RF-SYS-MESS-DOC-001. NOC shall serve bounded continuations of the same Markdown revision. HELM shall display this body without raw alternatives, a format switch or remote image loading. NOC shall expose attachment metadata and serve bounded binary downloads only through the applicable mail authorization boundary using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
+STATEMENT: MESS shall select useful HTML first and convert it to Markdown, falling back to literal-preserving plain content under RF-SYS-MESS-DOC-001. NOC shall serve the same canonical revision across background sync, thread and exact on-demand reads, with bounded, UTF-8-byte continuations bound to that revision and exact owner under RF-SW-MAIL-DOC-001. HELM shall display this body without raw alternatives, a format switch or remote image loading. NOC shall expose attachment metadata and serve bounded binary downloads only through the applicable mail authorization boundary using the exact account, mailbox, message and part, without exposing filesystem paths or rendering the file inline.
 VERIFICATION: Read a long Unicode body and HTML-only mail. Compare synchronized and on-demand bodies for mixed mail, empty HTML fallback and hostile markup. Check that only the canonical body reaches HELM and no markup executes or sends remote requests. Check exact download bytes, authentication, mismatched message or part, and the size limit.
 RELATIONS:
 - TYPE: Parent

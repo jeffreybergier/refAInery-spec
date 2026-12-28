@@ -60,7 +60,7 @@
   "NOC": {
     "checkout": "../refAInery-noc",
     "production_roots": ["source"],
-    "extensions": [".js", ".css", ".html"],
+    "extensions": [".js", ".ts", ".mts", ".cts", ".css", ".html"],
     "test_files": [
       "tests/durable-operations.test.mjs",
       "tests/floor-hub.test.mjs",
@@ -77,7 +77,7 @@
   "REC": {
     "checkout": "../refAInery-rec",
     "production_roots": ["source"],
-    "extensions": [".mjs"],
+    "extensions": [".mjs", ".ts", ".mts", ".cts"],
     "test_files": [
       "tests/collector.test.mjs",
       "tests/feeds.test.mjs",
@@ -91,7 +91,7 @@
   "MESS": {
     "checkout": "../refAInery-mess",
     "production_roots": ["source"],
-    "extensions": [".mjs"],
+    "extensions": [".mjs", ".ts", ".mts", ".cts"],
     "test_files": ["tests/rich-matrix.test.mjs"]
   },
   "INTEGRATION": {

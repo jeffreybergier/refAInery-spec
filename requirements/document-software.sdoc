@@ -1,0 +1,422 @@
+[DOCUMENT]
+TITLE: refAInery — document reading software refinements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-001
+TITLE: Shared versioned body
+STATEMENT: Origin adapters and HELM local explanations shall supply rf-md-1 reading bodies; HELM shall dispatch only body slots to the shared reader, leaving all chrome, previews and inputs literal.
+VERIFICATION: wire.json: route all five producer targets to the same profile; assert title, sender and input remain literal.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-002
+TITLE: Semantics-aware serialization
+STATEMENT: Each adapter shall select authored Markdown or literal/preformatted encoding before serialization; normalize transport line endings only and retain source records and copy-significant breaks and whitespace.
+VERIFICATION: sources.json: compare paired literal/authored inputs, CRLF, Unicode and long fence cases.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-003
+TITLE: Portable profile
+STATEMENT: The shared parsing boundary shall recognize the full RF-SYS-DOC-003 profile without raw HTML interpretation and present unsupported constructs inertly.
+VERIFICATION: common.json: verify all block and span kinds, malformed delimiters and inert tags on both targets.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-004
+TITLE: HTML conversion profile
+STATEMENT: REC and MESS shall produce Markdown from a bounded parsed tree, retaining semantic breaks and simple table headers and cells; flatten layout tables and spell out header-to-value relationships for complex data tables.
+VERIFICATION: sources.json: assert Tea and 500 remain distinct, merged headings survive as labels and exact code retains backticks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-005
+TITLE: Independent trust boundaries
+STATEMENT: Producers shall strip active and tracking markup without fetching; HELM shall independently reject unsafe targets, forged resources, forms and actions regardless of producer output.
+VERIFICATION: sources.json and common.json: assert zero user-independent I/O or mutations with intercepted network and action handlers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-006
+TITLE: NOC passthrough and scope
+STATEMENT: NOC shall validate doc-v1 selectors, dispatch through existing registered peers, preserve responses unchanged and recheck authorization before sending; HELM shall bind cached data to the existing profile and exact owner.
+VERIFICATION: wire.json: compare producer and relay values and verify auth changes and same-identifier isolation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-007
+TITLE: Bounded revision transfer
+STATEMENT: Publish rf-md-1 bytes and scalar-aligned pages per document-wire-v1.md; assemble contiguous pages only for the same exact owner and revision and never commit partial responses.
+VERIFICATION: transfer.json: test dropped, duplicated, reordered and mixed-revision pages, multibyte boundary and exact cap and cap-plus-one outcomes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-008
+TITLE: Additive upgrade
+STATEMENT: HELM shall store profile-tagged committed bodies separately from partial acquisitions and upgrade old body rows without resetting existing replication, read, outbox, draft, subscriptions or transcript state.
+VERIFICATION: wire.json: use seeded old rows offline, interrupt revalidation and prove safe fallback and eventual commit without duplicate sends.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-DOC-009
+TITLE: Literal editing and submission
+STATEMENT: HELM shall keep editors, draft restore and review literal and shall never feed serialized display Markdown into outbound quoting or author submission.
+VERIFICATION: sources.json: assert verbatim author input and no write when opening, copying or formatting a body.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-DOC-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-001
+TITLE: Shared presentation model
+STATEMENT: HELM shall share parsing, normalized blocks, SDL hit testing and copy serialization across native and WASM in compact and full views.
+VERIFICATION: common.json and visual-reference.svg: compare reading order, block identity and controls; allow text metric differences.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-002
+TITLE: Flowing typography
+STATEMENT: The SDL layout shall measure mixed styled runs in one line-flow model, apply hierarchy, themed contrast and font fallbacks without treating span boundaries as line breaks.
+VERIFICATION: common.json: wrap mixed spans and the linked phrase under narrow/wide widths and both themes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-003
+TITLE: Grapheme-safe wrapping
+STATEMENT: The shared layout shall wrap only at grapheme boundaries, choosing useful Japanese break points where space permits and preserving clipboard bytes despite missing glyphs.
+VERIFICATION: common.json: compare decomposed e, flag, ZWJ sequence and Japanese copy with the fixture string.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-004
+TITLE: Nested blocks and tasks
+STATEMENT: The layout shall retain start ordinals, continuation alignment, quote ancestry and task indicator state, limit indentation and expose no task mutation.
+VERIFICATION: common.json: use ordered-list start 3 and both task states; inspect narrow content and outbox.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-005
+TITLE: Literal code layout
+STATEMENT: Lay out code with monospaced metrics and fallback, retaining source line breaks, tab bytes and indentation; horizontal offset shall be per block.
+VERIFICATION: common.json: copy exact code including offscreen whitespace, and scroll two independent blocks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-006
+TITLE: Table layout
+STATEMENT: The shared renderer shall retain header styling, legible cell boundaries and vertical document scrolling over independently pannable wide tables.
+VERIFICATION: common.json and visual-reference.svg: reach the fifth column on phone and desktop without moving another block.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-007
+TITLE: Timeline expansion and return
+STATEMENT: The timeline shall show bounded inline blocks and a distinct full-reader action for overflow; it shall restore the selected identity and logical anchor when returning after backfill or arrivals.
+VERIFICATION: wire.json: interleave repeated openings and confirm the right event/card expands and remains selected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-008
+TITLE: Block clipboard projection
+STATEMENT: A double-tap or double-click shall serialize the identified complete block as plain text; table cells are tab-separated and rows LF-separated; do not append a synthetic terminal LF.
+VERIFICATION: common.json: compare exact paragraph, nested item, code and table copies; deny clipboard and check feedback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-008
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-009
+TITLE: Gesture arbitration
+STATEMENT: One recognized copy gesture shall consume navigation; drag/pan shall cancel copy, incomplete blocks shall request expansion, and editors shall keep their native editing gesture behavior.
+VERIFICATION: common.json: double-activate a wrapped link, drag over code, then single-activate the link; observe isolated actions.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-010
+TITLE: URL action policy
+STATEMENT: After parsing, accept only absolute HTTP(S) URLs with a host and no credentials or control characters; open only from explicit activation through existing platform adapters without credential, referrer or opener propagation.
+VERIFICATION: common.json: test absolute wrapped link and inert disguised, scheme-relative and internal destinations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-010
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-011
+TITLE: Resource action policy
+STATEMENT: Resolve illustration assets only for matching REC item/ref declarations or separately tagged structured MESS artwork; missing or denied assets shall expose alternatives without automatic external loads.
+VERIFICATION: wire.json: use matching REC descriptor, revoked ref and identical token in mail and FLOOR; assert no cross-owner use.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-011
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-012
+TITLE: Logical reflow anchor
+STATEMENT: Before width, orientation, metric or intrinsic-image changes, retain a logical block/text offset and rebuild hit areas after reflow before applying the restored anchor.
+VERIFICATION: visual-reference.svg and transfer.json: rotate/resize during a partial read and resolve an image above a tagged passage.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-012
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-DOC-013
+TITLE: Resource ceilings
+STATEMENT: HELM shall enforce wire limits before parser allocation, bound layout and texel caches to active windows, and set a parser nesting ceiling of 64; limit or allocation failures shall keep Back and subsequent read operational.
+VERIFICATION: transfer.json: 2 MiB and over, 65 nested quotes, and 4,096 rows; publish device budgets and measurements separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DOC-013
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-001
+TITLE: One mail alternative selector
+STATEMENT: Use one selection function over the authorized MIME message: usable converted HTML, then encoded literal plain, then explicit empty, attachment-only, pending, or unavailable; never include attachment text as the body.
+VERIFICATION: sources.json: validate useful HTML, tracker-only, HTML-only, attachment-only and blank distinctions.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-002
+TITLE: Consistent mail read shapes
+STATEMENT: Read, thread, sync and content continuation shall use the common selector and exact account/mailbox/message identity; store only the canonical body for the new profile, replacing the HTML-only referral.
+VERIFICATION: wire.json: same body revision across read/thread/sync, same ID in another mailbox/account, offline legacy fallback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-003
+TITLE: Mail semantic preservation
+STATEMENT: Mail conversion shall preserve nested quote history, meaningful links, signatures, receipts and hard breaks without duplicating alternatives or concatenating unrelated cells.
+VERIFICATION: sources.json: compare newsletter, receipt and literal correspondence block and copy expectations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-004
+TITLE: Mail image isolation
+STATEMENT: Discard remote image URLs after retaining useful alt text; expose cid resources only as placeholders or separate exact-message attachment metadata and never retrieve them through prose.
+VERIFICATION: sources.json and wire.json: assert no tracking URL in the body or requests, correct attachment bytes and wrong-part denial.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-005
+TITLE: Plain chat preservation
+STATEMENT: MESS shall encode ordinary text and captions literally for supported Matrix, bridged LINE and iMessage and expose them consistently in history, event, relations and offline reads.
+VERIFICATION: sources.json: repeat plain text through all three adapters, then copy, quote, edit and reopen.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-006
+TITLE: Rich chat projection
+STATEMENT: Convert only explicitly formatted chat, suppress fallback quotes only when the structured target is valid, preserve ordered repeated artwork and reconcile replacements and redactions without reviving stale content.
+VERIFICATION: sources.json and wire.json: show formatted reply with two equal artwork slots, then edit and redact the same event.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-DOC-007
+TITLE: Quote fidelity
+STATEMENT: Build the existing plain quote/forward projection from readable body blocks, preferring the exact appropriate literal source when available; retain existing size restrictions and explicit review/delivery semantics.
+VERIFICATION: sources.json: compare expected outgoing strings for HTML-only forward and literal reply; no read-side queueing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MESS-DOC-007
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-DOC-001
+TITLE: Article alternative normalization
+STATEMENT: Normalize RSS and Atom full text/HTML/XHTML before falling back to usable summary or link-only, resolving supplied base without downloading article pages.
+VERIFICATION: sources.json: compare variants and xml:base; assert exact code and no page request.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-DOC-002
+TITLE: REC asset scope and revision
+STATEMENT: Publish only declared REC image tokens; validate item/ref/asset membership before proxy and update changed body/ref independently of item ID, subscription and read state.
+VERIFICATION: wire.json and sources.json: refresh changed markup, keep read flag and deny stale/cross-item resource.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-DOC-003
+TITLE: Stable REC previews and identity
+STATEMENT: Keep titles, source and previews literal; preserve existing no-ID matching independently of conversion upgrades and surface declared body availability rather than truncating articles into summaries.
+VERIFICATION: sources.json: reingest a titleless ID-less URL-less fixture and a changed conversion with no duplicate and no read reset.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-DOC-004
+TITLE: Conditional media descriptions
+STATEMENT: When the catalog is available, project its existing provider text as a versioned literal reading body, keeping titles and playback/acquisition commands separate.
+VERIFICATION: sources.json: read synthetic video/playlist descriptions offline and assert no media requests or viewing receipts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-DOC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-DOC-001
+TITLE: Authorized authored pieces
+STATEMENT: Project original authored goal, answer, follow-up, steering, delegation and summaries as rf-md-1 only after existing visibility gates, without changing saved records or inputs.
+VERIFICATION: sources.json and wire.json: compare saved prose and authorized card/continuation, reject excluded tiers.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-DOC-002
+TITLE: Literal tool pieces
+STATEMENT: Encode diagnostics, JSON, commands, diff and terminal output as exact preformatted pieces between authored pieces, not by joining them into a single Markdown string.
+VERIFICATION: sources.json: compare whitespace/code points, clipboard and surrounding formatting.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-DOC-003
+TITLE: Card projections and locators
+STATEMENT: Preserve card metadata, line/order, typed piece boundaries, placeholders and current transcript pagination/visibility; continuation shall select only a currently authorized exact projected card and piece.
+VERIFICATION: wire.json: validate repeated cards, filtered locators, scope changes and paging with no missing positions.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-DOC-004
+TITLE: Box-table gating
+STATEMENT: Recognize complete RF-SW-FLOOR-096 frames only in authored prose, outside fenced or indented code; decline partial or mixed frames without altering saved text.
+VERIFICATION: sources.json: compare complete, incomplete, fenced, indented and mixed frame cases.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-DOC-005
+TITLE: Inert FLOOR illustrations and actions
+STATEMENT: Do not authorize images, application routes or execution from FLOOR prose; independently authorized UI controls and attachments retain their bounds.
+VERIFICATION: sources.json and common.json: exercise forged references and approval/action prose with zero requests or queue changes.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-FLOOR-DOC-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MAIL-DOC-001
+TITLE: Mail cutover parity
+STATEMENT: For RF-SYS-MAIL-001, RF-SW-MAIL-005 and RF-SW-HELM-006, route every authorized doc-v1 mail body surface through the same revision contract, with no raw alternatives in V1 and unchanged attachment, queue, read-state and review boundaries.
+VERIFICATION: wire.json, transfer.json and sources.json: cross-surface parity, bounded download, wrong-account denial and warm upgrade with pending draft.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MAIL-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SW-MAIL-005
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SW-HELM-006
+  ROLE: Refines

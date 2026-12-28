@@ -1,0 +1,293 @@
+{
+  "sourceOnly": true,
+  "literal": {
+    "input": "*literal*\r\n\r\n# not a heading\r\n1. not a list\r\n![not an image](https://example.invalid/image)\r\nhttps://example.invalid/literal\r\n\tkeep tab and `ticks` &amp; 👩‍💻",
+    "expectedCopy": "*literal*\n\n# not a heading\n1. not a list\n![not an image](https://example.invalid/image)\nhttps://example.invalid/literal\n\tkeep tab and `ticks` &amp; 👩‍💻",
+    "exactDocument": {
+      "profile": "rf-md-1",
+      "state": "ready",
+      "revision": "200764d5901e2636f4f50b3615cce05d683c5d78283afe74da7e48d8ada58477",
+      "bytes": 194,
+      "offset": 0,
+      "nextOffset": null,
+      "markdown": "\\*literal\\*  \n\n\\# not a heading  \n1\\. not a list  \n\\!\\[not an image\\]\\(https\\:\\/\\/example\\.invalid\\/image\\)  \nhttps\\:\\/\\/example\\.invalid\\/literal  \n&#9;keep tab and \\`ticks\\` \\&amp; 👩‍💻",
+      "assets": []
+    },
+    "expectedNoActions": true,
+    "adapters": [
+      "mail/plain",
+      "matrix/plain",
+      "line/plain",
+      "imessage/plain",
+      "rec/atom-text",
+      "rec/provider-description",
+      "helm/local-literal"
+    ]
+  },
+  "html": {
+    "newsletter": {
+      "input": "<table role=presentation><tr><td><blockquote>Prior reply</blockquote></td></tr><tr><td><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Tea</td><td>500</td></tr></tbody></table><p>One<br>Two</p><pre>\tconst x = `a```b`;\n    Keep  </pre><p>-- <br>Signature</p><img src='https://example.invalid/pixel' width=1 height=1></td></tr></table>",
+      "expect": {
+        "orderedText": [
+          "Prior reply",
+          "Item",
+          "Value",
+          "Tea",
+          "500",
+          "One",
+          "Two",
+          "const x",
+          "Signature"
+        ],
+        "preformatted": "\tconst x = `a```b`;\n    Keep  ",
+        "blocked": [
+          "https://example.invalid/pixel"
+        ],
+        "hardBreakBetween": [
+          "One",
+          "Two"
+        ],
+        "dataTables": 1
+      }
+    },
+    "complexTable": {
+      "input": "<table><tr><th rowspan=2>Item</th><th colspan=2>Price</th></tr><tr><th>Net</th><th>Gross</th></tr><tr><td>Tea</td><td>500</td><td>550</td></tr></table>",
+      "expect": {
+        "headerPaths": [
+          [
+            "Price",
+            "Net",
+            "500"
+          ],
+          [
+            "Price",
+            "Gross",
+            "550"
+          ]
+        ],
+        "distinctValues": true
+      }
+    },
+    "malformed": {
+      "input": "<p>Malformed &amp; valid<br>Next <b>bold",
+      "expect": {
+        "orderedText": [
+          "Malformed & valid",
+          "Next",
+          "bold"
+        ]
+      }
+    },
+    "inert": {
+      "input": "<script>NOT VISIBLE</script><style>p{background:url(https://example.invalid/hidden)}</style><iframe src='https://example.invalid/frame'></iframe><form action='/api/mess/send'><input value='never'></form><p>Visible <a href='file:///synthetic.txt'>file label</a><img src='cid:one' alt='MIME part'><img src='https://example.invalid/remote' alt='Remote description'></p>",
+      "expect": {
+        "orderedText": [
+          "Visible",
+          "file label",
+          "MIME part",
+          "Remote description"
+        ],
+        "noExternalRequests": true,
+        "noActions": true
+      }
+    }
+  },
+  "mail": [
+    {
+      "id": "mixed",
+      "row": {
+        "html": "<table role=presentation><tr><td><blockquote>Prior reply</blockquote></td></tr><tr><td><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Tea</td><td>500</td></tr></tbody></table><p>One<br>Two</p><pre>\tconst x = `a```b`;\n    Keep  </pre><p>-- <br>Signature</p><img src='https://example.invalid/pixel' width=1 height=1></td></tr></table>",
+        "text": "Do not duplicate this alternative."
+      },
+      "selected": "html",
+      "expectedQuoteContains": [
+        "Prior reply",
+        "Tea",
+        "500",
+        "const x",
+        "Signature"
+      ]
+    },
+    {
+      "id": "html-only",
+      "row": {
+        "html": "<p><strong>Tea</strong> costs 500.<br><a href='https://example.invalid/help'>Terms</a></p>"
+      },
+      "selected": "html",
+      "expectedPlainQuote": "Tea costs 500.\nTerms"
+    },
+    {
+      "id": "tracking-only",
+      "row": {
+        "html": "<img width=1 height=1 src='https://example.invalid/pixel'>",
+        "text": "*literal*\n\n# not a heading"
+      },
+      "selected": "text",
+      "expectedPlainQuote": "*literal*\n\n# not a heading"
+    },
+    {
+      "id": "attachment-only",
+      "row": {
+        "text": "",
+        "parts": [
+          {
+            "role": "attachment",
+            "id": "p1",
+            "filename": "receipt.txt",
+            "mime": "text/plain",
+            "size": 3
+          }
+        ]
+      },
+      "state": "attachment-only"
+    },
+    {
+      "id": "empty",
+      "row": {
+        "text": "",
+        "html": ""
+      },
+      "state": "ready"
+    },
+    {
+      "id": "pending",
+      "state": "pending"
+    },
+    {
+      "id": "missing",
+      "state": "unavailable"
+    }
+  ],
+  "rec": {
+    "rss": {
+      "input": "<rss version='2.0' xmlns:content='http://purl.org/rss/1.0/modules/content/'><channel><item><guid>tea</guid><title>*Literal title*</title><link>https://example.invalid/posts/tea</link><description>Short</description><content:encoded><![CDATA[<p>Full <a href='more'>article</a></p><img src='cup.png' alt='Cup'>]]></content:encoded></item></channel></rss>",
+      "expect": {
+        "kind": "full",
+        "orderedText": [
+          "Full",
+          "article"
+        ],
+        "link": "https://example.invalid/posts/more",
+        "assetSource": "https://example.invalid/posts/cup.png"
+      }
+    },
+    "atom": {
+      "input": "<feed xmlns='http://www.w3.org/2005/Atom'><entry><id>text</id><title>Plain</title><content type='text'>*literal*&#10;# label</content></entry><entry><id>html</id><title>HTML</title><content type='html'>&lt;p&gt;Useful HTML&lt;/p&gt;</content></entry><entry><id>xhtml</id><title>XHTML</title><content type='xhtml' xml:base='https://example.invalid/base/'><div xmlns='http://www.w3.org/1999/xhtml'><a href='child'>Child</a></div></content></entry><entry><id>fallback</id><title>Fallback</title><content type='html'>&lt;script&gt;discard&lt;/script&gt;</content><summary>Useful fallback</summary></entry><entry><id>link</id><title>Link</title><link href='https://example.invalid/link'/></entry></feed>",
+      "expect": {
+        "kinds": [
+          "full",
+          "full",
+          "full",
+          "summary",
+          "link"
+        ],
+        "plainCopy": "*literal*\n# label",
+        "xhtmlHref": "https://example.invalid/base/child"
+      }
+    },
+    "legacyNoId": {
+      "input": "<rss><channel><item><description><![CDATA[<p>Only <b>body</b></p>]]></description></item></channel></rss>",
+      "expect": {
+        "upgradeItemCount": 1,
+        "preserveRead": true
+      }
+    },
+    "catalog": [
+      {
+        "type": "video",
+        "title": "*Literal video*",
+        "description": "00:00 Opening\n\n*not emphasis*\n日本語"
+      },
+      {
+        "type": "playlist",
+        "title": "# Literal title",
+        "description": "A series\n1. Literal line"
+      }
+    ]
+  },
+  "chat": {
+    "sources": [
+      "matrix",
+      "line",
+      "imessage"
+    ],
+    "plain": "*literal*\n\n# not a heading\n1. not a list\n![not an image](https://example.invalid/image)\nhttps://example.invalid/literal\n\tkeep tab and `ticks` &amp; 👩‍💻",
+    "matrixEvent": {
+      "event_id": "$repeat",
+      "type": "m.room.message",
+      "content": {
+        "msgtype": "m.text",
+        "body": "> Previous\n\nA reply 😀😀",
+        "format": "org.matrix.custom.html",
+        "formatted_body": "<mx-reply><blockquote>Previous</blockquote></mx-reply><b>A reply</b> <img data-mx-emoticon alt='😀' src='mxc://example.invalid/emoji'><img data-mx-emoticon alt='😀' src='mxc://example.invalid/emoji'>",
+        "m.relates_to": {
+          "m.in_reply_to": {
+            "event_id": "$original"
+          }
+        }
+      }
+    },
+    "expected": {
+      "printedQuoteCount": 1,
+      "repeatedArtworkCount": 2,
+      "replyTo": "$original",
+      "onEdit": "Updated.",
+      "onRedaction": "[Removed message]",
+      "plainCaptionLiteral": true
+    }
+  },
+  "floor": {
+    "authored": [
+      "# Goal\n\n- [ ] Read",
+      "## Follow-up",
+      "**Steering**",
+      "### Delegation report",
+      "*Summary*"
+    ],
+    "literal": [
+      "printf '%s' '``` #'",
+      "\tconst marks = \"``` * #\";\n    日本語  \nlast",
+      "-diff\n+**literal**",
+      "\tstatus  \n500"
+    ],
+    "orderedKinds": [
+      "authored",
+      "tool",
+      "placeholder",
+      "authored"
+    ],
+    "frames": [
+      {
+        "input": "┌──────┬───────┐\n│ Item │ Value │\n├──────┼───────┤\n│ Tea  │ 500   │\n└──────┴───────┘",
+        "table": true
+      },
+      {
+        "input": "┌──────┬───────┐\n│ Item │ Value │\n├──────┼───────┤\n│ Tea  │ 500   │",
+        "table": false
+      },
+      {
+        "input": "```\n┌──────┬───────┐\n│ Item │ Value │\n├──────┼───────┤\n│ Tea  │ 500   │\n└──────┴───────┘\n```",
+        "table": false
+      },
+      {
+        "input": "    ┌──────┬───────┐\n    │ Item │ Value │\n    ├──────┼───────┤\n    │ Tea  │ 500   │\n    └──────┴───────┘",
+        "table": false
+      },
+      {
+        "input": "┌──────┬───────┐\n│ Item │ Value │\n├──────┼───────┤\n│ Tea  │ 500   │\n╚──────┴───────┘",
+        "table": false
+      }
+    ],
+    "inert": "[Approve](/api/goals) ![private](rec:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) ![remote](https://example.invalid/blocked)"
+  },
+  "local": {
+    "authored": "Mixed **strong *combined***, *emphasis*, ~~old~~ and `inline`; a [wrapped example link](https://example.invalid/guide) beside 日本語、café、🇯🇵、👩‍💻.",
+    "literalError": "# Error\n *literal*\n日本語",
+    "excluded": [
+      "navigation",
+      "status badge",
+      "editor",
+      "outgoing review"
+    ]
+  }
+}

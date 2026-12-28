@@ -42,13 +42,13 @@ ELEMENTS:
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-MAIL-001
 TITLE: Browse existing email from MESS
-STATEMENT: MESS shall expose, through NOC, every account discovered through the configured Himalaya installation, with its mailboxes, paged messages, canonical Markdown reading bodies on demand, and available threads. HELM shall present these records under RF-SW-HELM-006. Email shall not require a Matrix bridge or a duplicate archive. Unavailable mail shall not disable Matrix.
+STATEMENT: MESS shall expose, through NOC, every account discovered through the configured Himalaya installation, with its mailboxes, paged messages, canonical versioned Markdown reading bodies on demand and in available threads, consistent with background synchronization. No format selector or provider HTML shall reach the HELM reader. HELM shall present these records under RF-SW-HELM-006. Email shall not require a Matrix bridge or a duplicate archive. Unavailable mail shall not disable Matrix.
 VERIFICATION: Browse two fixture accounts with overlapping IDs, paginate a mailbox, open a message and its thread, and verify Matrix remains usable when mail is unavailable.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-MAIL-002
 TITLE: Review and queue plain-text mail from MESS
-STATEMENT: The user shall be able to compose mail with To, Cc, Bcc, subject and body, or reply to an exact message with its subject, recipients, and quote prefilled. Reply All is explicit. Only a reviewed message may be queued, using the visible sender and recipients. Queueing shall not be called delivery. Move, delete, attachments, and HTML composition are outside this release.
+STATEMENT: The user shall be able to compose mail with To, Cc, Bcc, subject and body, or reply to an exact message with its subject, recipients, and quote prefilled. Reply All is explicit. Only a reviewed message may be queued, using the visible sender and recipients. Queueing shall not be called delivery. Move, delete and outbound attachments were outside the initial browse/send slice; supported reversible triage and outbound attachments are governed by RF-SW-MAIL-006 and RF-SW-MAIL-008. HTML composition and permanent delete remain out of scope.
 VERIFICATION: Review and queue a new message and reply against a disposable account. Confirm one Sent copy per operation and correct reply references. Verify no dispatch on cancel, replay, or when review fails.
 
 [SOFTWARE_REQUIREMENT]
