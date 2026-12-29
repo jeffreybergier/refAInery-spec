@@ -489,7 +489,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-REC-028
 TITLE: Component check: Back off after YouTube synchronization failures
-STATEMENT: With fake time assert 12:00, 12:05, 12:15, 12:30 then 16:00; restart and interleave manual calls, success and a later Retry-After. Count actual calls and verify throttle blocks new acquisition and status projects next eligibility.
+STATEMENT: With fake time and two-minute failures assert eligibility at 12:00, 12:05, 12:15, 12:30 then 16:00; verify a late poll at 12:06 does not shift the 12:15 deadline; restart and interleave manual calls, success and a later Retry-After. Count actual calls and verify throttle blocks new acquisition and status projects next eligibility.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-REC-028
@@ -498,7 +498,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-REC-028
 TITLE: Acceptance: Back off after YouTube synchronization failures
-STATEMENT: With a controlled clock and immediate transient failures starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, request refresh from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media. Read the failure and next eligible time through NOC while using RSS and a retained REC file.
+STATEMENT: With a controlled clock and transient failures taking two minutes each starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, request refresh from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media. Read the failure and next eligible time through NOC while using RSS and a retained REC file.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-028

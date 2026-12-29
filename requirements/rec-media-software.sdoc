@@ -248,7 +248,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-REC-028
 TITLE: Back off after YouTube synchronization failures
-STATEMENT: REC shall persist one retry budget and eligibility timeline for each full refresh: 5, 10 and 15 minutes after the respective failures, extended by provider wait, success cancels remaining attempts, and exhaustion joins the next regular tick without catch-up. Manual calls, provider subprocess retries, restart and continuations cannot create another budget.
+STATEMENT: REC shall persist one retry budget and eligibility timeline for each full refresh: retry deadlines at 5, 15 and 30 minutes after initial admission. Chain scheduled starts across restarts, not failure times. A longer provider wait shifts the affected deadline and subsequent gaps. Success cancels remaining attempts, and exhaustion joins the next regular tick without catch-up. Manual calls, provider subprocess retries, restart and continuations cannot create another budget.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-028
