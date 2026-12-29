@@ -48,7 +48,7 @@ The cross-check runs the host sample and checks the ARM slices without running t
 
 - **`RF-SYST-REC-001` and `RF-SYST-REC-002` → `RF-SYS-REC-001/002`.** REC's `tests/journey.mjs` uses seeded text, isolated REC and NOC, and instrumented HELM WASM. It enters News through REC and checks that a pending offline reading action survives reload. The second reader is an HTTP actor by default; see the [REC README](../../refAInery-rec/README.md) for the optional disposable iOS run. The `tests/integration.mjs` link on `002` uses a real REC peer and independent HTTP clients, not two HELM installations.
 - **`RF-SYST-REC-POD-001` → `RF-SYS-REC-POD-001/002`.** REC's `tests/podcast-journey.mjs` checks a 500-item baseline, new audio, shared News initialization on 304, offline completion, expiry at the exact deadline, replay, reacquisition and retained history after unsubscribe through isolated services.
-- **`RF-SYST-HELM-POD-001` → `RF-SYS-HELM-POD-001`.** The same file checks two-way handoff, confirmed positions, stale queue edits, ordered completion and an unavailable next episode. Both podcast journeys use Node clients with independent files and cursors, in-memory outboxes and synthetic playback events, not HELM installations.
+- **`RF-SYST-HELM-POD-001` → `RF-SYS-HELM-POD-001`.** The same file checks automatic Up Next, short restart, two-way long-item handoff, ignored legacy queue order, a frozen local snapshot across new arrivals, ordered completion and an unavailable next episode. Both podcast journeys use Node clients with independent files and cursors, in-memory outboxes and synthetic playback events, not HELM installations.
 
 From the common parent, build the instrumented WASM bundle for the News journey and run the podcast service/projection journey separately. The podcast runner needs FFmpeg with WAV and MP3 encoding.
 
@@ -69,14 +69,14 @@ To reuse the instrumented bundle from the common parent, add `--wasm refAInery-h
 
 ### iOS locked-queue assertion (`RF-SWT-HELM-POD-001`)
 
-In the live fixture on a disposable iOS target, queue **Bridge Report** then **Dawn Dispatch** and save the redacted REC `GET /inspect` response as `03-rec-queued.json` before playback. Start the first episode, lock the target, and save `locked-NN.json` snapshots from the fixture control socket every two seconds without waking it. Let the queue play without further input and save `13-rec-completed.json` before unlocking. From the common parent, run:
+In the live fixture on a disposable iOS target, verify that automatic Up Next begins with **Dawn Dispatch** then **Bridge Report** and save the redacted REC `GET /inspect` response as `03-rec-queued.json` before playback. Start the first episode, lock the target, and save `locked-NN.json` snapshots from the fixture control socket every two seconds without waking it. Let the queue play without further input and save `13-rec-completed.json` before unlocking. From the common parent, run:
 
 ```sh
 python3 refAInery-helm/source/iOS/tests/locked_podcast_assert.py /path/to/exports
 ```
 
-The script matches the two titles (override with `--first` and `--second`). It checks that both start unread at zero in queue slots 1 and 2, that the first reports progress while still at the head, and that the successor stays unread at zero in slot 2 with no completion timestamp in every sample where the first is not complete. After the first completes, the successor must report at least two distinct positive positions while unread at the head. The final snapshot must show both read with zero resume positions, out of the queue, and with positive completion timestamps in queue order.
+The script matches the two titles (override with `--first` and `--second`). Both short episodes must start unread in publication order and retain zero resume positions. The first must report listening while the successor stays untouched. After the first completes, the successor must report at least two distinct listening timestamps while unread. Both must finish read, with positive completion timestamps in playback order. This checks reported listening activity, not exact decoder positions.
 
 These are REC state checks, not proof of lock state, audible playback, natural EOF, or what happened between samples. Record how the device was locked and capture separate screen-off or lock-screen evidence. The script does not drive iOS or test lock-screen or Bluetooth controls.
 
-Record actual WASM and iOS results separately: offline storage and playback, cross-device handoff, the mini-player across modules, and iOS lock-screen, background and Bluetooth controls. The headless journeys, adapter checks and trace export do not establish platform acceptance.
+Record actual WASM and iOS results separately: offline storage and playback, cross-device handoff, the Now Playing shortcut across modules, and iOS lock-screen, background and Bluetooth controls. The headless journeys, adapter checks and trace export do not establish platform acceptance.

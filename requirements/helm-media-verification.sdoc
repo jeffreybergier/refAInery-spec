@@ -327,7 +327,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-HELM-016
 TITLE: Component check: Control playback and video presentation
-STATEMENT: Feed started, paused, seeking, rate-changed and stopped callbacks; assert command and presentation state. Verify fullscreen and aspect changes do not create another decoder/session.
+STATEMENT: At 320 pixels verify one toolbar, remaining time only, and the checked speed menu immediately left of play/pause. Exercise dismissal, selection and rejection without substituting a different speed. Feed started, paused, seeking, rate-changed and stopped callbacks; assert command and presentation state. Verify fullscreen and aspect changes do not create another decoder/session.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-HELM-016
@@ -354,7 +354,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-HELM-017
 TITLE: Acceptance: Adapt transport to duration
-STATEMENT: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Compare external and onscreen controls. Include identical short/long outcomes for onscreen and supported external control invocations.
+STATEMENT: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Compare external and onscreen controls for both video and podcasts. Verify the track icons and rotation icons are mutually exclusive and match the available actions.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-017

@@ -170,7 +170,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-016
 TITLE: Control playback and video presentation
-STATEMENT: Shared player commands shall bind actual engine state to play, pause, stop, scrub/seek, elapsed and remaining time, playback speed and previous/next; video presentation adapters shall expose full-screen and aspect fit/fill without changing session identity.
+STATEMENT: The shared toolbar shall bind actual engine state to play, pause, scrub/seek, remaining time, playback speed and previous/next in one row. Use the shared single-choice menu for rate selection immediately left of play, with all options reachable by touch, keyboard dismissal and no changes before selection. Preserve external stop; video presentation adapters shall expose full-screen and aspect fit/fill without changing session identity.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-016
@@ -179,7 +179,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-017
 TITLE: Adapt transport to duration
-STATEMENT: Provide distinct on-screen queue steps and clamped time skips. For combined remote video actions use the Retro-DLP content thresholds in shared transport: known duration at most 480000 ms treats Previous after 5000 ms as restart, otherwise selects previous occurrence; Next selects next. For longer known duration seek -30000/+60000 ms with clamping and unchanged play intent. Unknown duration shall not guess a long seek; use available occurrence navigation.
+STATEMENT: Provide exactly one pair of onscreen directional controls. Route these and remote commands through the same shared duration policy, independent of provider, podcast status and presentation: known duration at most 480000 ms treats Previous after 5000 ms as restart, otherwise selects previous occurrence; Next selects next. For longer known duration replace the track icons with rotation icons and seek -30000/+60000 ms with clamping and unchanged play intent. Unknown duration shall not guess a long seek; use available occurrence navigation.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-017

@@ -51,7 +51,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-HELM-POD-001
 TITLE: Planned — hand off playback and finish the queue
-STATEMENT: Add two synthetic episodes to Up Next on WASM, start from that playlist, pause the first midway and resume from Up Next on iOS after sync. Reorder the playlist on WASM and verify that neither active playback snapshot follows the edit. Change modules, lock the device, pause and resume via Bluetooth. Finish both episodes in order, check playback stops at the end of the local snapshot and confirm shared read counts on WASM. Repeat in reverse with offline edits and an unavailable next item. Record actual iOS and WASM evidence independently.
+STATEMENT: Publish two unread episodes with distinct dates. Check automatic inclusion in oldest-first Up Next on WASM, start from that playlist, pause the first long episode midway and resume from Up Next on iOS after sync. Publish a newer item and verify neither active playback snapshot follows the change. Change modules, lock the device, pause and resume via Bluetooth. Finish both episodes in order, check playback stops at the end of the local snapshot and confirm shared read counts on WASM. Repeat in reverse with offline edits and an unavailable next item. Record actual iOS and WASM evidence independently.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-POD-001
@@ -90,7 +90,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-POD-001
 TITLE: Planned — exercise episode navigation, playback and receipts
-STATEMENT: Drive shared client state with synthetic transport events. Check collection-specific open behavior, skip bounds, speed range, queue conflicts, offline checkpoint replay and one completion after lost acknowledgment. Verify that restoration, near-end pause, failed playback and navigating episode notes send no read actions. Exercise native controls separately from browser controls.
+STATEMENT: Drive shared client state with synthetic transport events. Check collection-specific open behavior, duration-based transport and bookmark thresholds, menu speed selection, automatic Up Next read-state membership, offline checkpoint replay and one completion after lost acknowledgment. Verify that restoration, near-end pause, failed playback and navigating episode notes send no read actions. Exercise native controls separately from browser controls.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-REC-POD-004

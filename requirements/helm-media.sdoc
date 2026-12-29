@@ -111,14 +111,14 @@ VERIFICATION: Play a YouTube video from a playlist and from Downloads after remo
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-016
 TITLE: Control playback and video presentation
-STATEMENT: HELM shall provide shared Now Playing controls for play, pause, scrubbing, elapsed and remaining time, speed selection where supported, queue position, previous and next entries and time skips. Keep explicit stop available to platform commands, not as a separate on-screen action. Video shall support full-screen and aspect fit and fill.
+STATEMENT: For every media type HELM shall present one bottom toolbar in this order: backward action, scrubber, remaining time, forward action, playback speed, play/pause. Omit elapsed time and queue counters. Tapping speed opens the same single-choice menu used by FLOOR, checked at the current speed. Never cycle rates or substitute another speed on rejection. Keep explicit stop available to platform commands, not as a separate on-screen action. Video shall support full-screen and aspect fit and fill.
 VERIFICATION: Operate each control on both targets while playing and paused. Check timing, rate and aspect changes against the same fixture.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-017
 TITLE: Adapt transport to duration
-STATEMENT: For combined remote video transport commands with known durations up to and including eight minutes, Previous shall restart the item after five seconds of playback position and otherwise select the preceding entry; Next selects the following entry. For longer content the controls shall seek back 30 or forward 60 seconds. Clamp seeks to the item, preserve play or pause and disable unavailable navigation.
-VERIFICATION: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Check external combined actions and separate onscreen queue and skip controls.
+STATEMENT: Duration alone shall determine the two directional actions on screen and on supported external controls for every media type. For known durations up to and including eight minutes, show previous/next track icons. Previous restarts the item when position exceeds five seconds and otherwise selects the preceding entry; Next selects the following entry. For longer content replace both icons with fa-arrow-rotate-left and fa-rotate-right, seeking back 30 or forward 60 seconds respectively. Never show both pairs. Unknown durations use queue navigation. Clamp seeks to the item, preserve play or pause and disable unavailable navigation.
+VERIFICATION: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Check identical onscreen and external actions for podcasts, audio-only presentations and video.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-018
@@ -177,7 +177,7 @@ VERIFICATION: Interrupt playing and paused sessions, deny resumption and pause d
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-027
 TITLE: Apply REC bookmark policy on every playback path
-STATEMENT: HELM shall report viewing and eligible progress to REC during playback and on pause, seek, interruption, stop, item change and completion. Apply RF-SYS-REC-026 on direct play, playlist advancement and replay. Short items start at zero in each new playback, not on return to the same active session. Late events shall remain associated with the outgoing item.
+STATEMENT: HELM shall report viewing and eligible progress to REC during playback and on pause, seek, interruption, stop, item change and completion. Apply RF-SYS-REC-026 across all media types on direct play, playlist advancement and replay. Only items longer than eight minutes with progress strictly inside 10–90 percent have a shared resume position. Short items start at zero in each new playback, not on return to the same active session. Late events shall remain associated with the outgoing item.
 VERIFICATION: Exercise both presentation modes and all transitions at the eight-minute and 10/90 percent boundaries. Reopen an active short item, then start it anew. Advance in the background and verify only the outgoing bookmark clears on completion.
 
 [SYSTEM_REQUIREMENT]
