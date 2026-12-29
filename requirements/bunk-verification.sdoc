@@ -46,8 +46,8 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-BUNK-NOC
 TITLE: Check BUNK route policy and page semantics
-STATEMENT: Use isolated NOC listeners with a normalized provider double to assert opt-in behavior, module registration rejection, PAT/session policy, revocation during a pending read, clamped query validation, immutable scoped pages, byte limits, deltas, reset and redacted errors.
-EVIDENCE: NOC npm test recorded 142 passes, including route/paging tests in tests/bunk-sync.test.mjs, five slow-read/retry cases in tests/bunk-slow-read.test.mjs and protected versus ineligible-local cache scope in tests/helm-auth.test.mjs. These authorization and retry assertions use isolated real listeners and fixture inputs, not a full client lifecycle.
+STATEMENT: Use isolated NOC listeners with a normalized provider double to assert opt-in behavior, module registration rejection, dedicated local and PAT/session parity with separate cache scopes, revocation during a pending read, clamped query validation, immutable scoped pages, byte limits, deltas, reset and redacted errors.
+EVIDENCE: NOC npm test recorded 142 passes, including route/paging tests in tests/bunk-sync.test.mjs, five slow-read/retry cases in tests/bunk-slow-read.test.mjs and local and protected BUNK eligibility with cross-scope rejection in tests/helm-auth.test.mjs. These authorization and retry assertions use isolated real listeners and fixture inputs, not a full client lifecycle.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-BUNK-NOC
@@ -67,7 +67,7 @@ RELATIONS:
 UID: RF-SWT-BUNK-SYNC
 TITLE: Check worker staging, publication and invalidation
 STATEMENT: Stage scripted pages in real SQLite and observe a separate worker/UI connection. Verify no partial publication, resume from the last good cursor after reopening, reject malformed pages, reconcile deltas and bounds, and block delayed publication after revocation or identity change.
-EVIDENCE: HELM source/tests/bunk_sync_test.c passed on host and as the ARMv7 iOS 6 worker probe with scripted responses and real SQLite. Scope includes a stalled continuation, BUNK 404/403 handling and an unrelated 403 versus session 401; source/tests/noc_browser_test.mjs tests skipping BUNK in ineligible local/legacy contexts without breaking HELM. These are not end-to-end account-switch or revocation tests.
+EVIDENCE: HELM source/tests/bunk_sync_test.c passed on host and as the ARMv7 iOS 6 worker probe with scripted responses and real SQLite. Scope includes a stalled continuation, BUNK 404/403 handling and an unrelated 403 versus session 401; source/tests/noc_browser_test.mjs tests skipping BUNK in contexts lacking an explicit BUNK grant without breaking HELM. These are not end-to-end account-switch or revocation tests.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-BUNK-SYNC

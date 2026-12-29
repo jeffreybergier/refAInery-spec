@@ -28,10 +28,9 @@ trace validation and the umbrella test suites.
   revocation. [Route tests](../../refAInery-noc/tests/bunk-sync.test.mjs) cover
   opt-in, PAT/session access, revocation during a read, validated windows,
   immutable continuations, reset/deltas, size bounds and redacted errors.
-  [Auth tests](../../refAInery-noc/tests/helm-auth.test.mjs) distinguish the
-  protected BUNK cache scope from the ineligible trusted-local context, even
-  when a PAT is sent to the local context endpoint. This does not equate BUNK
-  eligibility with authentication for all other HELM content.
+  [Auth tests](../../refAInery-noc/tests/helm-auth.test.mjs) verify equal BUNK access
+  for trusted local and PAT-backed contexts while rejecting reuse of the
+  other listener's cache scope.
 - **HELM host:** Default `make test` and `make analyze` passed. The
   [view fixture](../../refAInery-helm/source/tests/bunk_view_test.c) exercises
   12,002 cards and a 6,000-row agenda with bounded row loading and Back
@@ -40,7 +39,7 @@ trace validation and the umbrella test suites.
   and access loss. [Host art captures](../../refAInery-helm/docs/bunk-art.md)
   cover 320×320 and 360×640 in both themes; the draw assertions do not test
   discovery or label readability. The [browser adapter test](../../refAInery-helm/source/tests/noc_browser_test.mjs)
-  skips BUNK for local/legacy contexts without losing HELM and checks a scoped
+  keeps HELM working when the BUNK grant is absent and checks a scoped
   401. The [worker fixture](../../refAInery-helm/source/tests/bunk_sync_test.c)
   uses scripted pages and separate SQLite connections. A BUNK 404 hides access
   even while a writer lock blocks cleanup, a BUNK 403 denies BUNK, and an

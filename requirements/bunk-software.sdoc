@@ -51,8 +51,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-BUNK-NOC
-TITLE: Make BUNK an authenticated, read-only NOC capability
-STATEMENT: NOC shall register the local BUNK capability and mediate reads through a PAT- or PAT-session-authenticated, bodyless GET with request-integrity checks and authorization rechecked before sending data. Expose no write or module RPC surface. Validate the requested civil window, zone, and normalized row contract. Bound pages and bind cursors to authenticated identity; replay continuations, return deltas and tombstones for a known committed cursor, and reset when unavailable. Return private non-cacheable data and generic failures, never partial data presented as a success.
+TITLE: Apply standard NOC listener access to read-only BUNK
+STATEMENT: NOC shall register the local BUNK capability and advertise enabled BUNK equally in dedicated local and PAT-authenticated HELM contexts. Mediate reads through a bodyless GET under RF-SYS-071 and RF-SYS-072 with request-integrity checks and authorization rechecked before sending data. Expose no write or module RPC surface. Validate the requested civil window, zone, and normalized row contract. Bound pages and bind cursors to the local or PAT identity; replay continuations, return deltas and tombstones for a known committed cursor, and reset when unavailable. Return private non-cacheable data and generic failures, never partial data presented as a success.
 VERIFICATION: Exercise the protected and local listeners with synthetic provider responses, scoped and expired cursors, in-flight revocation and malformed or incomplete reads.
 RELATIONS:
 - TYPE: Parent
