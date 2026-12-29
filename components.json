@@ -96,6 +96,7 @@
       "tests/library.test.mjs",
       "tests/peer.test.mjs",
       "tests/podcast-audio.test.mjs",
+      "tests/podcast-journey.mjs",
       "tests/podcast-library.test.mjs",
       "tests/podcast-rpc.mjs",
       "tests/service.test.mjs",

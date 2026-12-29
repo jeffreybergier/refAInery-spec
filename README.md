@@ -63,12 +63,15 @@ specifies how HELM commits its projection and independent cursor. The exact
 sync data scope, cursor retention policy, and whether clients may queue new
 writes while offline are not specified here.
 
-`RF-SYS-071` requires a personal access token (PAT) for all NOC client
-interfaces, including browser, native app, and CLI access. Clients can have
-independently revocable tokens, but all use the same single-user state. LAN,
-Tailscale, and local access do not replace authentication. Standalone FLOOR's
-historical no-login behavior is not part of the NOC target. This does not
-apply to the intentionally public COMMS output on GitHub Pages.
+`RF-SYS-071` requires personal access token (PAT) authentication for NOC
+client interfaces, including the Unix-socket CLI, except on the dedicated
+`127.0.0.1` HTTP listener defined by `RF-SYS-072`. Valid PATs are independently
+revocable and grant the same reads and mutations on the same single-user state,
+with no roles or per-token permissions. The dedicated listener permits the same
+operations without a PAT but retains Host, Origin and request-integrity checks.
+LAN, Tailscale and loopback access to a protected listener do not replace
+authentication. This policy does not apply to the intentionally public COMMS
+output on GitHub Pages.
 
 ## Planned modules
 

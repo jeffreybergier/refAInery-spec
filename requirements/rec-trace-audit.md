@@ -47,17 +47,18 @@ The Node run checks in-memory storage and injected network/quota/persistence res
 - **`RF-SYST-REC-POD-001` → `RF-SYS-REC-POD-001/002`.** REC's `tests/podcast-journey.mjs` targets a 500-item baseline, new audio, shared News initialization on 304, offline completion, retention at the exact deadline, replay, reacquisition and unsubscribe/history through isolated services. The default profile actors model caches, notes and playback; they are not two HELM installations.
 - **`RF-SYST-HELM-POD-001` → `RF-SYS-HELM-POD-001`.** The same journey targets two-way handoff and confirmed seeking/queue state, stale edits, ordered completion and a missing next episode. Model playback does not exercise the mini-player across modules, decoder events, locking, backgrounding or Bluetooth commands on real targets.
 
-From the common parent, run the podcast service/projection journey explicitly with `node --test refAInery-rec/tests/podcast-journey.mjs` once it and its helpers are available in REC. It needs FFmpeg for synthetic audio. The separate `node refAInery-rec/tests/podcast-journey.mjs --serve` mode uses the sibling connected `build/wasm-preview` bundle (or `--wasm DIRECTORY`) and OpenSSL for disposable TLS. It supplies a browser URL, a private fixture profile/CA for iOS and a private control socket; it does not drive clients or assert platform outcomes. Use disposable profiles only, and stop the fixture with Ctrl+C.
+From the common parent, run the podcast service/projection journey explicitly with `node --test refAInery-rec/tests/podcast-journey.mjs`. It needs FFmpeg for synthetic audio. The separate `node refAInery-rec/tests/podcast-journey.mjs --serve` mode uses the sibling connected `build/wasm-preview` bundle (or `--wasm DIRECTORY`) and OpenSSL for disposable TLS. It supplies a browser URL, a private fixture profile/CA for iOS and a private control socket; it does not drive clients or assert platform outcomes. Use disposable profiles only, and stop the fixture with Ctrl+C.
 
 Record isolated NOC-hosted WASM and iOS results separately, including real offline storage and playback on each, cross-device handoff, and actual iOS lock-screen, background and Bluetooth controls. Neither the headless journey, the web adapter fixture nor a trace export establishes platform acceptance.
 
 ## Trace handoff
 
-Register these in the matching component's `test_files` once they are Git-tracked. They already have inline markers in the candidate sources:
+The REC inventory includes `tests/podcast-journey.mjs` for `RF-SYST-REC-POD-001` and `RF-SYST-HELM-POD-001`. These links are service/projection evidence, not HELM platform acceptance.
+
+Register the following HELM tests in `test_files` once they are Git-tracked. They already have inline markers in the candidate sources:
 
 | Component | Test path | Verification ID |
 |---|---|---|
-| REC | `tests/podcast-journey.mjs` | `RF-SYST-REC-POD-001`, `RF-SYST-HELM-POD-001` |
 | HELM | `source/tests/media_worker/podcast_cache_test.c`, `source/tests/podcast_platform_test.c` | `RF-SWT-REC-POD-002` |
 | HELM | `source/tests/media_ui/podcast_player_test.c` | `RF-SWT-HELM-POD-001` |
 | HELM | `source/tests/web_podcast.test.mjs` | `RF-SWT-REC-POD-002`, `RF-SWT-HELM-POD-001` |

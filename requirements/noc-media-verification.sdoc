@@ -39,7 +39,7 @@ ELEMENTS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-NOC-001
 TITLE: Component check: Mediate completed media downloads
-STATEMENT: Use mock hub counters on both listener modes. Exercise missing, revoked and URL auth, wrong cache scope, cross-origin POST, wrong request header and read-only POST; assert no rejected call reaches REC.
+STATEMENT: Use mock hub counters on both listener modes. Exercise missing, revoked and URL auth, wrong cache scope, cross-origin POST and wrong request header; assert no rejected call reaches REC. Submit the same control through both listener types and two distinct PATs.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-NOC-001

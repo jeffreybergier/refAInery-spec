@@ -48,8 +48,8 @@ VERIFICATION: Configure nested subscriptions with full text, a summary and a lin
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-002
 TITLE: Share read state across devices while retaining offline access
-STATEMENT: All authorized HELM clients shall see one user's read state through NOC. News and Podcasts shall share one read flag per item across devices and collections. On a writable client in News, deliberately opening an article for reading shall mark it read when its content is presented. The user shall be able to mark it unread, including while offline. Loading lists, prefetching, failed opens, restoring a pane, URL traversal and background updates shall not change reading state. A read-only client shall browse without sending or queuing writes.
-VERIFICATION: Give iOS and WASM different credentials for the same fixture and independent caches. Open an unread item on iOS and observe its marker and counts change on WASM without reopening REC. Mark it unread offline on WASM, restart, reconnect and check iOS. Repeat in reverse. Test a read-only profile and all non-mutating paths with an operation counter.
+STATEMENT: All authorized HELM clients shall see one user's read state through NOC. News and Podcasts shall share one read flag per item across devices and collections. In News, deliberately opening an article for reading shall mark it read when its content is presented. The user shall be able to mark it unread, including while offline. Loading lists, prefetching, failed opens, restoring a pane, URL traversal and background updates shall not change reading state.
+VERIFICATION: Give iOS and WASM different credentials for the same fixture and independent caches. Open an unread item on iOS and observe its marker and counts change on WASM without reopening REC. Mark it unread offline on WASM, restart, reconnect and check iOS. Repeat in reverse. Test all non-mutating paths on both listener types with an operation counter.
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-REC-001
@@ -149,7 +149,7 @@ RELATIONS:
 UID: RF-SW-REC-007
 TITLE: Use existing client authorization and routing
 STATEMENT: NOC shall mediate bounded REC synchronization, exact item reads, body batches, media, mutation and receipt lookup via its existing authenticated module hub. HELM shall be the only RSS client. Use existing NOC HTTP boundaries for status, browsing, item reads and explicit reading-state actions. Apply protected listener, local listener, Host, Origin, intent, authorization and revocation rules as for other modules. Validate input and acknowledgments. GET requests shall not perform reading-state mutations. Return unavailable for a disconnected module and distinguish unsupported or unconfigured REC from an empty collection. Leave the CLI unchanged and add no client listener.
-VERIFICATION: Exercise both HTTP listeners against an isolated REC peer. Confirm that the CLI is unchanged. Verify rejected authentication, revocation, wrong Host or Origin, absent intent, oversized requests, invalid media references and read-only access cause no unauthorized operation. Check malformed receipts and disconnects cannot signal success. Confirm FLOOR and MESS still operate with REC absent.
+VERIFICATION: Exercise both HTTP listeners against an isolated REC peer. Confirm that the CLI is unchanged. Verify rejected authentication, revocation, wrong Host or Origin, absent intent, oversized requests and invalid media references cause no unauthorized operation. Check malformed receipts and disconnects cannot signal success. Confirm FLOOR and MESS still operate with REC absent.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-001

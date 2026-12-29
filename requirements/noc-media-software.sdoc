@@ -23,7 +23,7 @@ ELEMENTS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-NOC-001
 TITLE: Mediate completed media downloads
-STATEMENT: NOC shall dispatch the four V1 media routes only after applying the existing listener, origin, authorization, cache-scope and revocation policy, with rec-control write capability and request-header checks before hub dispatch.
+STATEMENT: NOC shall dispatch the four V1 media routes only after applying the existing listener, origin, authorization, cache-scope and revocation policy, with identical mutation access for all valid PATs and the dedicated local listener, and rec-control request-header checks before hub dispatch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-NOC-MEDIA-001
