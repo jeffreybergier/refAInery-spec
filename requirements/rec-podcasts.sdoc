@@ -1,0 +1,155 @@
+[DOCUMENT]
+TITLE: REC and HELM — audio podcasts through NOC (planned V1)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-POD-001
+TITLE: Subscribe without downloading the back catalogue
+STATEMENT: The user shall be able to subscribe to public audio podcasts independently of News. Adding a feed to either collection shall initialize its entire backlog as read, including in the other collection. New items thereafter shall be unread. The same item shall have one read state, displayed as played in Podcasts when read. Show notes, metadata and actual listening history shall survive feed rotation, unsubscribe and audio removal. Video podcasts, transcription, ad removal and summaries generated from audio are outside V1.
+VERIFICATION: Import overlapping OPML files, publish an episode and compare both views. Remove the episode from the feed, unsubscribe and inspect history on a fresh client.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-REC-POD-002
+TITLE: Make new audio available offline without building an archive
+STATEMENT: REC and each HELM installation shall automatically acquire eligible unread episodes, retain them while unread and expire copies 24 hours after a read transition. REC alone shall contact audio publishers. A listener shall be able to replay available historical episodes on demand. These podcast rules, including temporary storage and playback through REC under space pressure, are distinct from the explicit, retained, local-only YouTube download policy.
+VERIFICATION: Observe publisher traffic and disk contents on REC and two clients during automatic acquisition, offline playback, read, expiry, replay and mark unread.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-POD-001
+TITLE: Listen across HELM modules and devices
+STATEMENT: HELM on iOS and WASM shall provide a dedicated Podcasts experience, a shared Up Next queue, cross-device resume and continuous audio through the application-wide player. Opening notes shall not mark an episode read. Reaching the end shall mark it read on writable clients. iOS shall support listening and transport controls while locked or backgrounded.
+VERIFICATION: Start on one target, switch modules, pause and resume on the other. Finish the episode, observe both collections and advance to the next queued episode. Repeat in reverse and exercise locked iOS playback.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-POD-001
+TITLE: Extend canonical feed items with audio references
+STATEMENT: REC shall apply RF-SW-REC-002 through 006 and 013 to both collections. Membership, not enclosure detection, selects the view. Normalize RSS enclosures and Atom enclosure links into item-scoped references with media type, length, duration, artwork reference, season and episode numbers when supplied. Use the shared Markdown body for show notes. Select one supported audio enclosure deterministically in feed order; preserve readable entries with no usable audio and report unavailable playback. Preserve item identity and read state across enclosure corrections; invalidate obsolete byte references. Retain metadata, notes, position and listening history independently of audio. Never create a second played flag or infer listening from a read operation.
+VERIFICATION: Compare mixed text, video, invalid, multiple audio and corrected enclosures in both formats. Verify one item per publisher ID, stable state, no obsolete transfer and no downloads from News-only sources.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-053
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-POD-002
+TITLE: Drive media lifetime from committed read state
+STATEMENT: REC shall publish the authoritative read transition time and media eligibility with ordered item changes. For active Podcasts memberships, acquire playable unread items automatically, including after explicit mark unread. A committed unread-to-read transition from either view, including bulk actions, shall set a common expiry exactly 24 hours after REC commit. Retain existing copies until expiry; do not start new automatic transfers for read items. Initialization under RF-SW-REC-013 grants no grace period to newly initialized items. Repeated set-read and receipt retries shall not extend expiry. Mark unread cancels expiry; a later read starts a new period. Removing the last Podcasts placement cancels automatic work and removes audio even if News remains. REC and HELM shall discard expired, unsubscribed or superseded copies and partials, deferring removal of in-use bytes until released. Recheck eligibility before publishing late transfers. Enforce known deadlines locally, reconcile missed changes on resume or reconnect, and never delete metadata or pending writes with audio.
+VERIFICATION: Advance a fake clock just before and exactly to expiry across restarts. Exercise offline completion, receipt replay, bulk News reads, reversal, delayed transfer, pinned playback and last placement removal. Verify no automatic re-fetch after expiry.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-POD-003
+TITLE: Acquire validated original audio and serve historical requests
+STATEMENT: REC shall download original audio into private temporary media storage independently of HELM connectivity. Apply RF-SW-REC-003 destination and redirect checks to each request, bound concurrent work, bytes, time and retries, validate audio before publication and isolate incomplete data. Coalesce compatible requests, resume only the same representation and restart safely when validators change. Retry transient failures with backoff and report unavailable media or storage without blocking ingestion. Explicit playback may reacquire missing read audio through REC without changing read state or renewing expiry. Remove out-of-retention playback copies on release or abandoned-session cleanup.
+VERIFICATION: Use an isolated publisher with redirects, wrong content, truncation, changed validators, throttling, low disk and a removed episode. Request a historical episode concurrently and observe one acquisition and cleanup.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-POD-001
+TITLE: Mediate authorized podcast playback and downloads
+STATEMENT: NOC shall extend RF-SW-REC-007 to mediate episode requests, bounded resumable audio transfers, position, history, queue and receipts. Accept only scoped item and representation references, never caller-supplied publisher URLs. Require authorized explicit intent for on-demand acquisition. Support bounded ranges from validated REC audio for resume, seeking and playback without local storage. Reject stale or mismatched references and stop unauthorized transfers on revocation. Do not expose publisher credentials, redirect HELM to publishers or include audio in replication pages.
+VERIFICATION: Inspect both listeners and hub traffic for bounded payloads, revoked access, stale ranges, arbitrary URLs, dropped connections and unavailable REC. Confirm playback creates no direct publisher request from HELM.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-POD-004
+TITLE: Synchronize listening position and Up Next separately from read state
+STATEMENT: REC shall own one ordered Up Next queue and a resume position per canonical episode across authorized devices, including short episodes. Support enqueue, remove and reorder by stable identity. HELM shall checkpoint actual playback periodically and on seek, pause and exit when possible. Record actual listening, not browsing or initialization. On completion clear resume position, remove the finished queue entry if present and submit the shared set-read intention. Manual reads shall not fabricate progress. Use RF-SW-REC-005 through 009 ordering, durable offline intentions and receipt recovery for these changes. Reject stale queue edits rather than changing the wrong entry. Resuming on another device shall use the last confirmed position; synchronization alone shall not start or seek live playback.
+VERIFICATION: Reorder from two clients, lose a completion reply, replay after restart and reconcile offline seeks including a backward seek. Verify queue order, one completion, confirmed resume and no unintended playback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-POD-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-POD-001
+TITLE: Browse shows, episodes and notes without recording playback
+STATEMENT: HELM shall expose Podcasts alongside News within REC using the responsive pane strip, themes, stable navigation and bounded lists of RF-SW-REC-011. Provide Up Next, In Progress, Unplayed, Downloaded on this device, history, nested folders and shows with distinct unplayed counts. Show newest episodes first outside ordered queues and history. Show episode title, show, date, available artwork, duration, progress, download status and Play or Resume availability. Present notes through RF-SW-REC-010 and 012. Use collection-qualified navigation so the same item can open as News or podcast notes. Offer Mark Played, Mark Unplayed and show or folder Mark All Played through existing read operations. Viewing notes, navigating, downloading, starting or pausing shall not mark read. Read-only clients shall neither issue nor queue mutations.
+VERIFICATION: On both targets compare narrow and wide layouts, Back, deep links, both themes, missing metadata, unavailable audio and offline notes. Contrast opening the same item in News. Inspect counts, pending actions and read-only traffic.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-POD-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-POD-002
+TITLE: Maintain automatic device copies within network and storage limits
+STATEMENT: Each installation shall reconcile RF-SW-REC-POD-002 automatically through the existing worker, including initial sync, restart, eviction and reconnect. Default automatic transfers to Wi-Fi only, with a device setting to allow other networks. If network type cannot be verified, indicate the restriction and permit explicit download or opt-in. Run when execution is available; do not depend on a closed browser running. Resume matching partials and retry transient failures. Store verified audio outside SQLite in profile-isolated native files on iOS and OPFS on WASM. Support requesting browser persistence without assuming a grant. Show usage and transfer failures in settings. Monitor space and quota, protect database and outbox capacity, suspend downloads under pressure and resume when feasible. Play complete local copies offline; on insufficient space offer playback through NOC from REC. Distinguish offline misses from playable files.
+VERIFICATION: Test independent fresh profiles, network changes, unknown network, interrupted transfer, closed browser, denied persistence, eviction, full disk and recovery. Verify working offline playback, intact pending writes and bounded remote playback without a retained local copy.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-POD-003
+TITLE: Keep a single controllable audio session across HELM
+STATEMENT: Extend the application-wide player with a persistent mini-player across modules, current episode, progress and return to full controls. Provide play, pause, resume, scrubbing, elapsed and remaining time, speed from 0.5× through 3× including normal speed, and dedicated 15-second backward and 30-second forward skips clamped to media bounds. Only actual playback reaching the end shall trigger automatic completion, never a threshold, error or manual stop. Continue with the next queued episode in order; stop on an empty queue or show a recoverable failure for an unavailable next item without marking it played. Support iOS background and locked playback, lock-screen and Bluetooth transport controls. Keep shared policy in HELM C and isolate platform playback adapters.
+VERIFICATION: Compare both targets with short and long synthetic audio, rate limits, near-end pause, end, interruption, unavailable next episode and cross-module navigation. Verify one session and exercise iOS background, lock screen and Bluetooth separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-POD-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-MEDIA-019
+  ROLE: Refines

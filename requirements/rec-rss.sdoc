@@ -42,13 +42,13 @@ ELEMENTS:
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-001
 TITLE: Read a configured collection of public news
-STATEMENT: The user shall be able to supply an OPML file, browse RSS and Atom subscriptions by folder, read feed-provided articles in HELM and explicitly open an original article. The collection shall retain previously acquired text and read state independently of feed rotation, unsubscribe and client cache eviction. A summary or link shall not be represented as an extracted full article. Neither private MESS content nor BUNK records are sources.
+STATEMENT: The user shall be able to supply an OPML file, browse RSS and Atom subscriptions by folder, read feed-provided articles in HELM and explicitly open an original article. Adding a subscription to News or Podcasts shall initialize all known items of that source as read in both collections; subsequently discovered items shall start unread. The collection shall retain previously acquired text and read state independently of feed rotation, unsubscribe and client cache eviction. A summary or link shall not be represented as an extracted full article. Neither private MESS content nor BUNK records are sources.
 VERIFICATION: Configure nested subscriptions with full text, a summary and a link-only entry. Browse each on both targets. Remove the oldest entry from its feed, unsubscribe, restart REC and reconnect with a fresh client. Verify retained history, no continued polling of the removed source and absence of private fixtures.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-002
 TITLE: Share read state across devices while retaining offline access
-STATEMENT: All authorized HELM clients shall see one user's read state through NOC. On a writable client, deliberately opening an article for reading shall mark it read when its content is presented. The user shall be able to mark it unread, including while offline. Loading lists, prefetching, failed opens, restoring a pane, URL traversal and background updates shall not change reading state. A read-only client shall browse without sending or queuing writes.
+STATEMENT: All authorized HELM clients shall see one user's read state through NOC. News and Podcasts shall share one read flag per item across devices and collections. On a writable client in News, deliberately opening an article for reading shall mark it read when its content is presented. The user shall be able to mark it unread, including while offline. Loading lists, prefetching, failed opens, restoring a pane, URL traversal and background updates shall not change reading state. A read-only client shall browse without sending or queuing writes.
 VERIFICATION: Give iOS and WASM different credentials for the same fixture and independent caches. Open an unread item on iOS and observe its marker and counts change on WASM without reopening REC. Mark it unread offline on WASM, restart, reconnect and check iOS. Repeat in reverse. Test a read-only profile and all non-mutating paths with an operation counter.
 
 [SOFTWARE_REQUIREMENT]
@@ -73,11 +73,24 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-REC-002
 TITLE: Reconcile subscriptions without deleting history
-STATEMENT: REC shall reconcile rec/subscriptions.opml at startup and on replacement. Preserve nested folder membership and labels. Fetch a repeated source URL once and count each item once per containing scope. A rename or move shall not change source or article identity. A valid empty body shall deactivate all sources. With no prior configuration a missing file shall yield a setup state. Subsequent missing, invalid or partial input shall retain the last valid configuration across restart and surface a diagnostic. Stop polling deactivated sources and keep their history accessible separately from active unread counts.
+STATEMENT: REC shall independently reconcile rec/subscriptions.opml (News) and optional rec/podcasts.opml (Podcasts) at startup and on replacement. Apply setup, validation, last-good recovery and deactivation per file; absence of a never-configured collection shall not block the other. Preserve nested folders and labels per collection. Use one source and item identity across both files. Stop polling only after the last active placement across both disappears. Fetch a repeated source URL once and count each item once per containing scope. A rename or move shall not change source or article identity. A valid empty body shall remove all placements in that collection. With no prior configuration a missing file shall yield a setup state. Subsequent missing, invalid or partial input shall retain the last valid configuration across restart and surface a diagnostic. Keep deactivated sources' history accessible separately from active unread counts.
 VERIFICATION: Exercise first launch, nested Unicode labels, duplicate placement, rename, atomic replacement, partial XML, bad URLs, empty body, restart and resubscription. Compare identifiers, poll counts and folder totals before and after each change.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-REC-013
+TITLE: Initialize each new collection membership without a backlog
+STATEMENT: On a source's transition from zero to one or more placements in either collection, REC shall durably schedule initialization for that membership. On the first successful acquisition covering that addition (including validated unchanged content), atomically import the snapshot, mark all known items of that source read across both collections and complete initialization once. Coalesce simultaneous additions. Publish no transient unread items or download jobs from that baseline. This system action records neither listening nor a fresh 24-hour download entitlement. Preserve existing actual history. Subsequent newly discovered items start unread regardless of publication date. Retry failed initialization across restart; cancel pending initialization for removed memberships. Never repeat for reload, reorder, rename, folder move or another placement within an active collection.
+VERIFICATION: Add a source to News, fail acquisition, restart and succeed. Import a backdated item on the next poll. Add Podcasts with a 304 response and check shared counts, retained history and zero downloads. Reverse collection order, exercise simultaneous additions, removal while pending, resubscription, duplicate placements and rollback before commit.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-REC-002
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
@@ -196,7 +209,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-REC-011
 TITLE: Navigate a synchronized library from Home
-STATEMENT: HELM shall present REC as an equal factory room with a reading lounge in both Home themes, using the same interaction and transition as MESS and FLOOR. Navigate Home to REC to article list to reader in the existing responsive pane strip. Show All articles, Unread, History and OPML folder paths as distinct collections with themed icons and emphasized titles, following the Mail mailbox layout. Each folder opens the articles from its subtree. Below a single divider, list each active feed once in case-insensitive title order with a stable identity tie breaker. Align unread counts on the right, including zero, and omit routine feed subtitles without hiding failures. Provide newest-first article ordering with a stable tie breaker, non-color read markers, per-item read and unread, mark feed or folder read, and explicit safe original links. Do not offer a REC refresh control. Use bounded indexed windows, not a list proportional to archive size. Preserve visible anchors across insertion, resize and Back. An article leaving Unread shall not close the reader or select its neighbor. Resolve stable canonical destinations through the existing navigation mechanism without issuing commands on history traversal.
+STATEMENT: Within REC, separate News and Podcasts. The article collections, counts and reader behavior below apply to News placements only. HELM shall present REC as an equal factory room with a reading lounge in both Home themes, using the same interaction and transition as MESS and FLOOR. Navigate Home to REC to News to article list to reader in the existing responsive pane strip. Show All articles, Unread, History and OPML folder paths as distinct collections with themed icons and emphasized titles, following the Mail mailbox layout. Each folder opens the articles from its subtree. Below a single divider, list each active feed once in case-insensitive title order with a stable identity tie breaker. Align unread counts on the right, including zero, and omit routine feed subtitles without hiding failures. Provide newest-first article ordering with a stable tie breaker, non-color read markers, per-item read and unread, mark feed or folder read, and explicit safe original links. Do not offer a REC refresh control. Use bounded indexed windows, not a list proportional to archive size. Preserve visible anchors across insertion, resize and Back. An article leaving Unread shall not close the reader or select its neighbor. Resolve stable canonical destinations through the existing navigation mechanism without issuing commands on history traversal.
 VERIFICATION: On both targets check the three Home rooms, absence of feed refresh controls and automatic updates. In each theme compare nested collections, ordinary feeds, counts and the divider with Mail. Use mixed-case names, an empty feed, a feed named History and a window beginning at the first feed. Browse a large fixture with repeated titles and equal dates. Open a deep row, change read status from a second client, resize, return and verify the selection, position and counts. Exercise a fresh cache, URLs, Back and Forward, an unavailable target, an empty subscription and a failed source without substituting another item.
 RELATIONS:
 - TYPE: Parent

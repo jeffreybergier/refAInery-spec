@@ -79,8 +79,9 @@ and personal photos), **REC** (news, video, and other non-personal media), and
 communication applies to all four.
 
 The [REC capability map](requirements/rec-capability-map.md),
-[RSS/Atom requirements](requirements/rec-rss.sdoc) and
-[verification cases](requirements/rec-verification.sdoc) refine the news portion of
+[RSS/Atom requirements](requirements/rec-rss.sdoc),
+[planned REC, NOC and HELM podcast requirements](requirements/rec-podcasts.sdoc) and
+[verification cases](requirements/rec-verification.sdoc) refine the news and audio portions of
 `RF-SYS-053`. REC owns ingestion and shared read state. HELM uses its existing
 sync worker, credential-scoped store and durable outbox through NOC. This is
 not evidence of a shipped reader or of video support.

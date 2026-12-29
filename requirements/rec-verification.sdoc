@@ -37,6 +37,72 @@ ELEMENTS:
     ROLE: Test
 
 [SYSTEM_TEST]
+UID: RF-SYST-REC-POD-001
+TITLE: Planned — follow a shared feed from subscription to expiry
+STATEMENT: Use isolated REC and NOC, a synthetic publisher and separate iOS and WASM profiles. Subscribe to 500 archived episodes and assert zero audio requests and zero listens. Add a new item, let both clients download it, then add the same feed to News. Confirm shared initialization. Publish another episode, inspect notes, disconnect one client and listen offline. Reconnect and verify both views, remove the publisher entry and advance REC time 24 hours from confirmed read. Check all copies disappear and a fresh profile retains history and notes. Verify mark unread reacquires an available item and reports a missing one. Record platform results separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-001
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-REC-POD-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-POD-001
+TITLE: Planned — hand off playback and finish the queue
+STATEMENT: Queue two synthetic episodes on WASM, pause the first midway and resume on iOS after sync. Change modules, lock the device, pause and resume via Bluetooth. Finish both episodes in order, check the empty queue stops playback and confirm shared read counts on WASM. Repeat in reverse with offline edits and an unavailable next item. Record actual iOS and WASM evidence independently.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-POD-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-POD-001
+TITLE: Planned — reconcile membership and shared item state
+STATEMENT: Vary file order, missing or malformed replacements, failed first fetch, validated unchanged responses, duplicate folders, reactivation, concurrent additions and process death before commit. Compare canonical IDs, counters, acquisition jobs and receipts after restart. Test audio selection and revision changes against mixed enclosure fixtures. Run the initialization matrix for News alone as well as Podcasts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-013
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-POD-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-REC-POD-002
+TITLE: Planned — bound transfers and enforce lifetime at each location
+STATEMENT: Inject a clock, network classifier, quota failures and interrupted range responses. Check destination and authorization rejection, validator replacement, coalescing, offline recovery, persistence refusal and eviction. Compare REC and device bytes before and at expiry, during active playback, after read reversal and unsubscribe. Check temporary replay cleanup, stale completions and unchanged explicit YouTube downloads.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-POD-002
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-REC-POD-003
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-POD-001
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-POD-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-POD-001
+TITLE: Planned — exercise episode navigation, playback and receipts
+STATEMENT: Drive shared client state with synthetic transport events. Check collection-specific open behavior, skip bounds, speed range, queue conflicts, offline checkpoint replay and one completion after lost acknowledgment. Verify that restoration, near-end pause, failed playback and read-only navigation send no read actions. Exercise native controls separately from browser controls.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-REC-POD-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-POD-001
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-POD-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
 UID: RF-SYST-REC-001
 TITLE: Read a bilingual story in HELM
 STATEMENT: Run tests/journey.mjs with the isolated REC and NOC stack and the instrumented WASM build. Inspect the factory rooms and collections in both themes, verify mixed-case feed ordering and numeric counts, open both a folder and an individual feed, check there is no Refresh control in subscriptions or article lists, select an article, check the visible English and Japanese content and canonical fragment, resize and follow the URL from a fresh tab. The optional iOS run requires the disposable VM and a separately provisioned fixture profile. These tests use a seeded library, not a live publisher.
