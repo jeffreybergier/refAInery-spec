@@ -73,6 +73,7 @@
       "tests/intake.test.mjs",
       "tests/media-acceptance.system.mjs",
       "tests/mess-rich-http.test.mjs",
+      "tests/rec-podcast.test.mjs",
       "tests/rec.test.mjs",
       "tests/session-feed.test.mjs",
       "tests/session-operations.test.mjs",
@@ -94,6 +95,9 @@
       "tests/journey.mjs",
       "tests/library.test.mjs",
       "tests/peer.test.mjs",
+      "tests/podcast-audio.test.mjs",
+      "tests/podcast-library.test.mjs",
+      "tests/podcast-rpc.mjs",
       "tests/service.test.mjs",
       "tests/media-acquisition.test.mjs",
       "tests/media-library.test.mjs",
@@ -129,8 +133,8 @@
   },
   "HELM": {
     "checkout": "../refAInery-helm",
-    "production_roots": ["source"],
-    "extensions": [".c", ".h", ".m", ".mjs"],
+    "production_roots": ["source/iOS", "source/native", "source/shared", "source/web"],
+    "extensions": [".c", ".h", ".inc", ".m", ".mjs"],
     "test_files": [
       "source/iOS/tests/check.py",
       "source/iOS/tests/media_adapter_test.m",
@@ -163,7 +167,8 @@
       "source/tests/noc_sync_test.c",
       "source/tests/system/document.test.mjs",
       "source/tests/system/scenarios.mjs",
-      "source/tests/system/scroll.test.mjs"
+      "source/tests/system/scroll.test.mjs",
+      "source/tests/system/smoke.test.mjs"
     ]
   }
 }

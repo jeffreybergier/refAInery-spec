@@ -80,11 +80,12 @@ communication applies to all four.
 
 The [REC capability map](requirements/rec-capability-map.md),
 [RSS/Atom requirements](requirements/rec-rss.sdoc),
-[planned REC, NOC and HELM podcast requirements](requirements/rec-podcasts.sdoc) and
+[REC, NOC and HELM podcast requirements](requirements/rec-podcasts.sdoc) and
 [verification cases](requirements/rec-verification.sdoc) refine the news and audio portions of
 `RF-SYS-053`. REC owns ingestion and shared read state. HELM uses its existing
-sync worker, credential-scoped store and durable outbox through NOC. This is
-not evidence of a shipped reader or of video support.
+sync worker, credential-scoped store and durable outbox through NOC. The [REC
+trace audit](requirements/rec-trace-audit.md) maps source evidence to the cases,
+lists test commands and separates software checks from platform acceptance.
 
 The [YouTube and media capability map](requirements/media-capability-map.md)
 refines the video portion of `RF-SYS-053`. The [catalog](requirements/rec-youtube.sdoc),
@@ -221,9 +222,9 @@ explicitly scoped run or an alternate checkout:
 The launcher copies the working-tree contents of in-scope Git-tracked files,
 including tracked tests, into a temporary snapshot. Document reading requires sibling
 revisions containing the corresponding registered tests. HELM stages first-party C
-and Objective-C from its platform and shared production roots, keeps tests explicit,
-and excludes vendored dependencies. The `INTEGRATION` component
-opts into `unversioned_tests` for the explicitly registered umbrella tests in
+(including `.inc` files), Objective-C and web adapters from its platform and shared
+production roots, keeps tests explicit, and excludes vendored dependencies.
+The `INTEGRATION` component opts into `unversioned_tests` for the explicitly registered umbrella tests in
 `../scripts/`. From the umbrella, run `scripts/test-all.mjs --with-spec --with-host`
 or `node --test scripts/test-document-read.mjs scripts/test-mess-send.mjs` for
 just the assembled NOC/producer acceptance slices. Those slices don't run HELM.

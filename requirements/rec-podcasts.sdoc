@@ -34,6 +34,8 @@ ELEMENTS:
   RELATIONS:
   - TYPE: Parent
     ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-REC-POD-001

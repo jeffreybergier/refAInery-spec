@@ -17,7 +17,7 @@ This is the RSS/Atom slice of [RF-SYS-053](planned-modules.sdoc), not the whole 
 
 ## Audio podcasts (planned V1)
 
-[Podcast requirements](rec-podcasts.sdoc) extend the same feed model. [Verification](rec-verification.sdoc) describes planned checks, not results. Build in dependency order:
+[Podcast requirements](rec-podcasts.sdoc) extend the same feed model. [Verification](rec-verification.sdoc) defines the cases; the [trace audit](rec-trace-audit.md) describes the linked sources and their limits. Build in dependency order:
 
 | Capability | Responsibility | Depends on | Requirement |
 |---|---|---|---|

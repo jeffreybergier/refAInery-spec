@@ -61,7 +61,8 @@ class HelmSnapshot(unittest.TestCase):
             subprocess.run(['git', 'init', '--quiet', str(repo)], check=True)
             config = json.loads((ROOT / 'components.json').read_text())['HELM']
             production = ['source/iOS/composer.m', 'source/native/document_wire.h',
-                          'source/shared/markdown.c', 'source/web/document_io.h']
+                          'source/native/podcast_cache.inc', 'source/shared/markdown.c',
+                          'source/web/document_io.h']
             excluded = ['source/tests/unregistered.c', 'source/deps/md4c/md4c.c']
             for path in production + excluded + config['test_files']:
                 file = repo / path
