@@ -2,7 +2,9 @@
 
 Scope: the shared [RSS requirements](rec-rss.sdoc), [podcast requirements](rec-podcasts.sdoc) and [REC verification records](rec-verification.sdoc). The `Refines` and `Verifies` edges describe allocation and verification intent. An inline `Implementation` or `Test` marker links source; it does not establish complete coverage or a passing result. A test linked under a record with several parents may exercise only one of them.
 
-Run `./check` from SPEC with matching sibling checkouts. In `out/coverage.json`, look up each requirement under `forward.software_requirements` or `forward.system_requirements`. `implementation_files`, `software_tests` and `system_test_files` identify resolved source links. The snapshot reports each component's HEAD, dirty flag and source digest: it uses current contents of Git-tracked files and excludes untracked files. Register new test files in `components.json` once tracked, with a `role=Test` marker beside the matching executable assertions; a missing registered file fails `./check`.
+Run `./check` from SPEC with matching sibling checkouts. In `out/coverage.json`, look up each requirement under `forward.software_requirements` or `forward.system_requirements`. `implementation_files`, `software_tests` and `system_test_files` identify resolved source links; the software and system test IDs are nested under the requirements they verify. The snapshot reports each component's HEAD, dirty flag and source digest. It uses the working-tree contents of Git-tracked files, so a dirty snapshot can include markers not yet in the recorded commit. Untracked files are excluded. Test files must be registered in `components.json` as well as marked in source.
+
+The inventory covers HELM's podcast cache, storage, player and browser adapter fixtures, alongside the existing iOS adapter/sample and web ABI tests. HELM's `.inc` files and Objective-C implementation files are scanned under the production roots, including the lifetime markers in `source/native/podcast_cache.inc`. The shared RSS initialization requirement `RF-SW-REC-013` links to REC's library and subscription implementation and to `RF-SWT-REC-POD-001`.
 
 ## Software evidence
 
@@ -13,14 +15,14 @@ Run `./check` from SPEC with matching sibling checkouts. In `out/coverage.json`,
 | `RF-SWT-REC-003` | `RF-SW-REC-005/006` | REC `library.test.mjs`: ordered sync, snapshot continuation, durable receipts and rollback. |
 | `RF-SWT-REC-004` | `RF-SW-REC-007` | NOC `rec.test.mjs` and `rec-podcast.test.mjs` exercise route policy with hub fixtures; REC `integration.mjs` uses an actual REC process and isolated NOC listeners. |
 | `RF-SWT-REC-005` | `RF-SW-REC-008/009/012` | HELM `rec_test.c`: scripted sync pages, body cache and outbox reconciliation with SQLite; not a browser persistence or native lifecycle run. |
-| `RF-SWT-REC-006` | `RF-SW-REC-010/011` | HELM `rec_view_test.c` and `render_loop_test.c`: shared SDL rendering and navigation. The REC `podcast-library.test.mjs` link is server-side collection/history evidence only, not a HELM rendering assertion. |
-| `RF-SWT-REC-POD-001` | `RF-SW-REC-013`, `RF-SW-REC-POD-001` | REC `feeds.test.mjs`, `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: enclosure selection, shared canonical items, independent OPML replacement, failed initialization and 304 recovery, rollback, and projected metadata. A transaction fault fixture is not equivalent to killing a running process. |
-| `RF-SWT-REC-POD-002` | `RF-SW-REC-POD-002/003`, `RF-SW-NOC-POD-001`, `RF-SW-HELM-POD-002` | REC `podcast-audio.test.mjs`, `podcast-library.test.mjs` and `service.test.mjs`: validated bytes, expiry, pin/release, resubscription/eligibility and bounded acquisition. NOC `rec-podcast.test.mjs`: authorization, cancellation and bounded replies. HELM worker, storage and web fixtures cover client policy and adapter slices, not a full device download journey. |
-| `RF-SWT-HELM-POD-001` | `RF-SW-REC-POD-004`, `RF-SW-HELM-POD-001/003` | REC `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: queue versions, checkpoint/completion and receipt replay. HELM shared SDL, SQLite, session and adapter fixtures cover navigation without a read, offline intents, queue selection and transport policy. The ARM adapter fixture is cross-built, not executed by the cross-check. |
+| `RF-SWT-REC-006` | `RF-SW-REC-010/011` | HELM `rec_view_test.c` and `render_loop_test.c`: shared SDL rendering and navigation. |
+| `RF-SWT-REC-POD-001` | `RF-SW-REC-013`, `RF-SW-REC-POD-001` | REC `feeds.test.mjs`, `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: enclosure selection, shared canonical items, independent OPML replacement, failed initialization and 304 recovery, rollback, and projected metadata. The transaction fault fixture verifies rollback, not process death. |
+| `RF-SWT-REC-POD-002` | `RF-SW-REC-POD-002/003`, `RF-SW-NOC-POD-001`, `RF-SW-HELM-POD-002` | REC `podcast-audio.test.mjs`, `podcast-library.test.mjs` and `service.test.mjs`: validated bytes, expiry, pin/release, resubscription and bounded acquisition. NOC `rec-podcast.test.mjs`: equivalent access for valid PATs and trusted loopback, per-token revocation, request integrity, cancellation and bounded replies. HELM `podcast_cache_test.c` checks worker policy, expiry, resume and stale replies with injected inputs; `podcast_platform_test.c` checks native storage and bounded temporary leases. The web adapter and separate WASM ABI fixtures cover browser storage and transport adapter behavior, not a device download through NOC. |
+| `RF-SWT-HELM-POD-001` | `RF-SW-REC-POD-004`, `RF-SW-HELM-POD-001/003` | REC `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: queue versions, checkpoint/completion and receipt replay. HELM `podcast_player_test.c`, `media_session_test.c`, `rec_test.c`, `rec_view_test.c` and `render_loop_test.c` exercise queue selection, offline intents, navigation without a read and simulated playback events. The browser adapter fixture checks real media element events. The iOS C sample checks playback advancement on the host; the Objective-C adapter fixture has playback assertions but is only compiled, analyzed and linked by the cross-check. |
 
-### Commands
+### Software test commands
 
-Use Node 22.19+ with dependencies installed in the sibling worktrees. From their common parent:
+Use Node 22.19+ with locked dependencies installed in the matching sibling worktrees. From their common parent:
 
 ```sh
 (cd refAInery-rec && npm test)
@@ -29,44 +31,40 @@ node --test refAInery-rec/tests/integration.mjs refAInery-rec/tests/podcast-rpc.
 make -C refAInery-helm -j4 test analyze
 ```
 
-REC's `npm test` selects `tests/*.test.mjs`; it does not select either assembled RPC file or the journeys. The RPC commands need the matching NOC routes and sibling fixtures. HELM's Linux tests exercise shared C and simulated transports, not iOS or a running browser. Use the local [HELM media parity instructions](../../refAInery-helm/docs/MEDIA-PARITY.md) for the separate WASM/Node parity fixture and iOS adapter cross-check.
+REC's `npm test` selects `tests/*.test.mjs`; run the assembled RPC tests and journeys explicitly. HELM's `test` target includes `test-media` (the three host podcast fixtures and the iOS C sample) and the Node part of `web_podcast.test.mjs` (memory storage and injected network, quota and persistence responses). It does not open a browser or run an iOS binary.
 
-For the standalone podcast worker and web adapter fixtures, from HELM (these commands are separate from the system journeys):
+From HELM, run the standalone browser fixture with `python3 source/tests/serve_web_media.py 8765`. Open `http://127.0.0.1:8765/podcasts` in Chromium, click **Play synthetic podcast** at each prompt and record the page result. This checks real OPFS, playback rates, pause, natural end versus seek to end, and temporary memory release using a browser audio element. It is not the NOC-hosted WASM client. The server's `/` instead runs the media/ABI fixture (`source/tests/system/web_media_abi_test.c`) with a built `build/media-abi/abi.js` and its WASM companion.
+
+For the iOS cross-check, build the connected preview from HELM and use the SDK environment for the adapter check:
 
 ```sh
-sh source/tests/media_worker/run_podcast_cache.sh
-node --test source/tests/web_podcast.test.mjs
-python3 source/tests/serve_web_media.py 8765
+podman compose run --rm ios-preview
+podman compose run --rm --entrypoint python3 ios-preview source/iOS/tests/check.py source/shared
 ```
 
-The Node run checks in-memory storage and injected network/quota/persistence responses. With the disposable loopback server running, open `http://127.0.0.1:8765/podcasts` in Chromium, click **Play synthetic podcast** at each prompt and record the page result. This adapter fixture uses real OPFS and a browser audio element, not the NOC-hosted WASM client or a publisher connection. The server's `/` is the separate media/ABI fixture (`source/tests/system/web_media_abi_test.c`), which requires a built `build/media-abi/abi.js` and does not run at `/podcasts`. Cross-building the iOS preview and running its adapter checks does not verify the lock screen, Bluetooth or background audio.
+The cross-check runs the host sample and checks the ARM slices without running the Objective-C fixture on iOS. See [HELM's media checks](../../refAInery-helm/docs/MEDIA-PARITY.md) for the separate WASM/Node parity command.
 
-## System journeys and platform gaps
+## System journeys and platform acceptance
 
-- **`RF-SYST-REC-001` and `RF-SYST-REC-002` → `RF-SYS-REC-001/002`.** The linked RSS journey, `refAInery-rec/tests/journey.mjs`, uses seeded text, an isolated REC/NOC stack and the instrumented HELM WASM build (`podman compose run --rm wasm-preview system-test` from HELM). Run `node refAInery-rec/tests/journey.mjs` from the common parent. The second reader is an HTTP actor by default; see REC's README for the optional disposable iOS fixture. The assertions were written for the pre-Podcasts Home caption and REC navigation: confirm or update them for the current News entry point before treating a run as acceptance. The `tests/integration.mjs` link on `002` exercises real peers and independent HTTP clients, not two HELM installations.
-- **`RF-SYST-REC-POD-001` → `RF-SYS-REC-POD-001/002`.** REC's `tests/podcast-journey.mjs` targets a 500-item baseline, new audio, shared News initialization on 304, offline completion, retention at the exact deadline, replay, reacquisition and unsubscribe/history through isolated services. The default profile actors model caches, notes and playback; they are not two HELM installations.
-- **`RF-SYST-HELM-POD-001` → `RF-SYS-HELM-POD-001`.** The same journey targets two-way handoff and confirmed seeking/queue state, stale edits, ordered completion and a missing next episode. Model playback does not exercise the mini-player across modules, decoder events, locking, backgrounding or Bluetooth commands on real targets.
+- **`RF-SYST-REC-001` and `RF-SYST-REC-002` → `RF-SYS-REC-001/002`.** REC's `tests/journey.mjs` uses seeded text, isolated REC and NOC, and instrumented HELM WASM. It enters News through REC and checks that a pending offline reading action survives reload. The second reader is an HTTP actor by default; see the [REC README](../../refAInery-rec/README.md) for the optional disposable iOS run. The `tests/integration.mjs` link on `002` uses a real REC peer and independent HTTP clients, not two HELM installations.
+- **`RF-SYST-REC-POD-001` → `RF-SYS-REC-POD-001/002`.** REC's `tests/podcast-journey.mjs` checks a 500-item baseline, new audio, shared News initialization on 304, offline completion, expiry at the exact deadline, replay, reacquisition and retained history after unsubscribe through isolated services.
+- **`RF-SYST-HELM-POD-001` → `RF-SYS-HELM-POD-001`.** The same file checks two-way handoff, confirmed positions, stale queue edits, ordered completion and an unavailable next episode. Both podcast journeys use Node clients with independent files and cursors, in-memory outboxes and synthetic playback events, not HELM installations.
 
-From the common parent, run the podcast service/projection journey explicitly with `node --test refAInery-rec/tests/podcast-journey.mjs`. It needs FFmpeg for synthetic audio. The separate `node refAInery-rec/tests/podcast-journey.mjs --serve` mode uses the sibling connected `build/wasm-preview` bundle (or `--wasm DIRECTORY`) and OpenSSL for disposable TLS. It supplies a browser URL, a private fixture profile/CA for iOS and a private control socket; it does not drive clients or assert platform outcomes. Use disposable profiles only, and stop the fixture with Ctrl+C.
+From the common parent, build the instrumented WASM bundle for the News journey and run the podcast service/projection journey separately. The podcast runner needs FFmpeg with WAV and MP3 encoding.
 
-Record isolated NOC-hosted WASM and iOS results separately, including real offline storage and playback on each, cross-device handoff, and actual iOS lock-screen, background and Bluetooth controls. Neither the headless journey, the web adapter fixture nor a trace export establishes platform acceptance.
+```sh
+(cd refAInery-helm && podman compose run --rm wasm-preview system-test)
+node refAInery-rec/tests/journey.mjs
+node --test refAInery-rec/tests/podcast-journey.mjs
+```
 
-## Trace handoff
+For live podcast checks, build the connected WASM bundle and start the isolated fixture (requires OpenSSL for disposable TLS):
 
-The REC inventory includes `tests/podcast-journey.mjs` for `RF-SYST-REC-POD-001` and `RF-SYST-HELM-POD-001`. These links are service/projection evidence, not HELM platform acceptance.
+```sh
+(cd refAInery-helm && podman compose run --rm wasm-preview)
+node refAInery-rec/tests/podcast-journey.mjs --serve
+```
 
-Register the following HELM tests in `test_files` once they are Git-tracked. They already have inline markers in the candidate sources:
+To reuse the instrumented bundle from the common parent, add `--wasm refAInery-helm/build/wasm-system`. The fixture supplies a NOC-hosted browser URL, a private fixture profile/CA for iOS and a private control socket; it does not drive clients or assert platform outcomes. Follow the [REC live fixture instructions](../../refAInery-rec/tests/podcast-journey-README.md), use only disposable profiles, and stop the fixture with Ctrl+C.
 
-| Component | Test path | Verification ID |
-|---|---|---|
-| HELM | `source/tests/media_worker/podcast_cache_test.c`, `source/tests/podcast_platform_test.c` | `RF-SWT-REC-POD-002` |
-| HELM | `source/tests/media_ui/podcast_player_test.c` | `RF-SWT-HELM-POD-001` |
-| HELM | `source/tests/web_podcast.test.mjs` | `RF-SWT-REC-POD-002`, `RF-SWT-HELM-POD-001` |
-
-The HELM `source/native/rec_outbox.h` marker for `RF-SW-REC-009` and the `source/native/podcast_cache.inc` lifetime markers also enter the export when tracked under the configured production roots; they do not need individual inventory entries.
-
-### Marker follow-ups in sibling repositories
-
-- Add `RF-SW-REC-012` beside REC's scoped `media()` acquisition and image validation in `source/collector.mjs`; the existing HELM body-sync marker does not trace that producer path.
-- Keep `RF-SWT-REC-006` on HELM reader/navigation assertions; consider removing that marker from REC's independent OPML/history test, which already has `RF-SWT-REC-POD-001`.
-- Where it is shared by podcast playback, mark the iOS remote-control and audio lifecycle code for `RF-SW-HELM-POD-003`. Video-only markers and the existing podcast player links do not identify those particular paths. Link actual platform assertions separately from the headless journey and build-only adapter fixtures.
+Record actual WASM and iOS results separately: offline storage and playback, cross-device handoff, the mini-player across modules, and iOS lock-screen, background and Bluetooth controls. The headless journeys, adapter checks and trace export do not establish platform acceptance.
