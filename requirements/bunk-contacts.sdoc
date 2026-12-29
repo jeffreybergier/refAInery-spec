@@ -30,7 +30,7 @@ TITLE: Browse the complete address book without search
 CATEGORY: Functional (contacts)
 STATEMENT: Contacts shall show a single scrollable, alphabetically sectioned list across all configured address books. Pin My Card once when configured by stable identity. Preserve Japanese and English names, use available phonetic readings for sorting, fall back to organization for unnamed people, and retain distinct cards with equal names. Provide quick section navigation and bounded rendering for large lists. Do not show search, portraits or avatars.
 VERIFICATION: Load thousands of synthetic mixed-script cards with phonetic readings, duplicate names and organization-only entries. Jump between sections, reach the last card and return from detail. Verify ordering, completeness, distinct identities and My Card behavior with and without a configured match.
-EVIDENCE: Planned — no V1 verification yet.
+EVIDENCE: Host fixture covers 12,002 cards and bounded browsing; smaller WASM/iOS fixtures verify offline card navigation and scroll restoration. See RF-SYST-BUNK-CONTACTS-001.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-BUNK-CONTACTS-002
@@ -38,4 +38,4 @@ TITLE: Read and copy individual contact fields
 CATEGORY: Functional (contacts)
 STATEMENT: Contact detail shall present available full and phonetic names, nickname, organization, department, job title, phone numbers, email addresses, postal addresses, birthday, websites and notes. Preserve repeated values and labels, Unicode, multiline text and birthdays without a year. Omit empty fields, wrap long text and allow explicit copying of individual values without initiating calls, navigation, mail or messaging.
 VERIFICATION: Open a sparse card and a multilingual card with repeated labels, long notes, multiline addresses and a yearless birthday. Compare every displayed value and label and copy a second address on both clients. Confirm exact clipboard text, no blank sections, no truncation and no outbound action.
-EVIDENCE: Planned — no V1 verification yet.
+EVIDENCE: Partial clipboard evidence: WASM second-address copy used a stub; ARMv7 iOS 6 read back exact Note text twice from the general pasteboard. See RF-SYST-BUNK-CONTACTS-002.

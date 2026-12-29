@@ -1,0 +1,168 @@
+[DOCUMENT]
+TITLE: BUNK V1 — software refinements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-DATE
+TITLE: Share Gregorian civil-date arithmetic
+STATEMENT: HELM shall use one portable civil-date type and pinned, license-reviewed date primitives for strict validation, comparison, weekdays, day arithmetic and complete Sunday- or Monday-start grids. Clamp month and year offsets and keep arithmetic independent of the clock and time zone; derive local today at a separate boundary.
+VERIFICATION: Run the same civil-date vectors in each target runtime and inspect the dependency pin, license and build inputs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DATE-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-ART
+TITLE: Render original BUNK selector artwork
+STATEMENT: HELM shall draw a distinct two-berth miniature in the shared room atlas using the peers' projection and lighting. Use the same artwork in both themes and on iOS and WASM, with the berths distinguishable after scaling.
+VERIFICATION: Compare actual selector captures with peer rooms at both supported size extremes and check recognizability and clipping.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-001
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-NOC
+TITLE: Make BUNK an authenticated, read-only NOC capability
+STATEMENT: NOC shall register the local BUNK capability and mediate reads through a PAT- or PAT-session-authenticated, bodyless GET with request-integrity checks and authorization rechecked before sending data. Expose no write or module RPC surface. Validate the requested civil window, zone, and normalized row contract. Bound pages and bind cursors to authenticated identity; replay continuations, return deltas and tombstones for a known committed cursor, and reset when unavailable. Return private non-cacheable data and generic failures, never partial data presented as a success.
+VERIFICATION: Exercise the protected and local listeners with synthetic provider responses, scoped and expired cursors, in-flight revocation and malformed or incomplete reads.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-PIM
+TITLE: Project the local PIM source without writes
+STATEMENT: The NOC BUNK provider shall use Cardamum and Calendula offline on an isolated snapshot of the existing neverest store, supplement only missing CLI capabilities, and verify completeness. Preserve scoped stable identities and the original recurrence identity of moved instances. Project only supported contact and event fields, exclude raw bodies, photos, tasks and arbitrary extensions, and honor window overlap and recurrence exceptions without touching the source or initiating synchronization.
+VERIFICATION: Run real read commands against an isolated synthetic store plus a subprocess contract fixture; compare projected identities, values, overlap boundaries, failures and source fingerprints.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-SYNC
+TITLE: Publish a scoped SQLite replica atomically
+STATEMENT: The HELM worker shall sync the entire supported dataset in the background through NOC, independently of navigation and visibility preferences. Derive the window from local today and the display zone; preserve civil dates and convert timed instances with exclusive end handling. Validate and stage pages, and publish data, coverage and final cursor atomically on completion. Retain the last successful snapshot on a transient failure, reconcile removals and window changes, and invalidate access on profile changes or known denial. Record readiness, staleness and failure independently of row counts.
+VERIFICATION: Drive real SQLite with scripted pages and separate reader/worker connections; compare the last publication after interruption, retries, date/zone changes and invalidation. Also exercise the isolated HTTPS-to-SQLite path.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-BUNK-UI
+TITLE: Browse the replica in the shared HELM readers
+STATEMENT: HELM shall expose one BUNK selector entry and a fresh Contacts-then-Calendar menu. Use local SQLite for bounded, sectioned contact browsing and exact explicit field copying, and for the month grid, selected agenda and read-only occurrence details. Keep calendar choices local and apply them to dots and rows. Preserve independent detail identities, Back positions and safe routes without personal fields. Distinguish unavailable, uncovered, loading, empty and stale/offline states; clear private view data on known denial.
+VERIFICATION: Use a large multilingual replica and mixed calendar fixture to drive the shared SDL controls, route callbacks, clipboard and stale/denied states; repeat the workflows on each supported client.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-004
+  ROLE: Refines

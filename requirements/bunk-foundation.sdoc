@@ -30,7 +30,7 @@ TITLE: Launch BUNK from the HELM module selector
 CATEGORY: Functional (module identity)
 STATEMENT: NOC shall register BUNK as a module and HELM shall present it alongside its peers with the uppercase label BUNK and an original 3D-rendered miniature bunk bed icon. Match the existing perspective, lighting, materials, shadow and scale. Both berths shall remain recognizable at the smallest supported size. Use the same artwork on iOS and WASM.
 VERIFICATION: Inspect module discovery and compare selector captures on both clients at normal and minimum sizes. Confirm one entry, readable label, two recognizable berths, no clipping, and a working activation target.
-EVIDENCE: Planned — no V1 verification yet.
+EVIDENCE: Partial target fixture evidence: WASM selector and activation in both themes at 320×320; ARMv7 iOS 6 fixture tile opened the two-entry menu. See RF-SYST-BUNK-001 for the remaining capture comparisons.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-BUNK-002
@@ -38,7 +38,7 @@ TITLE: Reach either reader in two selections
 CATEGORY: Functional (navigation)
 STATEMENT: Selecting BUNK shall always open a menu containing exactly Contacts and Calendar, in that order. Contacts shall open the list and Calendar shall open the current month with today selected. No dashboard, search or automatic reopening of a previous reader. Back from detail shall restore the list position or selected date and agenda position; Back from either reader shall return to the menu. Explicit links and history shall restore authorized destinations under RF-SYS-HELM-003, including distinct occurrences, without putting personal fields in URLs.
 VERIFICATION: On iOS and WASM enter each reader, scroll, open a detail, return twice, leave and reselect BUNK. Verify fresh entry versus restored navigation. Reopen a card and two occurrences of one series by URL; exercise browser Back, Forward and reload, including an inaccessible target.
-EVIDENCE: Planned — no V1 verification yet.
+EVIDENCE: Partial target fixture evidence: both readers, Back and re-entry on WASM and ARMv7 iOS 6, and real browser fragment, reload and history checks. See RF-SYST-BUNK-002.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-BUNK-003
@@ -46,4 +46,4 @@ TITLE: Keep the entire V1 path private and read-only
 CATEGORY: Non-functional (access control)
 STATEMENT: Apply RF-SYS-079 and RF-SYS-071 to every BUNK read through NOC. Neither clients nor BUNK endpoints shall offer PIM creation, editing, deletion, RSVP, sending or other provider mutations. No cross-module disclosure by default. Local cache, navigation and display preferences may change. Isolate replicas by server and authenticated identity; sign-out, account change or known authorization loss shall remove access to prior private content, including open details. Exclude private fields, raw records and credentials from diagnostics.
 VERIFICATION: With synthetic records test absent, invalid and valid PATs, unauthorized module requests, mutation attempts, account switches, sign-out and revoked access. Inspect screens, local queries, diagnostics, provider calls and queues for disclosure or mutation. Verify an authorized disconnected session can still read its own replica.
-EVIDENCE: Planned — no V1 verification yet.
+EVIDENCE: Partial: NOC/HELM authentication fixtures, disconnected reads on WASM and ARMv7 iOS 6, and real WASM session revocation while a card was open. See RF-SYST-BUNK-003; full lifecycle and isolation are open.

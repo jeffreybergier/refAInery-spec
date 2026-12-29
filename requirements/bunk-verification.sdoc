@@ -1,0 +1,100 @@
+[DOCUMENT]
+TITLE: BUNK V1 — software verification
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-DATE
+TITLE: Check Gregorian date vectors and target build compatibility
+STATEMENT: Exercise strict ISO input, leap centuries, bidirectional year crossings, clamped offsets and leap-day replica bounds, four- through six-week grids at both week starts, zone-independent DST and Apia vectors, and local today.
+EVIDENCE: HELM source/tests/helm_date_test.c passed in five zones on host, WASM/Node and the signed ARMv7 iOS 6 probe run by scripts/test_bunk_ios.py. See HELM docs/date.md and docs/bunk-ios.md. No five-zone NOC-hosted browser run or ARM64 execution.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-DATE
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-ART
+TITLE: Render both berths through the real selector draw path
+STATEMENT: Render the shared atlas and selector at 320x320 and 360x640 in After Hours and Cleanroom. Reject missing texture and REC fallback; check distinct quilt neighborhoods survive downsampling and the artwork frame fits.
+EVIDENCE: HELM source/tests/bunk_art_test.c exercised the host draw path in both themes and sizes. Target fixture observations are separate: the 320×320 browser captures and activation in both themes and the ARMv7 iOS 6 artwork tap do not complete RF-SYST-BUNK-001.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-ART
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-NOC
+TITLE: Check BUNK route policy and page semantics
+STATEMENT: Use isolated NOC listeners with a normalized provider double to assert opt-in behavior, module registration rejection, PAT/session policy, revocation during a pending read, clamped query validation, immutable scoped pages, byte limits, deltas, reset and redacted errors.
+EVIDENCE: NOC npm test recorded 142 passes, including route/paging tests in tests/bunk-sync.test.mjs, five slow-read/retry cases in tests/bunk-slow-read.test.mjs and protected versus ineligible-local cache scope in tests/helm-auth.test.mjs. These authorization and retry assertions use isolated real listeners and fixture inputs, not a full client lifecycle.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-NOC
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-PIM
+TITLE: Check isolated source inventory and projection
+STATEMENT: Check scope collisions, multiple pages, My Card, repeated and multilingual fields, bounded old recurrence, DST, cancellations and moves, VTODO exclusion and fail-closed reads. Compare the source fingerprint and use a contract double to assert isolated listing-only CLI invocations.
+EVIDENCE: NOC tests/bunk-provider.test.mjs recorded 15 passes combining real Cardamum/Calendula on synthetic stores, a CLI double and direct field assertions. Real-CLI cases require the fixture schema and can otherwise be skipped.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-PIM
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-SYNC
+TITLE: Check worker staging, publication and invalidation
+STATEMENT: Stage scripted pages in real SQLite and observe a separate worker/UI connection. Verify no partial publication, resume from the last good cursor after reopening, reject malformed pages, reconcile deltas and bounds, and block delayed publication after revocation or identity change.
+EVIDENCE: HELM source/tests/bunk_sync_test.c passed on host and as the ARMv7 iOS 6 worker probe with scripted responses and real SQLite. Scope includes a stalled continuation, BUNK 404/403 handling and an unrelated 403 versus session 401; source/tests/noc_browser_test.mjs tests skipping BUNK in ineligible local/legacy contexts without breaking HELM. These are not end-to-end account-switch or revocation tests.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-SYNC
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-UI
+TITLE: Exercise shared BUNK view and navigation controls
+STATEMENT: Drive the shared SDL view at four viewport sizes with 12,002 seeded contacts, two same-named calendars and three occurrences. Exercise fresh menu entry, sections and Back, field wrapping/copy, month and visibility controls, selected occurrence routes and simulated history, stale selections and authorization loss.
+EVIDENCE: HELM source/tests/bunk_view_test.c passed at four host viewports, including bounded browsing of 12,002 cards and 6,000 agenda rows. Separate target evidence: source/tests/system/bunk-browser.test.mjs passed six instrumented browser scenarios (clipboard stub only); scripts/test_bunk_ios.py drove both readers in a separate ARMv7 iOS 6 fixture IPA and checked exact Note pasteboard text twice using source/iOS/tests/bunk_clipboard.m. See HELM docs/bunk-browser.md and docs/bunk-ios.md for limits.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-UI
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-BUNK-E2E
+TITLE: Exercise synthetic neverest through NOC HTTPS to HELM SQLite
+STATEMENT: Run the real provider and CLIs on a disposable source, then use isolated NOC HTTPS/PAT and the HELM C sync probe with a fresh SQLite replica. Compare the full leap-day-window replica, offline reopen, interrupted delta, external changes, retries, day/zone roll and revoked access. Check private exclusions on wire and disk and that reader activity leaves the fixture source unchanged.
+EVIDENCE: HELM make test-bunk-e2e passed: scripts/test-bunk-e2e.mjs and source/tests/bunk_e2e.c used isolated NOC HTTPS with PAT and a synthetic neverest store. Direct C sync/store probe and read-only SQLite assertions, separate from either target UI journey.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-NOC
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-PIM
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-BUNK-SYNC
+  ROLE: Verifies

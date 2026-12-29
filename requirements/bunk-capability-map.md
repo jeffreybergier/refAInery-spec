@@ -11,3 +11,8 @@ The V1 slice of RF-SYS-077 delivers **BUNK → Contacts** and **BUNK → Calenda
 | `bunk-calendar` | [Month, daily agenda and occurrence](bunk-calendar.sdoc) | `bunk-pim`, `helm-date` |
 
 Build foundation and dates first, then replication, then the two readers. The supported calendar dataset is bounded, not lazy: 12 calendar months back and 24 ahead. Only the replica is trimmed. This is a delivery boundary, not a change to neverest retention or the long-term photo and write requirements.
+
+[Software refinements](bunk-software.sdoc), [software verification](bunk-verification.sdoc),
+[system acceptance](bunk-acceptance.sdoc) and the [trace audit](bunk-trace-audit.md)
+cover the 14 V1 and shared-date requirements above. Source links and the isolated
+synthetic results are not release acceptance.

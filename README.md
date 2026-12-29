@@ -130,6 +130,8 @@ BUNK library automatically. No photo backend has been selected.
 The [BUNK V1 capability map](requirements/bunk-capability-map.md) indexes the
 read-only HELM release: a two-entry menu, complete contact replication and a
 rolling calendar replica. Search, writes and photos remain outside V1.
+The [BUNK trace audit](requirements/bunk-trace-audit.md) separates source links,
+recorded host and target fixture results, and remaining acceptance gaps.
 
 ## FLOOR system requirements
 

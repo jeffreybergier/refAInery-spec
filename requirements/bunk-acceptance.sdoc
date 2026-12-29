@@ -1,0 +1,164 @@
+[DOCUMENT]
+TITLE: BUNK V1 — system acceptance
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-001
+TITLE: Discover and activate the BUNK selector tile
+STATEMENT: On each target with an isolated NOC, inspect BUNK registration and compare normal and minimum selector captures in each theme. Require a single BUNK entry, a readable uppercase label, two recognizable berths, no clipping and a working activation target.
+EVIDENCE: Partial on both targets. The WASM suite saw one BUNK entry at narrow and wide widths and inspected readable, unclipped two-berth captures in both themes at 320×320; both minimum-size tiles activated. The ARMv7 iOS 6 fixture opened the two-entry menu by tapping the artwork. The full size/theme comparison on each target remains open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-002
+TITLE: Enter both readers and restore explicit destinations
+STATEMENT: On iOS and NOC-hosted WASM, enter both readers, scroll into a detail and go Back twice; leave and reselect BUNK. On the browser also reopen a contact and two distinct occurrences by URL, including reload, Back and Forward with a conflicting saved position and invalid/inaccessible links. Verify no personal fields in the URLs.
+EVIDENCE: Partial on both targets. WASM narrow/wide and ARMv7 iOS 6 exercised both readers, Back, contact scroll restoration and menu re-entry. The narrow browser case opened and reloaded a card and two distinct occurrence URLs, checked Back/Forward and a missing occurrence, and used opaque IDs/civil dates. A missing fixture ID is not an unauthorized link; explicit conflicting saved-state coverage remains open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-003
+TITLE: Keep V1 private through client and NOC transitions
+STATEMENT: With disposable synthetic profiles test absent, invalid and valid PATs, module requests, mutation attempts, sign-out, account/server changes and revocation during an open detail. Inspect displays, stores, requests, queues and diagnostics for cross-profile disclosure, credentials or provider writes, and verify an authorized disconnected profile can read its own copy.
+EVIDENCE: Partial. NOC/HELM tests cover PAT and cache-scope eligibility, BUNK denial versus unrelated refusals and synthetic revocation. WASM opened a card before PAT removal; a real MESS history 401 hid the canvas, including on fragment retry. Both targets read their authorized disconnected replicas. Sign-out, account/server switches, cold reload after revocation and the full store/diagnostic/queue audit remain open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-DATE
+TITLE: Verify shared civil dates on target runtimes
+STATEMENT: Run the identical vector set on iOS and NOC-hosted WASM; compare century, leap, clamped offsets, boundary and both week-start cases across zone transitions. Inspect the shared dependency pin, license and target builds.
+EVIDENCE: Partial. Identical vectors passed on host and WASM/Node (UTC, Tokyo, New York, Berlin, Apia) and on a signed ARMv7 iOS 6 probe (UTC0 and the same four named zones). The documented c-dt pin/license and both shipping builds are recorded. The NOC-hosted browser did not run the five-zone vector matrix and ARM64 was compiled, not run.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-DATE-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-SYNC-001
+TITLE: Read and project a synthetic neverest source without mutating it
+STATEMENT: Populate multiple source accounts with overlapping local IDs, excluded raw data and an original recurrence ID that survives moving the instance. Compare output and CLI calls, and guard the source for writes/locks or upstream activity during a read and refresh.
+EVIDENCE: Synthetic provider and HTTPS E2E cover scoped IDs, moved recurrence identity, CLI listing-only invocations with a contract double, wire/SQLite exclusions and source fingerprints/watch checks. This does not establish concurrent source synchronization behavior.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-SYNC-002
+TITLE: Replicate the full supported leap-day window before browsing
+STATEMENT: Freeze today at 2028-02-29. With multi-page contacts, hidden calendars, tasks, old repeating series and events touching or crossing each edge, compare full expected identities and details in fresh target SQLite. Require 2027-02-28 through 2030-02-28 inclusive and verify source retention.
+EVIDENCE: Partial. Headless HTTPS E2E checked 112 contacts and 1,098 occurrences across the frozen leap-day window, including task exclusions and edge/span/exception cases. Target journeys used smaller normalized fixtures, not an equivalent target SQLite comparison or sync with HELM visibility toggled.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-SYNC-003
+TITLE: Reconcile interruption, window rollover and external changes
+STATEMENT: Interrupt a multi-page update while browsing. Verify the old committed cursor, coverage and data until publication, then restart and retry twice. Apply external changes and deletes, including a collection and recurring instance; roll the day and switch zone. Compare to a fresh load and check responsiveness and retained selection on each target.
+EVIDENCE: Partial. Headless HTTPS E2E covers interruption and reopened SQLite, external changes/deletes, no-op retries and fresh-load equality. A seeded same-zone day roll used one delta page versus 14 for a fresh load, with a tombstone and an entering occurrence; a Tokyo zone change forced a full refresh. A scripted worker holds a continuation while a separate reader observes the committed data. The target UI re-runs did not cross midnight and did not exercise in-app rollover, a zone change or an interrupted refresh.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-SYNC-004
+TITLE: Browse unseen replica content without network reads
+STATEMENT: After sync, disconnect and reopen each target under the same authorized profile. Browse unvisited cards/occurrences, hidden calendars and both window edges. Observe requests and distinguish covered empty, uncovered, first-load failure, interrupted refresh and stale/offline data. Reconnect and verify retained and removed selections.
+EVIDENCE: Partial. At narrow/wide WASM sizes and on ARMv7 iOS 6, the running client opened unseen contact and occurrence details after NOC disconnect and showed offline/stale state. Headless E2E reopened SQLite; host seams test more state distinctions. No target cold reopen, network-silence claim, both window edges, complete failure/state matrix or retained/deleted selection after reconnect.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-SYNC-004
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CONTACTS-001
+TITLE: Browse mixed-script sections and My Card across all books
+STATEMENT: On each target browse thousands of cards across multiple books, including duplicate names, phonetic readings and organization-only cards. Compare the complete expected order by stable identity, section jumps, end of list and Back position. Verify My Card with a configured match and no match.
+EVIDENCE: Partial. PIM covers multiple books, phonetics, organization fallback and My Card. Host SDL checks bounded browsing of 12,002 seeded cards, end of list and Back. WASM (25 cards, including My Card) and ARMv7 iOS 6 (24 contacts) exercised offline navigation and scroll restoration, not large-scale target ordering or both My Card match cases.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CONTACTS-002
+TITLE: Read and copy all supported contact details
+STATEMENT: Compare sparse and multilingual cards on both targets. Verify exact labels and repeated, yearless or multiline values, non-clipping long notes and empty-field omission. Copy a second address and confirm exact OS clipboard text and no outbound actions.
+EVIDENCE: Partial. PIM/host fixtures cover normalization, wrapping and second-address copy through SDL. WASM inspected one exact second-address writeText call with a stub, not the OS clipboard. ARMv7 iOS 6 verified exact general pasteboard contents after two Note Copy taps, not second-address copy. Exhaustive target field/label, clipping and second-address OS clipboard comparisons remain open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CONTACTS-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CALENDAR-001
+TITLE: Keep selected date, dots and agenda synchronized
+STATEMENT: On narrow and wide layouts on each target, compare complete week grids, distinct today/selection, adjacent-day navigation, January-to-February clamping, year/month jumps, first weekday and Today. Compare agenda headings, rows and dots for each change, including empty days.
+EVIDENCE: Partial. DATE vectors and host UI cover clamping, adjacent days, weekday/month/year controls and rows/dots. WASM narrow/wide showed the selected fixture day, grid and agenda; ARMv7 iOS 6 entered today's fixture agenda. Full control and layout comparisons on both targets remain open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-001
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CALENDAR-002
+TITLE: Keep calendar visibility local, persistent and independent of sync
+STATEMENT: Use same-named calendars with distinct IDs and one missing color. Verify both are shown by default, toggle each, Hide All, restart offline and Show All. Compare dots, agenda and non-color source labels; verify hidden rows are still replicated with no upstream write.
+EVIDENCE: Partial. Host UI covers duplicate names, colors and reader re-entry. Offline WASM Hide All/Show All removed and restored agenda entries and dots; ARMv7 iOS 6 frame checks observed the agenda change from one row to zero and back. Restart persistence, target duplicate-name/default-color and hidden-source sync checks remain open.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-002
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CALENDAR-003
+TITLE: Compare actual agenda membership and order across zones
+STATEMENT: Compare every expected dot and row in a DST zone and Tokyo with all-day and overnight spans, exclusive midnight ends, simultaneous timed entries, old recurring series, moves and cancellations. Require all-day first, timed ordering, separate occurrences and explicit empty only for covered dates.
+EVIDENCE: Partial. PIM, SYNC and HTTPS E2E cover overlap, exclusive midnight, recurrence exceptions, DST and Tokyo; host UI checks seeded agenda/dots and bounded browsing of 6,000 rows. No exact equivalent per-day membership, ordering and time comparison across target zones.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-003
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-BUNK-CALENDAR-004
+TITLE: Read the selected occurrence details offline
+STATEMENT: On each target, open a moved instance and a sparse all-day event offline. Compare actual occurrence dates, status, applicable zones and all available fields, including long multilingual text. Verify no invented values, clipping or mutation/notification actions and return to the same agenda row.
+EVIDENCE: Partial. The WASM narrow/wide and ARMv7 iOS 6 journeys opened a synthetic occurrence offline and returned to the agenda; the browser links case also distinguished two occurrence IDs. PIM/E2E preserve override details, but neither target compared all fields of a moved occurrence and sparse all-day event or exercised the full long-text/no-action checks.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-BUNK-CALENDAR-004
+  ROLE: Verifies
