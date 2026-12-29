@@ -111,14 +111,14 @@ VERIFICATION: Play a YouTube video from a playlist and from Downloads after remo
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-016
 TITLE: Control playback and video presentation
-STATEMENT: HELM shall provide play, pause, stop, scrubbing, seek, elapsed and remaining time, speed selection and previous and next actions reflecting actual playback. Video shall support full-screen and aspect fit and fill.
+STATEMENT: HELM shall provide shared Now Playing controls for play, pause, scrubbing, elapsed and remaining time, speed selection where supported, queue position, previous and next entries and time skips. Keep explicit stop available to platform commands, not as a separate on-screen action. Video shall support full-screen and aspect fit and fill.
 VERIFICATION: Operate each control on both targets while playing and paused. Check timing, rate and aspect changes against the same fixture.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-017
 TITLE: Adapt transport to duration
-STATEMENT: For known durations up to and including eight minutes, Previous shall restart the item after five seconds of playback position and otherwise select the preceding entry; Next selects the following entry. For longer content the controls shall seek back 30 or forward 60 seconds. Clamp seeks to the item, preserve play or pause and disable unavailable navigation.
-VERIFICATION: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Compare external and onscreen controls.
+STATEMENT: For combined remote video transport commands with known durations up to and including eight minutes, Previous shall restart the item after five seconds of playback position and otherwise select the preceding entry; Next selects the following entry. For longer content the controls shall seek back 30 or forward 60 seconds. Clamp seeks to the item, preserve play or pause and disable unavailable navigation.
+VERIFICATION: Test 8:00 and 8:01, short positions at and just above five seconds, playlist edges and long seeks near both ends. Check external combined actions and separate onscreen queue and skip controls.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-018
@@ -129,19 +129,19 @@ VERIFICATION: Switch twice mid-item while offline and again while paused. Verify
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-019
 TITLE: Separate playback lifetime from presentation
-STATEMENT: HELM shall maintain one application-wide active playback session. Dismissing an actively playing player or navigating elsewhere shall not stop audio. Returning shall restore the same session without restarting playback.
+STATEMENT: HELM shall maintain one application-wide active playback session. Dismissing Now Playing or navigating elsewhere shall preserve playing and paused sessions, including position and the device-local playback queue. Returning shall restore the same session without restarting playback.
 VERIFICATION: Dismiss during playback, browse MESS, News and FLOOR, reopen and check one advancing player with the same queue and current occurrence.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-020
 TITLE: Reach Now Playing from other destinations
-STATEMENT: HELM shall expose the current item, playback state and a route back to active playback from other application destinations.
-VERIFICATION: Inspect the indicator from unrelated destinations through pause, resume, advancement and stop. Verify it tracks the active item and never revives a stopped session.
+STATEMENT: HELM shall expose one Now Playing navigation bar shortcut across destinations during playback and for 60 minutes after playback ceases. Explicit stop or session replacement clears the previous session's shortcut. Opening the current session shall neither resume playback nor extend the window.
+VERIFICATION: Inspect the shortcut through pause, dismissal, reopening, resume, advancement, expiry and stop. Verify it opens the same item and never revives a stopped session.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-021
 TITLE: Snapshot only downloaded playlist occurrences
-STATEMENT: Playlist playback shall snapshot the ordered occurrences with completed playable device copies, retain duplicates, show how many entries are included and permit starting at a selected eligible occurrence. Advance automatically through that queue without downloading missing items. Report an empty playable selection without starting playback.
+STATEMENT: YouTube playlist playback shall snapshot the ordered occurrences with completed playable device copies, retain duplicates, show how many entries are included and permit starting at a selected eligible occurrence. Advance automatically through that queue without downloading missing items. Report an empty playable selection without starting playback.
 VERIFICATION: With 12 of 100 entries playable, check count and exact order including a repeated video. Start at its second occurrence, add another download during playback and verify the snapshot stays fixed. Repeat with none eligible and zero acquisition requests.
 
 [SYSTEM_REQUIREMENT]
@@ -165,7 +165,7 @@ VERIFICATION: Exercise background, lock and foreground during playback and advan
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-025
 TITLE: Integrate platform media controls
-STATEMENT: HELM shall expose available lock-screen metadata, title, artwork, elapsed time and playback state and honor supported system and headphone transport commands using the same duration rules as onscreen controls.
+STATEMENT: HELM shall expose available lock-screen metadata, title, artwork, elapsed time and playback state and honor supported system and headphone transport commands using the combined transport duration rules of RF-SYS-HELM-MEDIA-017.
 VERIFICATION: Compare metadata and remote commands with the active item before and after advancement, while hidden and after stop. Check unsupported controls do not misrepresent availability.
 
 [SYSTEM_REQUIREMENT]

@@ -179,7 +179,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-017
 TITLE: Adapt transport to duration
-STATEMENT: Use the Retro-DLP content thresholds in shared transport: known duration at most 480000 ms treats Previous after 5000 ms as restart, otherwise selects previous occurrence; Next selects next. For longer known duration seek -30000/+60000 ms with clamping and unchanged play intent. Unknown duration shall not guess a long seek; use available occurrence navigation.
+STATEMENT: Provide distinct on-screen queue steps and clamped time skips. For combined remote video actions use the Retro-DLP content thresholds in shared transport: known duration at most 480000 ms treats Previous after 5000 ms as restart, otherwise selects previous occurrence; Next selects next. For longer known duration seek -30000/+60000 ms with clamping and unchanged play intent. Unknown duration shall not guess a long seek; use available occurrence navigation.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-017
@@ -206,7 +206,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-020
 TITLE: Reach Now Playing from other destinations
-STATEMENT: All unrelated destinations shall consume the shared active-session projection for current item, transport and route back. Clear active status on stop without using indicator activation to start a new session.
+STATEMENT: Place a solid play glyph between sync and appearance in the global header, not in list content. Show it during playback and until 60 minutes after leaving actual playback. Clear it on explicit stop or session replacement; activation shall present the current session without starting or resuming it.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-020
@@ -215,7 +215,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-021
 TITLE: Snapshot only downloaded playlist occurrences
-STATEMENT: Build an immutable queue of ordered eligible occurrence IDs with completed playable local files, retaining duplicates and reporting eligible count. Start at the selected eligible occurrence, advance only within that snapshot and report an empty queue without any playback or acquisition.
+STATEMENT: For YouTube build an immutable local queue of ordered eligible occurrence IDs with completed playable local files, retaining duplicates and reporting eligible count. Start at the selected eligible occurrence, advance only within that snapshot and report an empty queue without any playback or acquisition.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-021
@@ -251,7 +251,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-025
 TITLE: Integrate platform media controls
-STATEMENT: Adapters shall publish available platform metadata for current item (including artwork and elapsed time when supported), clear it on stop and forward system/headphone commands to the same shared transport rules as onscreen controls. Do not advertise unsupported controls.
+STATEMENT: Adapters shall publish available platform metadata for current item (including artwork and elapsed time when supported), clear it on stop and forward system/headphone commands to shared transport for duration-dependent actions. Do not advertise unsupported controls.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-025

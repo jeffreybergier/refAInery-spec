@@ -399,7 +399,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-HELM-020
 TITLE: Component check: Reach Now Playing from other destinations
-STATEMENT: Publish change, pause, advance and stop events; assert indicator item/state, target and inactive behavior after stop.
+STATEMENT: Publish start, pause, advance and stop events; assert header shortcut placement, visibility immediately before and at the 60-minute boundary, target and inactive behavior after stop.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-HELM-020
@@ -408,7 +408,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-HELM-020
 TITLE: Acceptance: Reach Now Playing from other destinations
-STATEMENT: Inspect the indicator from unrelated destinations through pause, resume, advancement and stop. Verify it tracks the active item and never revives a stopped session. Verify the route opens the current session rather than resetting its queue or position.
+STATEMENT: Inspect the navigation bar shortcut from unrelated destinations through pause, dismissal, resume, advancement, expiry and stop. Verify it opens the active item and never revives a stopped session. Verify the route opens the current session rather than resetting its queue or position.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-020
