@@ -139,6 +139,7 @@
     "extensions": [".c", ".h", ".inc", ".m", ".mjs"],
     "test_files": [
       "source/iOS/tests/check.py",
+      "source/iOS/tests/locked_podcast_assert.py",
       "source/iOS/tests/media_adapter_test.m",
       "source/iOS/tests/playback_sample_test.c",
       "source/tests/media_native_test.c",

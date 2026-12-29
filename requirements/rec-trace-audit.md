@@ -18,7 +18,7 @@ The inventory covers HELM's podcast cache, storage, player and browser adapter f
 | `RF-SWT-REC-006` | `RF-SW-REC-010/011` | HELM `rec_view_test.c` and `render_loop_test.c`: shared SDL rendering and navigation. |
 | `RF-SWT-REC-POD-001` | `RF-SW-REC-013`, `RF-SW-REC-POD-001` | REC `feeds.test.mjs`, `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: enclosure selection, shared canonical items, independent OPML replacement, failed initialization and 304 recovery, rollback, and projected metadata. The transaction fault fixture verifies rollback, not process death. |
 | `RF-SWT-REC-POD-002` | `RF-SW-REC-POD-002/003`, `RF-SW-NOC-POD-001`, `RF-SW-HELM-POD-002` | REC `podcast-audio.test.mjs`, `podcast-library.test.mjs` and `service.test.mjs`: validated bytes, expiry, pin/release, resubscription and bounded acquisition. NOC `rec-podcast.test.mjs`: equivalent access for valid PATs and trusted loopback, per-token revocation, request integrity, cancellation and bounded replies. REC `podcast-journey-auth.test.mjs`: the same equal single-user access and independent per-token revocation over the real REC and NOC stack, with distinct cache scopes per PAT and the dedicated loopback listener, side-effect-free rejection and receipt retries. HELM `podcast_cache_test.c` checks worker policy, expiry, resume and stale replies with injected inputs; `podcast_platform_test.c` checks native storage and bounded temporary leases. The web adapter and separate WASM ABI fixtures cover browser storage and transport adapter behavior, not a device download through NOC. |
-| `RF-SWT-HELM-POD-001` | `RF-SW-REC-POD-004`, `RF-SW-HELM-POD-001/003` | REC `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: queue versions, checkpoint/completion and receipt replay. HELM `podcast_player_test.c`, `media_session_test.c`, `rec_test.c`, `rec_view_test.c` and `render_loop_test.c` exercise queue selection, offline intents, navigation without a read and simulated playback events. The browser adapter fixture checks real media element events. The iOS C sample checks playback advancement on the host; the Objective-C adapter fixture has playback assertions but is only compiled, analyzed and linked by the cross-check. |
+| `RF-SWT-HELM-POD-001` | `RF-SW-REC-POD-004`, `RF-SW-HELM-POD-001/003` | REC `podcast-library.test.mjs`, `service.test.mjs` and `podcast-rpc.mjs`: queue versions, checkpoint/completion and receipt replay. HELM `podcast_player_test.c`, `media_session_test.c`, `rec_test.c`, `rec_view_test.c` and `render_loop_test.c` exercise queue selection, offline intents, navigation without a read and simulated playback events. The browser adapter fixture checks real media element events. The iOS C sample checks playback advancement on the host. The Objective-C adapter fixture adds podcast rate, seek/end and MP3 timing assertions, but the cross-check only compiles, analyzes and links it. The separate iOS locked-queue assertion checks REC snapshots from a live run. |
 
 ### Software test commands
 
@@ -66,5 +66,17 @@ node refAInery-rec/tests/podcast-journey.mjs --serve
 ```
 
 To reuse the instrumented bundle from the common parent, add `--wasm refAInery-helm/build/wasm-system`. The fixture supplies a NOC-hosted browser URL, a private fixture profile/CA for iOS and a private control socket; it does not drive clients or assert platform outcomes. Follow the [REC live fixture instructions](../../refAInery-rec/tests/podcast-journey-README.md), use only disposable profiles, and stop the fixture with Ctrl+C.
+
+### iOS locked-queue assertion (`RF-SWT-HELM-POD-001`)
+
+In the live fixture on a disposable iOS target, queue **Bridge Report** then **Dawn Dispatch** and save the redacted REC `GET /inspect` response as `03-rec-queued.json` before playback. Start the first episode, lock the target, and save `locked-NN.json` snapshots from the fixture control socket every two seconds without waking it. Let the queue play without further input and save `13-rec-completed.json` before unlocking. From the common parent, run:
+
+```sh
+python3 refAInery-helm/source/iOS/tests/locked_podcast_assert.py /path/to/exports
+```
+
+The script matches the two titles (override with `--first` and `--second`). It checks that both start unread at zero in queue slots 1 and 2, that the first reports progress while still at the head, and that the successor stays unread at zero in slot 2 with no completion timestamp in every sample where the first is not complete. After the first completes, the successor must report at least two distinct positive positions while unread at the head. The final snapshot must show both read with zero resume positions, out of the queue, and with positive completion timestamps in queue order.
+
+These are REC state checks, not proof of lock state, audible playback, natural EOF, or what happened between samples. Record how the device was locked and capture separate screen-off or lock-screen evidence. The script does not drive iOS or test lock-screen or Bluetooth controls.
 
 Record actual WASM and iOS results separately: offline storage and playback, cross-device handoff, the mini-player across modules, and iOS lock-screen, background and Bluetooth controls. The headless journeys, adapter checks and trace export do not establish platform acceptance.
