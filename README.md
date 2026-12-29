@@ -127,6 +127,10 @@ existing requirement IDs (`RF-SYS-068` and `RF-SYS-069`) and iCloud integration
 paths. Photos attached to email or chat stay in MESS; they do not enter the
 BUNK library automatically. No photo backend has been selected.
 
+The [BUNK V1 capability map](requirements/bunk-capability-map.md) indexes the
+read-only HELM release: a two-entry menu, complete contact replication and a
+rolling calendar replica. Search, writes and photos remain outside V1.
+
 ## FLOOR system requirements
 
 [`requirements/floor-system.sdoc`](requirements/floor-system.sdoc) captures

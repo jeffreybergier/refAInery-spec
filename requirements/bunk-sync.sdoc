@@ -1,0 +1,57 @@
+[DOCUMENT]
+TITLE: BUNK V1 — PIM and HELM replication
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-SYNC-001
+TITLE: Read the existing local PIM source without owning synchronization
+CATEGORY: Functional (replication)
+STATEMENT: BUNK shall use the existing neverest store through Cardamum and Calendula on the server. Supplementary reads shall be read-only and limited to missing capabilities. Preserve source account, collection and record identity, and distinguish recurrence instances by stable occurrence identity even after rescheduling. Never write the store, acquire iCloud credentials, start a second provider sync or trigger upstream sync on refresh. Return only supported fields, not raw vCards, iCalendar bodies or embedded photos.
+VERIFICATION: Use isolated fixtures with overlapping local IDs across books and calendars, a photo, an omitted private extension and a moved instance. Inspect serialized results, backend invocations and store state. Verify identities remain distinct and stable and that neither excluded content nor upstream calls occur.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-SYNC-002
+TITLE: Replicate the complete supported dataset into HELM SQLite
+CATEGORY: Functional (replication)
+STATEMENT: Initial synchronization shall populate the existing HELM SQLite infrastructure with every configured contact book, all contacts and supported details, all event calendar definitions and all supported details of every occurrence overlapping the rolling window, including hidden calendars. Replicate independently of what has been viewed. Exclude VTODO. In the display zone, include dates from today minus 12 calendar months through today plus 24 calendar months inclusive, using clamped offsets. Use an exclusive upper boundary at the following day. Include spans starting earlier but still active, and expand even older recurring series only within the bounded query. Never trim the upstream store.
+VERIFICATION: Freeze today at 2028-02-29: cover 2027-02-28 through 2030-02-28 inclusive. Check events touching but not crossing each boundary, a spanning event, a decade-old unlimited series, exceptions, hidden calendars, tasks and multiple pages of contacts. Compare local IDs and details against the expected set before opening either reader.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-SYNC-003
+TITLE: Reconcile changes without exposing partial data
+CATEGORY: Functional (replication)
+STATEMENT: After initial load HELM shall reconcile additions, changes and removals incrementally in the background without blocking interaction. Include collection changes, series exceptions and changes entering or leaving the window. Recompute coverage as the local date or display zone changes. Publish only consistent completed updates, retain the last successful data on interruption and retry without duplicating rows. Expire out-of-window replica data on successful reconciliation.
+VERIFICATION: Change, move and delete fixtures externally, remove a calendar, change one recurring instance, roll the date and change zone. Interrupt a paginated update, restart and retry twice. Confirm the previous consistent snapshot survives failure, the final replica matches a fresh load without duplicates and navigation remains responsive.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-SYNC-004
+TITLE: Browse offline and distinguish missing coverage from empty results
+CATEGORY: Functional (replication)
+STATEMENT: After synchronization, authorized users shall browse all replicated lists and details, switch calendars and navigate covered dates without network reads on the interaction path. Distinguish initial loading, successfully empty results, offline or stale data, unavailable data and dates outside actual synchronized coverage. A failed or incomplete read shall not be treated as an empty collection. Preserve valid selection and scroll position through refresh; indicate a removed selection rather than substituting another record.
+VERIFICATION: Disconnect after sync, reopen an unvisited card and occurrence, enable a hidden calendar and browse both window edges. Check network requests and compare an empty day, an uncovered day, failed first load and interrupted refresh. Reconnect and refresh with the selected record retained and then deleted.
+EVIDENCE: Planned — no V1 verification yet.

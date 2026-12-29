@@ -1,0 +1,57 @@
+[DOCUMENT]
+TITLE: BUNK V1 — calendar
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CATEGORY
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-CALENDAR-001
+TITLE: Show a month and its selected daily agenda together
+CATEGORY: Functional (calendar)
+STATEMENT: Calendar shall show a seven-column month grid above a scrollable agenda for the selected date, with complete weeks, subdued adjacent dates, a configurable Sunday or Monday start, distinct today and selection indicators, and colored event dots for visible calendars. Provide previous and next month with clamped selection, month/year selection and Today. Selecting a date shall update the agenda immediately and bring its month into view. Use the shared HELM civil-date abstraction.
+VERIFICATION: On narrow and wide screens on both clients, select an adjacent date, navigate from January 31 through February, jump years, change the first weekday and return to Today. Compare dots, selected date, agenda heading and rows after each action, including an empty day.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-CALENDAR-002
+TITLE: Combine event calendars and retain local visibility choices
+CATEGORY: Functional (calendar)
+STATEMENT: Combine all event calendars by default. Within Calendar provide individual visibility toggles, Show All and Hide All. Persist choices locally per profile and calendar identity, never upstream. Preserve available source colors, provide fallback colors and identify the calendar without relying on color alone. Apply visibility to both dots and agenda without excluding hidden calendars from sync.
+VERIFICATION: Use two identically named calendars with distinct IDs, one lacking a color. Toggle each, hide all, restart offline and show all. Check indicators, rows, source identity, restored choices and absence of provider writes.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-CALENDAR-003
+TITLE: Place occurrences on the correct local days
+CATEGORY: Functional (calendar)
+STATEMENT: The agenda shall show all-day entries first, then timed entries ordered by start, with title, time range or all-day label, available location, calendar identity, color and recurrence indication. Keep overlapping events separate. Show each occurrence on every day it overlaps, respecting exclusive ends. Keep all-day dates unchanged across zones and convert timed instants to the display zone. Honor moved and cancelled instances without phantom or duplicate entries. Show an explicit empty state only for a covered day with no visible events.
+VERIFICATION: Compare dots and rows in Tokyo and a daylight-saving zone using an all-day span, midnight end, overnight event, simultaneous meetings, a DST-crossing series, a moved occurrence and a cancellation. Verify exact per-day membership, ordering and times.
+EVIDENCE: Planned — no V1 verification yet.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-BUNK-CALENDAR-004
+TITLE: Inspect a selected occurrence offline
+CATEGORY: Functional (calendar)
+STATEMENT: Opening an agenda row shall show that occurrence’s title, calendar, start and end, all-day status, applicable time zone, location, description, URL, recurrence, alerts, organizer, attendees and event status when available. Show actual occurrence dates and overrides, not the series master dates. Omit missing fields and allow long content to be read without clipping. No RSVP, edit or notification actions.
+VERIFICATION: Open an overridden instance with a distinct time, location and long multilingual description and a sparse all-day event offline. Compare all fields to the fixture, verify no invented values or actions, and return to the selected agenda row.
+EVIDENCE: Planned — no V1 verification yet.
