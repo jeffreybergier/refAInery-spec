@@ -50,7 +50,7 @@ VERIFICATION: Observe publisher traffic and disk contents on REC and two clients
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-POD-001
 TITLE: Listen across HELM modules and devices
-STATEMENT: HELM on iOS and WASM shall provide a dedicated Podcasts experience, a shared Up Next queue, cross-device resume and continuous audio through the application-wide player. Opening notes shall not mark an episode read. Reaching the end shall mark it read on writable clients. iOS shall support listening and transport controls while locked or backgrounded.
+STATEMENT: HELM on iOS and WASM shall provide a dedicated Podcasts experience, a shared Up Next queue, cross-device resume and continuous audio through the application-wide player. Opening notes shall not mark an episode read. Reaching the end shall mark it read. iOS shall support listening and transport controls while locked or backgrounded.
 VERIFICATION: Start on one target, switch modules, pause and resume on the other. Finish the episode, observe both collections and advance to the next queued episode. Repeat in reverse and exercise locked iOS playback.
 
 [SOFTWARE_REQUIREMENT]
@@ -118,8 +118,8 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-POD-001
 TITLE: Browse shows, episodes and notes without recording playback
-STATEMENT: HELM shall expose Podcasts alongside News within REC using the responsive pane strip, themes, stable navigation and bounded lists of RF-SW-REC-011. Provide Up Next, In Progress, Unplayed, Downloaded on this device, history, nested folders and shows with distinct unplayed counts. Show newest episodes first outside ordered queues and history. Show episode title, show, date, available artwork, duration, progress, download status and Play or Resume availability. Present notes through RF-SW-REC-010 and 012. Use collection-qualified navigation so the same item can open as News or podcast notes. Offer Mark Played, Mark Unplayed and show or folder Mark All Played through existing read operations. Viewing notes, navigating, downloading, starting or pausing shall not mark read. Read-only clients shall neither issue nor queue mutations.
-VERIFICATION: On both targets compare narrow and wide layouts, Back, deep links, both themes, missing metadata, unavailable audio and offline notes. Contrast opening the same item in News. Inspect counts, pending actions and read-only traffic.
+STATEMENT: HELM shall expose Podcasts alongside News within REC using the responsive pane strip, themes, stable navigation and bounded lists of RF-SW-REC-011. Provide Up Next, In Progress, Unplayed, Downloaded on this device, history, nested folders and shows with distinct unplayed counts. Show newest episodes first outside ordered queues and history. Show episode title, show, date, available artwork, duration, progress, download status and Play or Resume availability. Present notes through RF-SW-REC-010 and 012. Use collection-qualified navigation so the same item can open as News or podcast notes. Offer Mark Played, Mark Unplayed and show or folder Mark All Played through existing read operations. Viewing notes, navigating, downloading, starting or pausing shall not mark read.
+VERIFICATION: On both targets compare narrow and wide layouts, Back, deep links, both themes, missing metadata, unavailable audio and offline notes. Contrast opening the same item in News. Inspect counts and pending actions, and verify opening notes alone never queues a mutation.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-POD-001

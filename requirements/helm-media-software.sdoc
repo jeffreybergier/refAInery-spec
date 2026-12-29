@@ -59,7 +59,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-004
 TITLE: Distinguish source, REC and device availability
-STATEMENT: HELM shall compute separate provider, REC job/file and device job/file states by canonical video ID and show location-specific actions for the single YouTube representation.
+STATEMENT: HELM shall compute separate provider, REC job/file and device job/file states by canonical video ID and show location-specific actions for the single YouTube representation. Derive catalog actions from resource state, not a client permission mask or a second context request. Allow explicit acquisition for available or unknown sources, but not explicitly unavailable sources. A retained REC copy may still be transferred.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-004

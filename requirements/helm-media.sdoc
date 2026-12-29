@@ -39,8 +39,8 @@ VERIFICATION: Render full and sparse entries, including a viewed short item with
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-004
 TITLE: Distinguish source, REC and device availability
-STATEMENT: HELM shall distinguish provider availability, pending work and a single completed YouTube file at each location: REC and this device. Download and removal actions shall identify the location without offering separate audio and video choices.
-VERIFICATION: Show REC only, device only, both, neither and a withdrawn source. Verify one availability indicator per location, with no track selector or separate audio download.
+STATEMENT: HELM shall distinguish provider availability, pending work and a single completed YouTube file at each location: REC and this device. Download and removal actions shall identify the location without offering separate audio and video choices. Unknown availability alone shall not hide either explicit download action for an identified video or imply that it is playable.
+VERIFICATION: Show REC only, device only, both, neither, unknown availability and a withdrawn source. Verify one availability indicator per location, with no track selector or separate audio download.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-005
@@ -58,7 +58,7 @@ VERIFICATION: Copy links across clients, reorder a playlist and reload. Verify d
 UID: RF-SYS-HELM-MEDIA-007
 TITLE: Manage REC acquisitions remotely
 STATEMENT: Authorized HELM clients shall initiate a single YouTube download per video for individual items and playlist snapshots, monitor, pause, resume, cancel and retry work, and remove completed REC copies. Accepted REC work shall not depend on the initiating client staying connected.
-VERIFICATION: Start from one device, disconnect it and exercise controls from another. Check read-only access cannot submit or queue changes.
+VERIFICATION: Start from one device, disconnect it and exercise controls from another. Verify equivalent actions with either valid PAT and on the dedicated local listener.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-008
@@ -189,8 +189,8 @@ VERIFICATION: Pause a long video in Audio Only mode on iOS, synchronize, then re
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-029
 TITLE: Reconcile offline playback without a second source of truth
-STATEMENT: HELM may use a disposable projection of REC state and pending offline updates for synchronization only. It shall reconcile pending viewing, progress, replay and completion through REC on reconnection without treating stale progress as newer intent, resurrecting cleared history or persisting ineligible resume positions. Read-only clients shall not queue writes.
-VERIFICATION: Play offline, reconnect and verify REC and a fresh client converge. Race delayed updates with a later deliberate rewind, replay, completion and history clear on another client. Repeat delivery and verify no regression or duplicate history. Check read-only operation counters.
+STATEMENT: HELM may use a disposable projection of REC state and pending offline updates for synchronization only. It shall reconcile pending viewing, progress, replay and completion through REC on reconnection without treating stale progress as newer intent, resurrecting cleared history or persisting ineligible resume positions. Transient network loss shall not demote a client. Explicit revocation shall prevent new shared operations and stop dispatch under the rejected credential.
+VERIFICATION: Play offline, reconnect and verify REC and a fresh client converge. Race delayed updates with a later deliberate rewind, replay, completion and history clear on another client. Repeat delivery and verify no regression or duplicate history. Revoke the credential and verify no further shared operations reach REC.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-030
