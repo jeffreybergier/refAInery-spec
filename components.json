@@ -105,6 +105,7 @@
       "tests/podcast-rpc.mjs",
       "tests/service.test.mjs",
       "tests/media-acquisition.test.mjs",
+      "tests/media-artwork.test.mjs",
       "tests/media-library.test.mjs",
       "tests/media-service.test.mjs",
       "tests/viewing-history.test.mjs",

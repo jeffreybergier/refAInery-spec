@@ -93,7 +93,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-REC-006
 TITLE: Component check: Keep available descriptive metadata
-STATEMENT: Normalize fixtures with full metadata, date-only publication, unknown durations and bad artwork; assert exact typed values, nulls and retained playable entries.
+STATEMENT: Normalize fixtures with full metadata, date-only publication, unknown durations and bad artwork; assert exact typed values, nulls and retained playable entries. With an isolated cache, fake provider and controlled clock, verify legacy cache adoption, cache-only reads, publication only of current validated images in new snapshots, retry after 5/10/15 minutes, permanent exhaustion across restart and refresh, independent replacement identities and deferral without budget loss during provider or network failures.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-REC-006

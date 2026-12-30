@@ -50,7 +50,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-REC-006
 TITLE: Keep available descriptive metadata
-STATEMENT: REC shall normalize available video metadata into the V1 video row with typed, nullable optional fields; accept sparse videos and publish only scoped artwork IDs for validated raster artwork.
+STATEMENT: REC shall normalize available video metadata into the V1 video row with typed, nullable optional fields and accept sparse videos. REC shall fetch eligible YouTube artwork in the background independently of clients. Publish a scoped ID in a new catalog snapshot only after caching validated raster bytes for the current candidate. Reconcile existing cache entries before serving clients. Artwork reads shall not fetch upstream. For missing (404/410) or invalid image responses, retry after successive waits of 5, 10 and 15 minutes; permanently retire the same artwork identity after the fourth image failure. Persist the budget and deadlines across restarts and refreshes. Defer ambiguous, transport, provider and local failures without spending that budget; respect provider blocks and retry deadlines.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-006
