@@ -56,8 +56,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-REC-004
-TITLE: Component check: Refresh metadata every four hours and on request
-STATEMENT: Advance a fake clock over two scheduled ticks and a manual request; change RSS interval and assert playlist diffs, no timer drift and zero media requests.
+TITLE: Component check: Refresh metadata autonomously every four hours
+STATEMENT: Advance a fake clock over two scheduled ticks and a restart with an obsolete client request; change RSS interval and assert playlist diffs, no timer drift and zero media requests.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-REC-004
@@ -65,8 +65,8 @@ RELATIONS:
 
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-REC-004
-TITLE: Acceptance: Refresh metadata every four hours and on request
-STATEMENT: With a controlled clock and no HELM connected, check scheduled refreshes at four and eight hours, not hourly. Change RSS frequency, request an intervening manual refresh and compare the resulting catalog with the provider. Count zero media acquisitions. Issue the manual request through NOC and check both catalog and job counters.
+TITLE: Acceptance: Refresh metadata autonomously every four hours
+STATEMENT: With a controlled clock and no HELM connected, check scheduled refreshes at four and eight hours, not hourly. Change RSS frequency, reject an intervening client refresh through NOC and compare the next scheduled catalog with the provider. Count zero extra checks or media acquisitions.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-004
@@ -417,7 +417,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-REC-024
 TITLE: Component check: Recover from rejected credentials
-STATEMENT: Reject credentials, exercise scheduled/manual/download attempts before and after restart, then replace the jar. Count zero gated provider calls and prove replacement does not bypass a later throttle.
+STATEMENT: Reject credentials, exercise scheduled and download attempts before and after restart, then replace the jar. Count zero gated provider calls and prove replacement does not bypass a later throttle.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-REC-024
@@ -426,7 +426,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-REC-024
 TITLE: Acceptance: Recover from rejected credentials
-STATEMENT: Remove, expire and reject a synthetic credential. Check status and retained data. Verify zero further authenticated requests with the same credentials across retries, manual refresh, restart and the next scheduled sync. Replace the credential and verify manual refresh succeeds once any provider throttle expires. Read status through HELM and verify actionable reason without secret material or deleted copies.
+STATEMENT: Remove, expire and reject a synthetic credential. Check status and retained data. Verify zero further authenticated requests with the same credentials across retries, restart and the next scheduled sync. Replace the credential and verify automatic recovery succeeds once any provider throttle expires. Read status through HELM and verify actionable reason without secret material or deleted copies.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-024
@@ -489,7 +489,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-REC-028
 TITLE: Component check: Back off after YouTube synchronization failures
-STATEMENT: With fake time and two-minute failures assert eligibility at 12:00, 12:05, 12:15, 12:30 then 16:00; verify a late poll at 12:06 does not shift the 12:15 deadline; restart and interleave manual calls, success and a later Retry-After. Count actual calls and verify throttle blocks new acquisition and status projects next eligibility.
+STATEMENT: With fake time and two-minute failures assert eligibility at 12:00, 12:05, 12:15, 12:30 then 16:00; verify a late poll at 12:06 does not shift the 12:15 deadline; restart and interleave status reads, success and a later Retry-After. Count actual calls and verify throttle blocks new acquisition and status projects next eligibility.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-REC-028
@@ -498,7 +498,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-REC-028
 TITLE: Acceptance: Back off after YouTube synchronization failures
-STATEMENT: With a controlled clock and transient failures taking two minutes each starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, request refresh from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media. Read the failure and next eligible time through NOC while using RSS and a retained REC file.
+STATEMENT: With a controlled clock and transient failures taking two minutes each starting at 12:00, observe refresh attempts only at 12:00, 12:05, 12:15 and 12:30, then at 16:00. Fail a later playlist page, reject refresh requests from two clients, restart REC during backoff and repeat after exhaustion; inspect actual provider traffic for hidden retries. Verify success at 12:15 cancels the 12:30 retry. Inject a provider wait extending past 16:00 and check no early retry or acquisition. Verify HELM status and continued access to the last catalog, RSS and completed media. Read the failure and next eligible time through NOC while using RSS and a retained REC file.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-REC-028

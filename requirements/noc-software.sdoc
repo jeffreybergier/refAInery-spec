@@ -200,7 +200,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-030
 TITLE: Expose the active configuration projection to authenticated clients
-STATEMENT: NOC shall serve the read-only configuration projection and its existing catalog refresh operation through the client API under the applicable listener's credential and request-integrity rules. It shall not expose a configuration editing operation through this interface. HELM owns how this projection and the re-probe action are presented.
+STATEMENT: NOC shall serve the read-only configuration projection without a cache bypass through the client API under the applicable listener's credential and request-integrity rules. It shall not expose a configuration editing operation through this interface. NOC shall reject forced probes and provider refresh commands before module dispatch.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-044

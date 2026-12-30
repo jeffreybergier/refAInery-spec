@@ -987,7 +987,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-084
 TITLE: Report the active configuration with grants and no secrets
-STATEMENT: With a fixture Pi host that answers the catalog probe and a temporary configuration root holding four agents, read the configuration through the module operation and assert the reported root agent and tool catalog version, the Pi version together with the catalog's probe time, each agent's identifier, root eligibility, model as a provider-qualified label or null, effective tool list, allowed subagents and skill grant reported as null when unbounded, the probed tools with the identifiers of the agents granting each one including a tool no agent is granted, and the probed skills with their granting agents. Assert a refresh request re-probes Pi and answers the same agent set, that an empty refresh flag is still treated as a refresh, and that a Pi host which cannot answer the probe reports the catalog and tool set as absent rather than invented while still answering with the configured agents and the skills found in the Pi profile.
+STATEMENT: With a fixture Pi host that answers the catalog probe and a temporary configuration root holding four agents, read the configuration through the module operation and assert the reported root agent and tool catalog version, the Pi version together with the catalog's probe time, each agent's identifier, root eligibility, model as a provider-qualified label or null, effective tool list, allowed subagents and skill grant reported as null when unbounded, the probed tools with the identifiers of the agents granting each one including a tool no agent is granted, and the probed skills with their granting agents. Assert refresh flags, including an empty one, are rejected without re-probing Pi, and that a Pi host which cannot answer the probe reports the catalog and tool set as absent rather than invented while still answering with the configured agents and the skills found in the Pi profile.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-105
@@ -1053,7 +1053,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-091
 TITLE: Reuse one catalog probe per window and keep the last good report
-STATEMENT: Using a counting probe function, assert a fresh probe is reused within the cache window without another call, an explicit refresh starts one, concurrent refresh requests share a single probe and receive the same replacement catalog, and a probe that fails leaves the previously successful catalog in service without caching the failure, so a later successful probe replaces it and is itself cached.
+STATEMENT: Using a counting probe function, assert a fresh probe is reused within the cache window without another call, a client cannot force a new probe, concurrent reads after expiry share a single probe and receive the same replacement catalog, and a probe that fails leaves the previously successful catalog in service without caching the failure, so a later successful probe replaces it and is itself cached.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-119

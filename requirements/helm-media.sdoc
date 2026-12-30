@@ -26,9 +26,9 @@ VERIFICATION: Visit each destination on both targets, read an RSS article, retur
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-002
-TITLE: Browse and refresh YouTube playlists
-STATEMENT: YouTube shall list Watch Later, Liked Videos and other synchronized playlists directly, showing available titles, artwork, entry and download counts and refresh status. HELM shall offer manual refresh and show ordered contents, distinguishing empty lists from incomplete or failed refreshes.
-VERIFICATION: Compare both clients with a fixture containing empty, repeated and unavailable entries. Request refresh, fail a continuation and check the retained collection and status.
+TITLE: Browse automatically synchronized YouTube playlists
+STATEMENT: YouTube shall list Watch Later, Liked Videos and other synchronized playlists directly, showing available titles, artwork, entry and download counts and refresh status. HELM shall replicate REC's published catalog automatically and show ordered contents, distinguishing empty lists from incomplete or failed refreshes.
+VERIFICATION: Compare both clients with a fixture containing empty, repeated and unavailable entries. During scheduled collection, fail a continuation and check the retained collection and status.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-003

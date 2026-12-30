@@ -74,8 +74,8 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-MEDIA-HELM-002
-TITLE: Component check: Browse and refresh YouTube playlists
-STATEMENT: Use empty, repeated, missing-artwork and stale lists with a failed next provider page. Assert old data and status, order/counts, one POST and no download requests.
+TITLE: Component check: Browse automatically synchronized YouTube playlists
+STATEMENT: Use empty, repeated, missing-artwork and stale lists with a failed next provider page. Assert old data and status, order/counts, no refresh POST even with an old queued request and no download requests.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-MEDIA-HELM-002
@@ -83,8 +83,8 @@ RELATIONS:
 
 [SYSTEM_TEST]
 UID: RF-SYST-MEDIA-HELM-002
-TITLE: Acceptance: Browse and refresh YouTube playlists
-STATEMENT: Compare both clients with a fixture containing empty, repeated and unavailable entries. Request refresh, fail a continuation and check the retained collection and status. Verify retained order, two special collections and no misleading empty display after failed refresh.
+TITLE: Acceptance: Browse automatically synchronized YouTube playlists
+STATEMENT: Compare both clients with a fixture containing empty, repeated and unavailable entries. During scheduled collection, fail a continuation and check the retained collection and status. Verify retained order, two special collections and no misleading empty display after failed refresh.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-002

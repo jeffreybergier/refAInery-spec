@@ -40,8 +40,8 @@ RELATIONS:
 
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-002
-TITLE: Browse and refresh YouTube playlists
-STATEMENT: HELM shall render confirmed playlist kind, title, ordered occurrences, entry and REC-download counts, artwork or fallback, and distinguish empty, refreshing, stale and unconfirmed results. Manual refresh shall send exactly the rec-control refresh action and show failure and next eligibility from status.
+TITLE: Browse automatically synchronized YouTube playlists
+STATEMENT: HELM shall render confirmed playlist kind, title, ordered occurrences, entry and REC-download counts, artwork or fallback, and distinguish empty, refreshing, stale and unconfirmed results. HELM shall show failure and next eligibility from published status without sending a refresh command. It shall retire queued legacy refreshes without replay or renumbering persisted actions.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-002
