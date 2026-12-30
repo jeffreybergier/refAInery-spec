@@ -54,7 +54,7 @@ VERIFICATION: Review and queue a new message and reply against a disposable acco
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MAIL-001
 TITLE: Run the configured Himalaya CLI from MESS
-STATEMENT: MESS shall take absolute executable and configuration paths from machine-local configuration, use structured CLI output and explicit account and native mailbox identifiers, prefer pimdir when present, and expose no filesystem path or credentials to NOC. It shall not open the mail database or run sync. Thread membership shall come from the pimdir thread command, not subject matching. HTML shall not execute.
+STATEMENT: MESS shall take absolute executable and configuration paths from machine-local configuration, use structured CLI output and explicit account and native mailbox identifiers, prefer pimdir when present, and expose no filesystem path or credentials to NOC. An explicit machine-local mapping may retain a published account ID across a Himalaya rename. MESS shall expose the new name for display, use it for CLI selection, and reject ambiguous or reassigned IDs. It shall not open the mail database or run sync. Thread membership shall come from the pimdir thread command, not subject matching. HTML shall not execute.
 VERIFICATION: Exercise discovery, paging, exact reads and CLI thread lookup; test backend errors and inspect output for omitted paths and HTML.
 RELATIONS:
 - TYPE: Parent
