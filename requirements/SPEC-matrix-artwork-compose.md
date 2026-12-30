@@ -1,19 +1,19 @@
 # Spec delta: Matrix artwork compose
 
-Status: implemented, including the client picker's asset previews and gated import. Verified with send fixtures and live catalog discovery; live import and LINE delivery still await a user-selected pack and conversation.
+Status: automatic provisioning and background sync are implemented. Isolated fixtures verify bridge recovery, authorized account-scoped reads, and iOS and web prefetch from Home with offline picker access. The existing explicit rich-send path is fixture-tested; no live message is required to verify pack sync.
 Capability: `matrix-artwork-compose` in [the capability map](mess-matrix-artwork-capability-map.md).
 
 ## Objective and current behavior
 
-Add a picker and explicit rich sends to the plain-text-only increment described in `mess-matrix-send.sdoc`. Reuse the LINE bridge’s owned-pack import and asset mapping rather than implementing a second LINE catalog.
+Make the entire owned LINE sticker and emoji library available in the existing picker on iOS and web, without importing packs one at a time. Reuse the LINE bridge’s owned-pack inventory, import, and asset mapping rather than implementing a second LINE catalog. Automatic provisioning does not change the explicit rich-send flow.
 
 ## Success criteria
 
-- Discover and import an owned sticker pack and an owned emoji pack for the configured LINE login through the bridge. Imported packs stay in the configured user’s private Matrix scope and can populate the picker from Matrix pack state. List/import failures are visible and do not disable plain text.
+- MESS automatically discovers and imports all already-owned and newly acquired sticker and emoji packs for the configured LINE login, independently of any HELM session (`RF-SW-MESS-020`). Work is resumable, with bounded concurrency, backoff, and reconciliation after an uncertain bridge result. One pack failure must not prevent other packs from importing. Imported packs stay in the configured user’s private Matrix scope.
 - From an eligible joined room, choose a standalone sticker or insert custom emoji at the cursor in a text draft. An explicit Send emits one `m.sticker` or one formatted `m.room.message` with a plain-text fallback, respectively. Preserve text order, Unicode, exact room targeting and existing send authorization and retry behavior. A pack selection must resolve to a known authorized pack asset server-side.
 - Where the bridge recognizes the imported asset, LINE receives a native sticker or inline sticon. Unsupported rooms or an unresolvable selection get an explicit error in MESS; MESS does not silently choose a different send type.
-- The client picker lists the room's pack catalog and assets from committed state, previews pack-asset media through the client's bounded worker media pipeline — prefetching only visible rows and caching previews separately from conversation artwork — and marks packs not yet provisioned for the user with a gated import action through the authorized NOC route. Import outcomes (imported, not permitted, unknown) are surfaced and never disable plain-text sending. The MESS parity campaign shipped and fixture-verified this client slice under RF-SW-HELM-013.
-- Verify pack scope, send permissions, payload shape, and dispatch with fixtures via `scripts/test-all.mjs`. Verify one sticker and one mixed text/sticon round trip in a user-chosen LINE chat; never send test messages to a live contact automatically.
+- Both HELM clients sync authorized pack manifests and artwork through the bounded worker pipeline while connected, even with Home open (`RF-SW-HELM-013`). The picker reads committed state; an already synced pack works offline. Preserve the separation between pack and conversation artwork caches. Pending, retrying, or unavailable packs are not ready to use, and pack failures do not disable plain text.
+- Test private provisioning, inventory changes, interruption and restart, duplicate prevention, NOC authorization, and explicit send payloads with isolated fixtures: from the umbrella checkout, run `MEDIA_FIXTURE_REC="$PWD/refAInery-rec" scripts/test-all.mjs --with-spec` and `make -C refAInery-helm -j4 test analyze`. Verify background sync and offline picker access on both iOS and web with an isolated NOC fixture (`RF-SWT-HELM-005`). Do not send test messages to live contacts automatically.
 
 ## Boundaries
 
