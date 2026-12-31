@@ -193,6 +193,7 @@
       "source/tests/system/bunk-session.mjs",
       "source/tests/system/bunk.test.mjs",
       "source/tests/system/document.test.mjs",
+      "source/tests/system/floor-operator.test.mjs",
       "source/tests/system/scenarios.mjs",
       "source/tests/system/scroll.test.mjs",
       "source/tests/system/smoke.test.mjs"
