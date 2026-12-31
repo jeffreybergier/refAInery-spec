@@ -1758,6 +1758,57 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-201
+TITLE: Determine the newest activity across the whole retention unit
+STATEMENT: For ordinary sessions use the native transcript's last modification time, including direct Pi writes on any branch. For managed goals use the latest of submission, last workflow activity or status change and every bound agent transcript's modification time. Include blocked and other terminal goals, even those without a transcript. Never treat a managed child as an independent deletion candidate. Reads, read receipts, index rebuilds, synchronization and retention metadata changes are not activity. Do not mark or purge queued, starting, running or recovering work or sessions in active use, including follow-ups.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-093
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-202
+TITLE: Apply one retention transition per unit per evaluation
+STATEMENT: Persist one nullable timestamp expiringSince per unit outside the disposable index. Initialize it to NULL for both existing and new history. First clear it to NULL and stop if the unit is protected or activity is strictly newer than the mark, even if that activity is itself over 20 days old. For an eligible unit with NULL, set it to now only if inactivity is at least 20 days, then stop. Otherwise preserve the original mark and purge only if now is at least expiringSince plus 10 days and newest activity is at or before expiringSince. A day is 24 elapsed hours. Do not accumulate uptime, reset marks on restart or count days before observation toward the warning.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-093
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-203
+TITLE: Publish warning and protection changes without modifying Pi history
+STATEMENT: Persist Keep Forever for the unit independently of expiringSince. Enabling it shall clear expiringSince; disabling it shall leave NULL until a fresh evaluation. Publish the same expiringSince, protection and earliest deletion date (mark plus 10 days, absent when unmarked) in list and detail for all members. Notify NOC of changes even when no transcript changed. Do not rewrite Pi files, change unread state or replace the workflow outcome to communicate retention.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-093
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-204
+TITLE: Recheck the deletion decision against current native and coordinator state
+STATEMENT: Immediately before destructive work, verify the mark, elapsed time, protection, inactivity and complete unit membership against current coordinator state and native files, not cached rows alone. Serialize deletion with FLOOR replies, follow-ups and protection changes. A newer write shall cancel expiration. Defer on active use, unknown activity, ambiguous bindings, changed file identity or incomplete inspection. Delete only verified session files within the configured Pi session root (normally ~/.pi/agent/sessions). Never follow symlinks, remove project directories or touch unrelated Pi data or offline archives.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-205
+TITLE: Complete a recoverable purge of the whole unit
+STATEMENT: Remove all member transcripts, index entries, read and retention state, cached detail and statistics, and the managed request, run, checkpoints and saved content. Release their storage for reuse. Retain only content-free retry evidence needed to prevent duplicate execution. A failed or interrupted purge shall not report success or expose orphaned children as ordinary sessions. Resume safely across restarts, tolerating already removed members without deleting replacements or newly active history. Completed removal shall survive a full index rebuild and retries of prior commands.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-004
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-198
 TITLE: Project each managed row's latest answer and recorded timing in the existing parse
 STATEMENT: For each managed session, the session index shall project, inside the same single transcript parse that already produces the row summary, the latest answer the session's own agent saved on the selected branch — walking the entry graph back from the latest entry and falling back to file order for a legacy linear transcript — clipped to a bounded plain-text excerpt, and only the first and last recorded activity timestamps in its timing digest. Untimed records shall not affect those bounds. The projection shall not store chart buckets or activity counts, which remain available separately in detail analytics. It shall add no file read, SQL query or endpoint: an unchanged transcript keeps its cached projection, and the first scan of the new cache shall rebuild from Pi history rather than serve summaries in the older format. An unmanaged session shall carry neither field, and the detail summary shall stay byte-identical to its list row.

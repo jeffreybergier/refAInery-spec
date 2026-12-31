@@ -162,14 +162,34 @@ that the requirements have been verified.
 
 [`requirements/floor-verification.sdoc`](requirements/floor-verification.sdoc)
 contains the formal `Verifies` links for selected software and system
-requirements. Each declared test has a `Test` marker beside its executable
-assertions in FLOOR. Remaining evidence notes may still be partial or lack a
-formal test record.
+requirements. Implemented tests have a `Test` marker beside their executable assertions in
+FLOOR. Planned cases describe acceptance criteria, not passing results.
+Remaining evidence notes may still be partial or lack a formal test record.
 
 Use temporary state, synthetic Pi transcripts, and a loopback model fixture to
 run the scenarios. The draft does not specify latency, throughput, or uptime
 objectives: those need an agreed workload and measurable targets. The capacity
 ceilings and timeout semantics already enforced by FLOOR are included.
+
+### FLOOR history retention (proposed)
+
+`RF-SYS-093`–`094` and `RF-SYS-HELM-006` define a 20-day inactivity
+threshold followed by a 10-day warning. The warning starts when FLOOR
+**observes** inactivity, not when the history first qualified. A shutdown
+counts toward an existing warning but cannot create one. A newer Pi write
+clears the mark before any deletion decision, even after a long shutdown.
+
+| Capability | StrictDoc refinements | Depends on |
+| --- | --- | --- |
+| `history-retention` | [FLOOR 201–202](requirements/floor-software.sdoc): activity and nullable `expiringSince` | — |
+| `history-expiration` | [FLOOR 203](requirements/floor-software.sdoc), [NOC 031](requirements/noc-software.sdoc), [HELM 025](requirements/helm-software.sdoc): warnings and Keep Forever | `history-retention` |
+| `history-purge` | [FLOOR 204–205](requirements/floor-software.sdoc): safe removal of the entire unit | `history-retention` |
+| `history-replication` | [NOC 031](requirements/noc-software.sdoc), [HELM 026](requirements/helm-software.sdoc): live and offline reconciliation | `history-purge` |
+| `history-reclamation` | FLOOR 205 and HELM 026: release storage for reuse | `history-purge`, `history-replication` |
+
+The [FLOOR](requirements/floor-verification.sdoc), [NOC](requirements/noc-verification.sdoc)
+and [HELM](requirements/helm-verification.sdoc) retention cases are planned.
+Use only temporary state and synthetic transcripts. No live history is a test fixture.
 
 ## Viewer-only traceability pilot
 

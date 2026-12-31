@@ -210,6 +210,27 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-025
+TITLE: Display the authoritative retention state on both HELM platforms
+STATEMENT: Shared HELM shall apply FLOOR's retention fields from NOC even when the transcript revision is unchanged. Display the supplied deletion date in local time, not a deadline calculated from list order or last read. Send explicit protection changes to FLOOR through NOC; do not claim success before confirmation. A client's clock, including while offline, shall never cause local expiration or deletion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-006
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-026
+TITLE: Remove purged FLOOR history from each durable replica
+STATEMENT: Apply authoritative removals and reconciliation against a complete replacement snapshot with the corresponding sync cursor. Purge affected session and goal rows, transcripts, rendered documents, previews, statistics, live and reading state, cached command history and pending history fetches. Release storage for reuse. Invalidate open views and prevent late responses, deep links or queued commands from restoring deleted content. Do not send pending work to a deleted target or redirect it to another session. Preserve unrelated data and never treat unavailability, a partial snapshot or a filtered list as a deletion.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-011
 TITLE: Present MESS reply targets from committed state
 STATEMENT: HELM shall mark MESS detail entries that reply to another message and, when a marked entry is activated, reveal the quoted root message in an overlay resolved from committed state alone — one index-local lookup by the exact message identity within the selected conversation. HELM shall not fetch the quoted root from the network to present it and shall not substitute any other message for it. When the quoted root is not present in the local projection, HELM shall report the original message as unavailable rather than leaving the activation unanswered. A redacted root shall present as redacted.

@@ -207,6 +207,21 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-031
+TITLE: Relay FLOOR retention changes and authoritative removals
+STATEMENT: NOC shall relay FLOOR's warning, deletion date and protection state in session snapshots, changes and detail, including metadata-only updates. Route explicit Keep Forever changes to FLOOR with normal authorization, request integrity and durable acknowledgement. Propagate every removed session key and any affected request removal. A client resuming after purge shall not receive deleted content from replay; require a fresh snapshot if necessary. Never infer deletion from a failed or incomplete FLOOR response. NOC shall not calculate expiration or initiate deletion on its own clock.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-051
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-093
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-028
 TITLE: Expose session-ending outcomes independently of transcript tier
 STATEMENT: The session projection shall expose the selected branch’s terminal outcome and available reason independently of tier, pagination and empty transcript deltas. Distinguish cancellation, interruption, failure and response stops. Never assign a parent outcome to a child or historical branch, or promote a superseded failure or recoverable diagnostic.

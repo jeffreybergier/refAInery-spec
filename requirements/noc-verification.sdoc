@@ -501,6 +501,15 @@ RELATIONS:
   ROLE: Verifies
 
 [SOFTWARE_TEST]
+UID: RF-SWT-NOC-035
+TITLE: Carry retention updates and removals across cursor gaps
+STATEMENT: Planned. With two independent cursors, mark and clear a fixture without appending to it. Compare snapshot, detail and incremental warnings. Reject an unauthorized protection command and withhold success until FLOOR acknowledges an authorized one. Disconnect one client before a goal update and purge. Verify live removal of every member and reconnect from before the update and from an expired cursor. Neither replay nor reset may return the deleted previews. Simulate FLOOR loss and assert no false removals.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-031
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
 UID: RF-SWT-NOC-034
 TITLE: Surface terminal outcomes without widening the transcript tier
 STATEMENT: In tests/noc-connection.test.mjs, serve an active managed run with a tool failure followed by a response stop. Check that neither appears as a terminal notice while the run is active, the confirmed failure carries the saved reason at tier 1 and tier 2 even on an empty transcript delta, a child does not inherit the parent outcome, and cancellation and unavailable reasons remain distinct. Assert a recovered failure is visible in Activity but not promoted, and a pinned or current ordinary branch ending at the failure carries the response stop.

@@ -1984,6 +1984,51 @@ RELATIONS:
   ROLE: Verifies
 
 [SYSTEM_TEST]
+UID: RF-SYST-047
+TITLE: Restart after two months without deleting unmarked or changed history
+STATEMENT: Planned. Use isolated FLOOR state, a temporary Pi root, synthetic transcripts and a controlled clock. Stop FLOOR for 60 days with one unmarked session, two marked sessions, a protected goal and a marked blocked goal. During downtime append directly to one marked session and a child of the blocked goal, both more than 20 days before restart. On the first evaluation assert the previously unmarked session is marked at restart, the unchanged marked session is gone, both changed units have NULL and the protected goal is intact. On the next evaluation any new warning must start then. With no client connected, advance 10 days and check eligible native files and coordinator history disappear and remain absent after rebuilding the index.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-093
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-185
+TITLE: Exercise both wall-time thresholds and priority of renewed activity
+STATEMENT: Planned. Start with NULL on installation over old history. Check just below and exactly at 20 days, repeat the scan and restart without moving the mark. Check just below and exactly at 10 days from marking, including a late initial scan and a clock crossing a daylight-saving change. At deletion time compare activity equal to the mark with activity one timestamp tick newer. Only the latter clears the mark. An overdue mark invalidated by old intervening activity must clear without remarking in that evaluation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-202
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-186
+TITLE: Distinguish work on a goal from viewing its history
+STATEMENT: Planned. Vary the newest timestamp across a root, grandchild, terminal workflow transition and a goal without transcripts. Check that direct Pi writes, follow-ups and accepted managed replies clear the unit's warning while viewing, receipts, sync and rebuilding the index do not. Assert shared list and detail changes on marking, protecting and removing protection without rewriting any transcript or changing read state. Hold queued, starting, running, recovering and follow-up fixtures past both deadlines and assert none are purged.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-201
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-203
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-187
+TITLE: Revalidate native files and recover an interrupted goal purge
+STATEMENT: Planned. Between selection and removal inject a Pi append, accepted reply, protection change, duplicate binding, unreadable file, replacement and symlink substitution in separate temporary fixtures. Check that no unsafe deletion occurs. Interrupt an eligible multilevel purge after the first removal, restart and retry. Check no detached child appears, all targeted files and saved content are gone, freed space is reusable and unrelated sentinels survive. Repeat the original submission and verify no new work runs.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-204
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-205
+  ROLE: Verifies
+
+[SYSTEM_TEST]
 UID: RF-SYST-046
 TITLE: Verify two independent Gufo workers and a grounded root answer in HELM
 STATEMENT: Only with explicit live authorization and idle local Gufo, submit the acceptance goal in scripts/gufo-goal.mjs through NOC as gufo. Require two distinct gufo-agent Pi sessions, one returning ALPHA 703 for 37 times 19, one BETA 943 for 41 times 23. Neither may call tools. Require the parent to receive each real answer once before its single status-only complete call, then provide ALPHA, BETA and TOTAL 1646 in a separate final answer. Verify unbound intake, Gufo provenance, stored completion and the visible goal. A correct sum alone is insufficient. Retain the request ID for read-only re-verification. Do not automatically cancel or resubmit on observer timeout.

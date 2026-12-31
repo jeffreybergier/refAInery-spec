@@ -73,6 +73,14 @@ VERIFICATION: Compare totals and coverage with known saved events including over
 EVIDENCE: Planned. RF-SYST-HELM-009 includes modal navigation and inspection, not a claim of verified parity.
 
 [SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-006
+TITLE: Show expiring FLOOR history and let the operator keep it
+CATEGORY: Functional (history retention)
+STATEMENT: On iOS and WASM, HELM shall label marked Pi sessions and managed goals Expiring in the list and detail and show the scheduled permanent deletion date. Keep the conversation readable and its outcome visible. Offer Keep Forever and removal of that protection for an ordinary session or the entire managed goal, never just one agent. Show the state confirmed by FLOOR. A cleared mark shall remove the warning everywhere the unit appears.
+VERIFICATION: Mark and clear an ordinary session and a multilevel goal without changing the selected branch. Check the list, detail, lead and child views on both platforms. Enable protection on one client, verify it on the other, then remove it and check that the prior deadline does not return.
+EVIDENCE: Planned. RF-SYST-HELM-010 covers both clients.
+
+[SYSTEM_REQUIREMENT]
 UID: RF-SYS-041
 TITLE: Keep the session viewer usable on a narrow viewport
 CATEGORY: Non-functional (usability)

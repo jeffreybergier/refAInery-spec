@@ -319,3 +319,19 @@ CATEGORY: Non-functional (availability)
 STATEMENT: FLOOR shall start and serve coordinator status, request history and configured roots without requiring live model providers. It shall still reject invalid local configuration. Before accepting a goal it shall resolve only the providers required by the selected root and its reachable agents. A discovery outage shall reject affected submissions before durable intake, not block unrelated work, and require no restart after recovery. Already accepted work shall remain recoverable under its existing identity, bindings, cancellation and time limits during an outage.
 VERIFICATION: Boot with automatic Gufo discovery unavailable, inspect status and roots, attempt dependent and independent submissions, restore the endpoint and retry without restarting. Restart with pending work and verify that discovery failure does not consume or fail it.
 EVIDENCE: RF-SYST-045 covers startup and intake through NOC. RF-SWT-FLOOR-183 covers provider isolation and deferred discovery; RF-SWT-FLOOR-152 covers local skill validation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-093
+TITLE: Warn before expiring inactive Pi sessions and managed goals
+CATEGORY: Functional (history retention)
+STATEMENT: FLOOR shall evaluate history at startup and periodically without requiring a connected client. Treat each ordinary Pi session independently and each managed goal with all its agent sessions as one unit. After at least 20 days without activity, mark an unprotected, inactive unit Expiring by setting its previously NULL expiringSince to the observation time, never a backdated deadline. Newer activity through Pi, FLOOR or HELM shall clear the mark for the entire unit. Keep Forever shall clear the mark and exempt the unit until protection is removed. Reading or synchronizing history shall not extend its life.
+VERIFICATION: With a controlled clock, observe an ordinary session and a blocked multilevel goal just before and at day 20. Resume the former directly in Pi and reply to a child of the latter through HELM. Verify both marks clear, including the lead and siblings. Protect and unprotect an old goal and verify no old mark is restored.
+EVIDENCE: Planned. RF-SYST-047 specifies the restart and activity cases.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-094
+TITLE: Permanently remove history only after ten days from the recorded warning
+CATEGORY: Functional (history retention)
+STATEMENT: FLOOR shall automatically purge an eligible unit only when expiringSince is non-NULL, at least 10 days have elapsed since that mark and no activity is newer than the mark. Both intervals use elapsed wall time, including downtime. Never purge active work. Remove the native Pi transcripts and the corresponding FLOOR history, not just their list entries. All HELM replicas shall remove that history through NOC on their next successful synchronization. Expiration shall not affect unrelated history or recreate a goal on retry.
+VERIFICATION: Restart after 60 days with unmarked, previously marked, reactivated and protected fixtures. Only the unchanged, unprotected, already due unit may be purged. Rebuild the index, retry an old submission and reconnect an offline replica. Check native files, coordinator state and client stores, not just visibility.
+EVIDENCE: Planned. RF-SYST-047 and RF-SYST-HELM-010 cover authoritative removal and replica convergence.

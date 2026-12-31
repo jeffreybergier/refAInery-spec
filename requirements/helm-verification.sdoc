@@ -288,6 +288,30 @@ RELATIONS:
   VALUE: RF-SW-HELM-019
   ROLE: Verifies
 
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-010
+TITLE: Warn, protect and remove the same history on iOS and WASM
+STATEMENT: Planned. Connect isolated iOS and WASM clients to NOC and FLOOR with synthetic Pi history. Check Expiring, deletion dates and unchanged outcomes in both lists and details. Protect a goal from a child view and verify all members on both clients. Unprotect it, verify a fresh warning and clear it via a managed reply. Take one client offline. Purge a due goal and ordinary session while the other is reading them. Verify removal on the connected client's next sync and on the offline client's first successful replacement sync after cursor expiry. Reopen both stores and confirm no transcript, search result, link or statistics view recovers the deleted history.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-006
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-094
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-015
+TITLE: Reconcile warnings and purge replica data with the cursor
+STATEMENT: Planned. Apply metadata-only changes, an unacknowledged protection request and an offline clock advance. Verify no false protection or local deletion. Seed two units with documents, statistics, cached commands and history jobs. Exercise a removal and a full reset separately, interrupt the commit, then retry and deliver a late page. Inspect durable rows and the cursor together. Only the removed unit's replicated history should disappear. Verify a partial snapshot preserves both units and no pending command is sent to a deleted destination.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-025
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-026
+  ROLE: Verifies
+
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-008
 TITLE: Report global synchronization health
