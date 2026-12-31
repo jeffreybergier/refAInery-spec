@@ -1,5 +1,5 @@
 [DOCUMENT]
-TITLE: MESS Matrix — owned LINE artwork provisioning
+TITLE: MESS Matrix — owned LINE artwork provisioning and delivery
 
 [GRAMMAR]
 ELEMENTS:
@@ -28,6 +28,16 @@ UID: RF-SW-MESS-020
 TITLE: Automatically provision owned LINE sticker and emoji packs
 STATEMENT: When LINE pack integration is configured and the account identity is verified, MESS shall automatically discover and import all sticker and emoji packs confirmed owned by that LINE account, including the existing library and packs discovered on subsequent inventory refreshes. Provisioning shall run on startup and periodically in the background without a connected client, open conversation, or user import action. Use the configured bridge's authenticated provisioning interface and only expose assets validated in an invite-only Matrix Space joined by the verified identity and configured bridge bot. Keep credentials and pack state private and account-scoped. Persist import progress across restarts, bound concurrency, retry transient failures with backoff, and reconcile uncertain outcomes without duplicating provisioned packs. Inventory failure shall not erase already authorized cached packs. Expose progress and unavailable results to authorized clients without blocking conversation sync or plain-text sending. Provisioning shall not purchase packs, send chat messages, post read receipts, or share artwork publicly.
 VERIFICATION: With no HELM client connected, seed an authorized account with owned sticker and emoji packs and a separate account or unowned pack. Verify only the configured account's owned packs are provisioned into its private scope. Add each pack type after startup, fail an inventory refresh, and restart during import with one transient and one ambiguous failure. Verify eventual provisioning without duplicate imports, isolation of other packs, nonblocking conversation and text behavior, and absence of purchases, chat sends, and receipts. Verify only authorized NOC readers can obtain ready assets and non-ready packs are not reported as ready.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-021
+TITLE: Deliver owned artwork using the destination's authorized format
+STATEMENT: For a verified LINE pack account, MESS shall expose the same private catalog to writable unencrypted Matrix chats. Advertise line mode for verified LINE rooms and image mode for other eligible chats, including Messages bridges. Reject unverified LINE lookalikes. In line mode send a standalone sticker as m.sticker or custom emoji at UTF-16 positions in formatted text. In image mode require one sticker or emoji, empty text and no offset. Send one m.image message referencing the original resolved Matrix media, without uploading or transcoding it. Resolve only authorized pack and asset IDs. Recheck room eligibility, mode and account scope after resolution, and preserve outbox operation identity.
+VERIFICATION: Use isolated Matrix fixtures with a trusted LINE bot, a lookalike and an iMessage bridge. Verify shared scope, native sticker and inline markup, both standalone image selections, exact room and media URL, rejection of inline image-mode requests and no duplicate dispatch on operation replay.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-061

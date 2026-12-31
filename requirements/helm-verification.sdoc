@@ -129,7 +129,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-005
 TITLE: Sync owned LINE artwork and preserve durable send intent
-STATEMENT: On iOS and web, start with an empty client cache and stay outside MESS while the worker syncs a provisioned sticker pack and emoji pack through authorized NOC reads. Add new packs while the client is running and verify both types arrive without opening the picker or taking an import action. Disconnect and open the picker; verify the synced assets are available without a fresh media fetch. Confirm a pending or failed pack is not ready and does not disable plain text. Verify an independent draft is preserved, the sticker payload and UTF-16 emoji offset are exact, nothing sends until explicit Send, and accepted artwork renders before history echo.
+STATEMENT: On iOS and web, start with an empty client cache and stay outside MESS while the worker syncs a provisioned sticker pack and emoji pack through authorized NOC reads. Add new packs while the client is running and verify both types arrive without opening the picker or taking an import action. Disconnect and open the picker; verify the synced assets are available without a fresh media fetch. Confirm a pending or failed pack is not ready and does not disable plain text. Verify separate Stickers and Emoji tabs, section boundaries and independent scroll positions across a library larger than a page. Verify an independent draft is preserved, a LINE ◆ resolves at the exact UTF-16 offset, and an iMessage emoji queues alone without an offset. Verify nothing sends until explicit Send and accepted artwork renders before history echo.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-013
