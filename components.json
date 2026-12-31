@@ -25,6 +25,7 @@
       "tests/followup-cap.test.mjs",
       "tests/followup-key-serialization.test.mjs",
       "tests/harness-notices.test.mjs",
+      "tests/history-retention.test.mjs",
       "tests/host-adapter.test.mjs",
       "tests/host-conversation.test.mjs",
       "tests/host-model-discovery.test.mjs",

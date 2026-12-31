@@ -171,7 +171,7 @@ run the scenarios. The draft does not specify latency, throughput, or uptime
 objectives: those need an agreed workload and measurable targets. The capacity
 ceilings and timeout semantics already enforced by FLOOR are included.
 
-### FLOOR history retention (proposed)
+### FLOOR history retention
 
 `RF-SYS-093`–`094` and `RF-SYS-HELM-006` define a 20-day inactivity
 threshold followed by a 10-day warning. The warning starts when FLOOR
@@ -187,8 +187,12 @@ clears the mark before any deletion decision, even after a long shutdown.
 | `history-replication` | [NOC 031](requirements/noc-software.sdoc), [HELM 026](requirements/helm-software.sdoc): live and offline reconciliation | `history-purge` |
 | `history-reclamation` | FLOOR 205 and HELM 026: release storage for reuse | `history-purge`, `history-replication` |
 
-The [FLOOR](requirements/floor-verification.sdoc), [NOC](requirements/noc-verification.sdoc)
-and [HELM](requirements/helm-verification.sdoc) retention cases are planned.
+Executable coverage includes [FLOOR](requirements/floor-verification.sdoc)
+`tests/history-retention.test.mjs` (including crash recovery) and headless hub tests,
+[NOC](requirements/noc-verification.sdoc) session operation and replay tests, and
+[HELM](requirements/helm-verification.sdoc) shared C backfill and connected WASM
+operator tests. The full simultaneous iOS/WASM journey in RF-SYST-HELM-010
+remains an acceptance scenario; running either target alone does not prove it.
 Use only temporary state and synthetic transcripts. No live history is a test fixture.
 
 ## Viewer-only traceability pilot
