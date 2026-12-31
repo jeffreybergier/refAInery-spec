@@ -900,6 +900,18 @@ RELATIONS:
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-200
+TITLE: Publish comparable tool and participant statistics with the managed rollup
+STATEMENT: FLOOR shall make the recorded start, elapsed session span, responses, tool calls, tool errors and usage of the lead and each marker-verified member available with one managed statistics result, keyed to stable participant identity. Preserve missing rows as unavailable rather than measured zeros. Count each distinct saved failed tool result once, including undated failures, separately from assistant tool requests. Report calls and errors by recorded tool name, including zero counts and an unattributed group when needed. Per-tool and per-agent counts shall reconcile to the corresponding recorded totals. Preserve the existing single-session figures and pricing coverage. Consumers shall not need to fetch each child's statistics or scan transcript text to rank participants.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-055
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-056
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-092
 TITLE: Break usage down by the recorded provider and model
 STATEMENT: For each usage-bearing saved record the projection shall read the provider and model exactly as recorded, preferring the recorded response model over the recorded request model and treating an absent or blank recorded value as unattributed rather than assigning one. It shall group usage by that recorded pair, including a group for records that recorded neither, retain the provider, model and token detail of every usage-bearing record for cost estimation, retain one detail entry per saved assistant response with its source line, recorded timestamp and recorded usage or absence, and report usage recorded on non-assistant records separately.
@@ -1457,7 +1469,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-165
 TITLE: Separate statistics headline values from their supporting notes
-STATEMENT: The statistics view shall present its heading and scope control together, lay out headline figures in a responsive grid and visually subordinate notes that qualify the figures.
+STATEMENT: The legacy standalone FLOOR statistics view shall present its heading and scope control together, lay out headline figures in a responsive grid and visually subordinate notes that qualify the figures. HELM uses the job-wide contract RF-SYS-HELM-005 instead.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-055
@@ -1466,7 +1478,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-FLOOR-166
 TITLE: Keep activity and delegation charts legible as they scale
-STATEMENT: The activity plot, delegation plot and token-mix dial shall fit their containers. The activity and delegation plots shall preserve gridline, span and return-marker stroke widths when scaled and display their legends beside the plots.
+STATEMENT: In the legacy standalone FLOOR view the activity plot, delegation plot and token-mix dial shall fit their containers. The activity and delegation plots shall preserve gridline, span and return-marker stroke widths when scaled and display their legends beside the plots.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-055

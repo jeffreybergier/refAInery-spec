@@ -152,10 +152,61 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-HELM-010
 TITLE: Present session statistics as a read-only projection
-STATEMENT: HELM shall offer a per-session statistics view built from the NOC statistics projection, showing usage, model and tool mix, per-agent activity and an activity timeline, distinguishing live from settled statistics and coalescing refreshes independently of transcript updates. Statistics remain independent of transcript filters and pagination, and the view offers no mutation.
+STATEMENT: HELM shall present the authorized NOC job rollup for a managed job and the session projection for ordinary Pi, independent of transcript filters and pagination. Never substitute one agent's totals for unavailable job totals. Distinguish live, settled, cached, incomplete and unavailable data and coalesce refreshes independently of transcript updates. Keep usage, model and tool mix, per-agent activity, timeline and authorized response detail inspectable without mutation. No statistics scope selector or search.
 RELATIONS:
 - TYPE: Parent
+  VALUE: RF-SYS-HELM-005
+  ROLE: Refines
+- TYPE: Parent
   VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-021
+TITLE: Select a FLOOR participant without changing tier or command authority
+STATEMENT: HELM shall offer All Agents, the lead and a searchable roster of authorized delegates with stable identity and ancestry. Merge each eligible event once across selected branch-linked sessions in deterministic time and identity order, reconciling assignment and return receipts with their originals. In the lead view use recorded receipt time for returned reports when available. Never depend on having previously opened a child. Surface pending, missing and stale coverage; reject late pages for obsolete scopes. Retain drafts and pending operations by actual target. Viewing All Agents is not a broadcast address. Require an explicit eligible recipient for steering, revalidate on submission and never transfer run authority to a child.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-090
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-022
+TITLE: Show attributed cumulative conversation detail
+STATEMENT: HELM shall offer 1 Goal (goal, assignments and reports), 2 Chat (add conversation and harness notices), 3 Activity (add calls, results, failures, compactions and eligible usage) and 4 Thinking (add recorded thinking indicators without private text and remaining eligible usage). Preserve explicit error and usage overrides. Use structured provenance, not text: agent bubbles on the left with numbered badges on the right, user and harness bubbles on the right with YOU and HRN badges on the left. Returned reports retain agent identity. Provide full inert document reading and agent navigation. Use Title Case for UI and displayed assignment titles without recasing transcript text, identifiers or brand names.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-033
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-023
+TITLE: Navigate filtered FLOOR history with a persistent timeline
+STATEMENT: HELM shall show the distribution and reading position for the selected history. Scrolling forward folds the upper controls down to the interactive timeline with disclosure and Stats; reverse scrolling reveals them. Preserve manual disclosure and tap or drag seeking. Keep a stable visible event and offset across window changes, reconciliation and layout changes, or its nearest eligible time when filtered out. Distinguish user scrolling from programmatic repositioning. Bound measurement, rendering and prefetch independently of transcript length; no per-frame history scans, database aggregation, JSON parsing or network reads. Target continuous scrolling p95 at most 16.67 ms and p99 at most 33.33 ms at 60 Hz; report misses and worst gaps on the physical target separately from host results.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-041
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-024
+TITLE: Inspect complete FLOOR statistics and open an agent in chat
+STATEMENT: HELM shall expose Overview, Usage, Tools and Agents in one dismissible Stats modal. Overview shall show recording coverage, recorded span, model costs, activity with interval inspection and delegation occupancy, and distinguish reported or estimated costs from the OpenRouter baseline, including priced and total records, snapshot freshness and proxies when known. No billing or savings claim from incomparable data. Usage shall distinguish cached and new input, output, included reasoning, model breakdowns and missing fields. Tools shall show totals and per-tool calls and errors including zeros, sortable by either count. No navigation shortcuts on Overview or Tools. Agents shall include the lead and every authorized delegate, sortable by Cost, Tokens, Duration, Tool Calls, Errors and Timeline with stable ties. Preserve all supplied groups and spans without silent truncation. Selecting an available agent dismisses Stats and focuses that agent at the unchanged tier; ordinary dismissal restores context.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-005
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-004
   ROLE: Refines
 
 [SOFTWARE_REQUIREMENT]

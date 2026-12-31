@@ -225,6 +225,51 @@ RELATIONS:
   VALUE: RF-SW-HELM-010
   ROLE: Verifies
 
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-009
+TITLE: Follow a large managed job on native and browser HELM
+STATEMENT: Planned. With equivalent isolated NOC grants and fixtures on iOS and WASM, exercise all four tiers and participant choices at compact and pane widths in both themes. Check text, badges, full reader, header folding, manual reopening, seeking, updates, modal inspection and agent navigation. Check drafts and synthetic commands against exact recipient and operation identity; reject historical, stale and unauthorized writes. Record platform-specific evidence and gaps separately.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-004
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-005
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-012
+TITLE: Reconcile participant history and maintain author and target identity
+STATEMENT: Planned. Start with unopened descendants and a cold tier. Interleave equal timestamps, duplicate receipts, a delayed return, missing and changed children, a branch fork, stale pages, retry and reset. Check exact membership and order in all scopes and tiers with and without overrides. Use misleading prose and sentinel text to verify typed attribution, private text exclusion, inert full reports and original casing. Change participant with an unsent draft and a pending operation. Check target isolation, capability loss and confirmation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-021
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-022
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-013
+TITLE: Measure virtualized FLOOR reading and timeline interaction
+STATEMENT: Planned. Replay an anonymized workload of at least 89 agents and 24,933 events with duplicates in time, long documents and sparse intervals. Assert bin counts, current marker, both endpoints, empty and single-event behavior, anchor retention, manual disclosure, reverse motion and Stats reachability. Compare work at larger history sizes; count measured rows, storage work, JSON parses and texture misses. On Kuromame measure at least three valid launches per comparison, including both scroll directions, cold and warm paths, maximum gaps, blank or stale frames and control stalls. Reject mismatched journeys.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-023
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-014
+TITLE: Reconcile complete job statistics and ranking navigation
+STATEMENT: Planned. Use more than 32 agents and spans and more than 48 groups, including unknown attribution, tied metrics, recorded zeros, missing sessions, undated activity and incomplete, unavailable and stale prices. Check all tab totals, coverage notes, model and response detail, interval inspection, both tool orders and six agent orders. Select the last row at Chat and Thinking, reopen and dismiss from a child, and check that stale results never replace the current job or change the transcript tier.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-010
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-024
+  ROLE: Verifies
+
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-011
 TITLE: Measure connected list scrolling independently of hardware speed

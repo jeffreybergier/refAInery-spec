@@ -859,6 +859,15 @@ RELATIONS:
   ROLE: Verifies
 
 [SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-184
+TITLE: Reconcile tool errors and ranked participant inputs in one rollup
+STATEMENT: Planned. Request statistics for a managed fixture with overlapping member spans, a missing transcript, mismatched markers, repeated event identifiers, an unexecuted tool request, failed results with and without dates or names, a successful tool and a member with no calls. Check the lead and every eligible member's stable identity, start, span, calls, errors and usage without child requests. Compare named and unattributed counts against combined activity including undated events. Keep missing data distinct from zero and the root's own totals distinct from the job's.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-200
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-073
 TITLE: Tool, provider and model breakdowns use recorded values only
 STATEMENT: Asserts that assistant tool-call blocks are tallied by recorded name in descending order with blank and absent names kept as one unattributed entry, that a tool-call block in a non-assistant record adds nothing, and that the per-name total matches the reported tool-call request count. Asserts that the recorded response model wins over the recorded request model, that a whitespace-only provider is reported as unattributed, that per-model groups reconcile to the session and assistant usage totals, that only saved assistant responses are retained per-response with their source line and timestamp, and that cost-estimation records are kept for every usage-bearing record including non-assistant ones.
@@ -1364,7 +1373,7 @@ RELATIONS:
 
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-120
-TITLE: Recompute displayed run totals from the selected statistics scope
+TITLE: Recompute legacy standalone FLOOR totals from the selected statistics scope
 STATEMENT: In the managed fixture select the single-session scope and then the run scope, checking that each displays its expected recorded-cost total. Confirm that the ordinary branch switch does not restrict statistics to the selected branch's records.
 RELATIONS:
 - TYPE: Parent

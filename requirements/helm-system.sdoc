@@ -57,6 +57,22 @@ VERIFICATION: Open a synthetic transcript containing markup and a remote resourc
 EVIDENCE: Legacy FLOOR browser evidence: tests/browser-sessions.mjs. This is not HELM evidence. NOC's response and asset-serving policy remains a separate obligation.
 
 [SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-004
+TITLE: Read a managed FLOOR job as one conversation or by participant
+CATEGORY: Functional (session view)
+STATEMENT: HELM shall let an operator read a managed job across agents, follow its lead or focus a delegated agent, independently of transcript detail. Preserve authorship through delegation and return. Show one time navigator for the filtered history and keep it and Stats available when the top controls fold. Neither reading nor inspecting statistics shall send a command, move a draft between recipients or grant permission. Preserve existing replies, addressed steering, run controls, confirmations, branch isolation and ordinary Pi sessions.
+VERIFICATION: On iOS and WASM in both themes, exercise a multilevel job at 320 by 548 logical pixels and in 360 to 440 pixel panes. Change participant and detail in either order, fold and reveal controls, scrub across unloaded history, open a full report, reconcile updates and check the reading anchor and draft. Verify command targets and forbidden actions in live, historical and settled views using only isolated synthetic data.
+EVIDENCE: Planned. RF-SYST-HELM-009 describes the cross-platform journey; benchmark timings alone do not verify interaction or permissions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-005
+TITLE: Inspect the entire job without losing the conversation
+CATEGORY: Functional (statistics)
+STATEMENT: HELM shall present job-wide statistics, independent of the viewed agent, branch, tier, ordering, loaded pages and transcript overrides. Provide interactive overview, usage, tool and agent views. Distinguish partial or unavailable recordings and prices from measured zeros. Opening an agent from statistics shall return directly to that participant's conversation at the current detail tier, not rescope statistics. Ordinary Pi statistics shall describe the whole saved session.
+VERIFICATION: Compare totals and coverage with known saved events including overlapping agents, missing transcripts, tool failures, zero counts and partial prices. Inspect an interval, exercise all orders, open the last ranked agent at two tiers and reopen statistics. Verify identical whole-job totals from a child, with a partial transcript cache and after a branch change.
+EVIDENCE: Planned. RF-SYST-HELM-009 includes modal navigation and inspection, not a claim of verified parity.
+
+[SYSTEM_REQUIREMENT]
 UID: RF-SYS-041
 TITLE: Keep the session viewer usable on a narrow viewport
 CATEGORY: Non-functional (usability)
@@ -68,7 +84,7 @@ EVIDENCE: Legacy FLOOR browser evidence: tests/browser-sessions.mjs. HELM layout
 UID: RF-SYS-090
 TITLE: Keep session-view controls available while reading
 CATEGORY: Functional (session view)
-STATEMENT: HELM shall keep one persistent control area in the session detail without obscuring transcript content. It shall carry one authoritative execution status that distinguishes queued, starting, running, waiting, cancelling, blocked, interrupted and settled states as applicable, one composer when the viewed session permits an action, and access to tier, order and branch selection when supported. The composer shall use the action allowed for the viewed session: managed reply, managed steering, or ordinary Pi follow-up as applicable. At compact widths the settings may be grouped and the composer may wrap. Layout changes shall preserve draft, selection and focus without reloading the transcript. Controls shall remain usable with keyboard and assistive technology on supported targets.
+STATEMENT: HELM shall keep one persistent control area in the session detail without obscuring transcript content. A managed job may fold its upper controls while reading if its visible timeline provides immediate disclosure and Stats, reverse scrolling reveals the controls, and folding never hides a focused composer or a required confirmation. The control area shall provide one authoritative execution status that distinguishes queued, starting, running, waiting, cancelling, blocked, interrupted and settled states as applicable, one composer when the viewed session permits an action, and access to tier, order and branch selection when supported. The composer shall use the action allowed for the viewed session: managed reply, managed steering, or ordinary Pi follow-up as applicable. At compact widths the settings may be grouped and the composer may wrap. Layout changes shall preserve draft, selection and focus without reloading the transcript. Controls shall remain usable with keyboard and assistive technology on supported targets.
 VERIFICATION: At narrow and wide widths, scroll a running managed session, follow its state to settlement, and inspect an ordinary session. Confirm no content is covered, status is shown once, and the composer uses the correct route and handles conflicts and uncertain outcomes. Change layout mid-draft and verify selection, focus and transcript position are retained. Exercise keyboard and assistive-technology operation.
 EVIDENCE: HELM keyboard and assistive technology verification remains open.
 
