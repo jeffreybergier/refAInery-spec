@@ -121,11 +121,12 @@ search, reading, and triage requirements are in
 [`requirements/mess-mail-daily.sdoc`](requirements/mess-mail-daily.sdoc).
 
 [Matrix image sending, Phase 1](requirements/mess-matrix-image-send.sdoc)
-proposes sending one local JPEG, PNG or HEIC file from a CLI through NOC and
+covers sending one local JPEG, PNG or HEIC file from a CLI through NOC and
 MESS. It extends [text sending](requirements/mess-matrix-send.sdoc) without
 changing [owned artwork delivery](requirements/mess-matrix-artwork.sdoc).
-The acceptance cases use an isolated Matrix server. HELM pickers and live
-bridge verification are separate work.
+Run `node --test tests/mess-image.system.mjs` from the sibling NOC checkout
+for the CLI and service acceptance case with an isolated Matrix server.
+HELM pickers and live bridge verification are separate work.
 
 [`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
 `RF-SYS-077` into requirements for the private side of the ship: address books,

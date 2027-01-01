@@ -76,6 +76,8 @@
       "tests/helm-auth.test.mjs",
       "tests/intake.test.mjs",
       "tests/media-acceptance.system.mjs",
+      "tests/mess-image.system.mjs",
+      "tests/mess-image.test.mjs",
       "tests/mess-rich-http.test.mjs",
       "tests/rec-podcast.test.mjs",
       "tests/rec.test.mjs",
@@ -123,6 +125,7 @@
       "tests/document-routes.test.mjs",
       "tests/document-rpc.test.mjs",
       "tests/document.test.mjs",
+      "tests/image-send.test.mjs",
       "tests/mail-sync.test.mjs",
       "tests/rich-matrix.test.mjs"
     ]
