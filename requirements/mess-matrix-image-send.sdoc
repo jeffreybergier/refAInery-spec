@@ -1,0 +1,227 @@
+[DOCUMENT]
+TITLE: MESS Matrix — send one local image through NOC (Phase 1, proposed)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-MATRIX-003
+TITLE: Send one local still image to an existing conversation without HELM
+STATEMENT: On explicit command, the user shall be able to send one JPEG, PNG or HEIC file from the client computer through NOC and MESS to an exact existing Matrix room, including eligible LINE and Messages conversations. The user shall be able to check the outcome without resupplying the file. Success means Matrix accepted one image event, not that a bridge delivered it. Phase 1 excludes HELM changes and pickers, captions, multiple images, animation, arbitrary files, mail, camera capture, clipboard and drag-and-drop input. It does not change text, owned artwork or received-image behavior.
+VERIFICATION: Run the CLI against isolated NOC and MESS with a Matrix HTTP fixture. Observe the upload, room event and status, then retrieve the sent image through normal authorized history and media reads. Keep live LINE, iMessage and MMS delivery unverified unless separately demonstrated with explicit permission for each test destination.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-032
+TITLE: Read the selected file on the CLI host and expose the operation ID
+STATEMENT: NOC shall provide a documented mess-send-image --room ROOM_ID --file FILE command. Read one nonempty regular file locally with an 8 MiB limit, including during the read. Send bytes, never the path or original filename. Use only the NOC HTTP API, with a configurable origin and private PAT file for protected access. Do not follow redirects or fall back to a different listener. Accept an explicit --operation-id or generate a valid MESS operation ID and expose it before dispatch. Provide mess-send-image --status OPERATION_ID without reading a file or issuing a mutation. Report the receipt state and event ID when known. Exit successfully for a send only on matrix-accepted; on a missing reply, report uncertainty and the status command, never silently submit a new operation.
+VERIFICATION: Exercise both listeners, generated and supplied IDs, a path containing spaces, unreadable, empty, nonregular and oversized inputs, a dropped response and status after removing the file. Verify no local input error dispatches a send and no service receives a path, filename or Matrix credential from the CLI.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-033
+TITLE: Bound and authorize image submissions separately from text
+STATEMENT: NOC shall accept POST /api/mess/send-image with application/json, X-RefAInery-Request: mess-send-image and exactly three string fields: id (Matrix room ID), operationId (existing send format) and image (canonical standard Base64 of 1 to 8,388,608 bytes). Limit the JSON body to 12 MiB. Reject unknown fields, paths, URLs, client media references, captions and artwork. Enforce existing Host, same-origin and fetch-site checks, PAT or valid PAT session on the protected listener and only the dedicated loopback exemption. Authenticate before accepting the upload, before forwarding and before returning private results. Forward only to the authenticated MESS module. Return the existing send receipt and support GET /api/mess/send-status?operationId=ID. Omit private payloads, media URIs and secrets from diagnostics.
+VERIFICATION: On both listeners test invalid request integrity, malformed Base64, extra fields, wrong media type and both size boundaries. Test absent, invalid and revoked credentials on the protected listener, including revocation during upload. No request rejected at intake reaches MESS. Check 400 for malformed input, 413 for excess size, 415 for wrong content type and 422 for invalid image content.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-071
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-072
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-NOC-034
+TITLE: Carry a full-size image without disrupting other module traffic
+STATEMENT: NOC and MESS shall accommodate the maximum valid encoded image plus the internal RPC envelope. Apply finite, documented image-specific concurrency, memory and time limits across intake, module transport, conversion and upload. Reject excess work without unbounded buffering or disconnecting the shared MESS connection. Keep the 16 KiB HTTP limit for existing chat sends and read markers and preserve unrelated RPC limits. An unsupported image operation shall fail explicitly, never degrade to a text or artwork send.
+VERIFICATION: Pass a valid 8 MiB fixture through the real authenticated module connection. Saturate image handling and stall an upload. Check bounded rejection, continued conversation reads and text sends, and successful subsequent image submission. Verify oversized ordinary chat requests remain rejected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-044
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-022
+TITLE: Advertise and recheck image sending for the exact room
+STATEMENT: MESS shall expose sendImage in the conversation catalog through NOC. Require explicit image sending opt-in (default off), a verified writable Matrix account, current sync and a visible joined unencrypted conversation. Neither sendText alone nor pack ownership grants image sending. Do not require LINE packs, artworkMode or a provider label. Check eligibility before uploading and again before posting the event. Stop if the room, membership, encryption state or sending identity no longer qualifies. Synapse enforces final permission. Never switch rooms, services or message types to work around a rejection.
+VERIFICATION: Test identical titles across LINE, iMessage and SMS rooms, a generic Matrix room without packs, read-only and stale accounts, spaces, departed and encrypted rooms. Revoke eligibility between upload and event dispatch. Verify the exact room or no event, never an automatic fallback.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-059
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-023
+TITLE: Prepare a bounded still image without source metadata
+STATEMENT: MESS shall independently enforce the input limit and validate and decode actual JPEG, PNG or HEIC still-image bytes under bounded resource limits. Reject corrupt, unsupported, animated or oversized input before upload. Apply orientation before removing embedded metadata, including EXIF, GPS and embedded previews. Preserve aspect ratio and PNG transparency. Do not upscale; fit the long edge within 2,048 pixels. Produce JPEG or PNG with a generic matching filename, at most 8 MiB and within any known smaller homeserver limit. Reject an over-limit result rather than sending the original. Keep preparation separate from the 1,024-pixel receive rendition. Do not retain a local archive of source or prepared bytes; remove private temporary data on completion, failure and restart.
+VERIFICATION: Inspect decoded outputs for rotated GPS-tagged JPEG, HEIC, transparent PNG, a small image and a large portrait. Check dimensions, alpha, metadata removal, MIME type and actual size. Exercise malformed, animated, excessive-pixel and over-limit inputs and conversion failure. Verify no rejected input is uploaded and no staging bytes survive cleanup.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-065
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-024
+TITLE: Upload prepared bytes and post one Matrix image event
+STATEMENT: MESS shall upload only the prepared binary to the configured homeserver's authenticated Matrix media upload API without following redirects. Require a valid mxc:// content_uri from that upload. Send one m.room.message using the operation ID as the Matrix transaction ID, with msgtype m.image, the generic filename as body, the returned URI as url and info.mimetype, info.size, info.w and info.h matching the uploaded bytes. Do not expose upload credentials or a general-purpose media upload or URL relay to clients. A failed upload, malformed response or lost upload acknowledgement shall not produce a room event. Owned pack artwork under RF-SW-MESS-021 shall continue to reuse its existing media without uploading it.
+VERIFICATION: Capture authenticated binary upload and subsequent room PUT in a Matrix fixture. Compare the event with the actual uploaded file and transaction. Reject redirects, permission and size errors, missing or invalid media URIs and interrupted uploads. Assert zero room events in each failure case and zero uploads for existing pack sends.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-MESS-025
+TITLE: Distinguish upload progress from Matrix message acceptance
+STATEMENT: Before upload, MESS shall durably bind the operation to image intent, exact room, original byte digest, sending session and Matrix transaction. Persist the validated upload URI and prepared media description before room dispatch. Use the existing private seven-day send ledger and status vocabulary: pending, matrix-accepted, failed and unknown. Reject expired IDs and return 409 for a conflicting room, content or send kind. Concurrent and later identical requests shall return the recorded outcome without a second upload or event. Upload alone is never acceptance. A definite pre-dispatch failure or explicit Matrix rejection is failed. If room dispatch may have succeeded, retain unknown until an exact Matrix response or matching room, sender, session and transaction echo supplies the event ID. Never automatically replay an ambiguous operation or treat bridge status as delivery.
+VERIFICATION: Interrupt after recording intent, after upload, and after the homeserver accepts the event but before its reply. Restart and repeat with identical and conflicting intents, including text and artwork, and after a session change. Count uploads and events. Verify no duplicate, false success or expired replay; only a matching echo resolves an uncertain dispatch.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
+
+[SOFTWARE_TEST]
+UID: RF-SWT-NOC-036
+TITLE: Check the local image command and NOC upload boundary
+STATEMENT: Use temporary files, isolated listeners and a controlled MESS peer to exercise CLI input, status, authorization, request bounds, saturation and timeout cases in RF-SW-NOC-032 through RF-SW-NOC-034. Inspect requests and diagnostics for leaked filenames, image content and secrets.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-NOC-032
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-033
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-NOC-034
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MESS-022
+TITLE: Check prepared image content and Matrix targeting
+STATEMENT: Run real codec fixtures against an isolated Matrix HTTP server. Inspect the bytes and event, vary room eligibility before and during upload and inject preparation and upload errors as specified in RF-SW-MESS-022 through RF-SW-MESS-024.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MESS-022
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-MESS-023
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-MESS-024
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-MESS-025
+TITLE: Check image operation recovery across upload and dispatch
+STATEMENT: Reopen a temporary ledger at each interruption point in RF-SW-MESS-025. Exercise simultaneous submissions, conflicts, expired IDs, lost replies, wrong and matching echoes and session changes. Assert receipt states and independent upload and event counts.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-MESS-025
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-MATRIX-003
+TITLE: Send a disk image through the real CLI, NOC hub and MESS process
+STATEMENT: Use disposable state and a loopback Matrix server only. Submit a local image through the protected listener and another through the dedicated loopback listener. Include an 8 MiB valid input, two similarly named rooms, a lost event reply and a restart. Verify one prepared upload and one correctly targeted event per successful intent, status-only recovery by operation ID, and authorized history and media retrieval of the result. Confirm text and pack sends still work. No live provider, HELM process or contact is required.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-MATRIX-003
+  ROLE: Verifies

@@ -120,6 +120,13 @@ by this draft. MESS Mail's initial browse and send contract is in
 search, reading, and triage requirements are in
 [`requirements/mess-mail-daily.sdoc`](requirements/mess-mail-daily.sdoc).
 
+[Matrix image sending, Phase 1](requirements/mess-matrix-image-send.sdoc)
+proposes sending one local JPEG, PNG or HEIC file from a CLI through NOC and
+MESS. It extends [text sending](requirements/mess-matrix-send.sdoc) without
+changing [owned artwork delivery](requirements/mess-matrix-artwork.sdoc).
+The acceptance cases use an isolated Matrix server. HELM pickers and live
+bridge verification are separate work.
+
 [`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
 `RF-SYS-077` into requirements for the private side of the ship: address books,
 calendars, and a personal photo library. Contacts and calendars retain their
