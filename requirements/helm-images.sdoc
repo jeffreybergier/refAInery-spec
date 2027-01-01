@@ -1,0 +1,79 @@
+[DOCUMENT]
+TITLE: HELM image synchronization and display — proposed for approval
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-001
+TITLE: Use one image pipeline for background and interactive work
+STATEMENT: HELM shall use one shared image service for acquisition, validation, preparation, persistence and display of user-content images on iOS, macOS and the browser. A consumer shall declare an authorized asset identity and display purpose, not a URL, decoder or cache path. Background discovery, a visible miss, retry and repair shall use the same synchronization record and processing rules. Remote acquisition shall use only the authorized NOC interface. User interaction changes urgency, not the acquisition mechanism. Built-in graphics, glyphs and video frames are outside this contract.
+VERIFICATION: Trace the same synthetic asset from background discovery, first display before sync and explicit retry. Compare identity, authorization, processing recipe, persistence and publication; demonstrate no independent UI fetch, resize or direct network-to-texture shortcut. Exercise a new consumer using only the shared interface.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-002
+TITLE: Schedule eligible artwork without opening screens
+STATEMENT: As each catalog, message or document revision is committed, HELM shall durably register all required image variants or be able to recover that work from committed state. Proactively synchronize eligible podcast covers, YouTube playlist and video artwork, stickers, emoji and pack artwork without visiting their screens. Apply the same preparation rules to REC article images, MESS photographs and other eligible synchronized images. Respect existing authorization, network, retention, quota and explicit-download rules. Do not acquire video, audio, large originals or mail attachments merely to populate a preview where user action is required. An authorized explicit download shall enter the same pipeline. Preserve private draft and temporary attachment lifetimes; do not turn them into shared persistent assets.
+VERIFICATION: Sync a fresh profile without opening any media UI. Check every eligible reference against prepared storage, including repeated covers and unvisited playlists. Repeat under Wi-Fi-only restrictions, low storage and denied access. Confirm deferred items remain distinguishable from ready items and no restricted payload is fetched. Authorize one on-demand image and follow it through preparation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-003
+TITLE: Promote work without duplicating or losing it
+STATEMENT: HELM shall coalesce requests for the same authorized source revision into one acquisition and at most one active preparation per required variant. Prioritize visible demand, approaching rows, recently used assets, background synchronization and maintenance in that order, subject to fairness and resource limits. A visible request shall join work already in flight. Scrolling away shall withdraw obsolete urgency without deleting a still-required synchronization obligation. Predictive lookahead alone shall not initiate a network download. Priority changes shall not require per-frame SQLite writes. Preserve pending work and retry eligibility across restart, not obsolete viewport boosts.
+VERIFICATION: Pause a download and a variant build separately, request each from two panes, reverse scroll, leave the screen and restart. Count jobs, network requests and writes. Verify promotion and demotion, no duplicate in-flight work, no speculative network fetch and eventual background progress under continuous browsing. Check that promotion cannot override denial or retry backoff.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-004
+TITLE: Persist display-ready variants in SQLite
+STATEMENT: For each permitted persistent image, HELM shall prepare and commit the compressed variants needed by its consumers before reporting them ready. Select bounded pixel sizes from the display role, layout and supported display scale. Cover list cells, YouTube video rows, playlist and player art, chat bubbles, sticker and emoji pickers, document images and detail views. Preserve aspect ratio, orientation and transparency. Do not upscale, generate unused sizes or re-encode an already suitable source. Reuse compatible variants within the same access and retention scope. Preserve required originals for full viewing, zoom, sharing or sending; never substitute a list thumbnail for the original.
+VERIFICATION: For each role, record requested display bounds, scale, stored dimensions, encoding and bytes. Include square, wide, tall, rotated, transparent, already-small and shared images. Check offline rendering at supported scales, original fidelity and unchanged outgoing bytes. Verify equivalent results when the source arrives through sync or an interactive promotion.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-005
+TITLE: Use shared native image processing across consumers
+STATEMENT: All user-content image inspection, decoding, resizing and preview encoding shall use one platform-neutral interface, including full viewers, player artwork, mail previews and local photo selection. Use a shared ImageIO and CoreGraphics implementation on iOS and macOS. Use asynchronous browser-native image facilities where supported, selected by capability. Provide a bounded portable implementation for other hosts and unsupported capabilities. Apply the same input, format, frame, dimension, decoded-memory and error policies before and after backend selection. A rejected input shall not become accepted by retrying through a weaker decoder. Local selections shall use the same processing interface without creating a remote sync requirement.
+VERIFICATION: Record backend selection on each target for every consumer. Compare orientation, dimensions, alpha and representative pixels across backends using valid and malformed fixtures. Exercise missing browser capabilities, an unsupported legacy format, oversized inputs, disallowed animation, cancellation and late completion. Verify no format-specific UI bypass or blocking browser main-thread wait.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-006
+TITLE: Display only prepared content and notify waiting views
+STATEMENT: HELM shall draw a resident texture or asynchronously read and decode the authorized prepared variant. On a miss, show the appropriate placeholder or accessible fallback and promote synchronization. If a suitable original is local, promote preparation without downloading it again. A thumbnail consumer shall not independently decode or resize an oversized original, even during migration. Publish readiness only after successful commit for persistent assets, notify all interested consumers and redraw only still-matching selections. Keep unavailable images distinct from missing rows or messages.
+VERIFICATION: Exercise texture hits, cold textures with warm variants, an original-only cache, a missing source and a failed commit. Assert zero original decodes on prepared thumbnail hits, zero network calls on local repair and no premature publication. Recycle a row and navigate Back during completion. Check that the right image appears without another gesture and the previous selection never flashes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-007
+TITLE: Bound concurrent work and preserve interaction
+STATEMENT: Shared scheduling shall allow local reads and prepared-image display to progress while network or background preparation is stalled. Keep storage I/O, image processing and migration off the render thread. Bound concurrent jobs, queued decoded bytes, per-frame texture uploads and resident textures without increasing existing GPU budgets. Protect visible images from speculative eviction, refresh recency on display and preserve separate picker and conversation residency guarantees. Under pressure, shed speculative work before visible work and avoid repeated eviction and reload of a stationary viewport. Do not starve ordinary message or metadata sync.
+VERIFICATION: Block HTTP and background generation separately while opening a cached list. Measure queue depth, peak bytes, upload time, frame gaps and sync progress. Exercise simultaneous panes, rapid reversals, sticker picking, full viewers and memory pressure. Verify no render-thread decode or resize and no repeated stationary uploads after settling.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-008
+TITLE: Invalidate variants and prevent stale or unauthorized display
+STATEMENT: Bind each variant to its source revision, processing recipe and applicable access scope. Revalidate at publication and use. Replacement, redaction, revocation, account changes and retention expiry shall invalidate affected work and prevent stale reads, textures or late completions from restoring access. Remove unreferenced derivatives and account for originals and variants within explicit storage limits. Eviction shall not strand an apparently ready record, delete a required original to make a thumbnail or cause an unbounded download and eviction loop. Preserve still-authorized independent references.
+VERIFICATION: Change a source under the same item ID, revoke one shared reference, switch profiles and clear the cache during acquisition, preparation and upload. Deliver stale completions. Confirm no cross-profile reuse or stale display. Exceed disk quota with a catalog larger than the budget, verify accounting and bounded retries, then restore capacity and check recovery.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-009
+TITLE: Upgrade and repair existing libraries in the background
+STATEMENT: HELM shall preserve valid cached originals and compatible thumbnails on upgrade. Backfill missing or obsolete variants incrementally without delaying first usable navigation for a library-wide scan or requiring a reset. Resume interrupted work safely. Repair corrupt derivatives from a valid local source without network access. Preserve usable originals on preparation failure and expose deferred or failed work separately from completed work. Once synchronization completes for a retained eligible set, all its required variants shall be usable after restart offline without further preparation, subject to existing session authorization.
+VERIFICATION: Upgrade a populated legacy database with originals, valid thumbnails, obsolete recipes and damaged derivatives. Interrupt before and after commit, restart, promote a pending row and complete offline. Compare source bytes, request counts and first navigation with an empty queue. Verify that offline reopening performs only prepared reads, decoding and upload for the completed set.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-IMG-010
+TITLE: Demonstrate artwork coverage as well as scrolling speed
+STATEMENT: Retain the existing HELMbench controls and heavy v15 workload. Use separately versioned synthetic scenarios for preparation and concurrent synchronization. On three matched Kuromame launches with fully prepared artwork and cold textures, target at least 99% successful eligible image draws separately for Up Next, All Episodes, YouTube catalog and playlist. Require all eligible covers present at both ends of each settled 200 ms observation with zero additional uploads, zero missing visible content frames and zero artwork errors. Target scrolling p95 below 18 ms and maximum gap below 33 ms for each surface. Do not reduce fixture sizes, skip eligible draws or increase GPU budgets to meet the targets.
+VERIFICATION: Retain raw per-launch traces and report per-surface draws and attempts, stationary checks, frame gaps, queue and cache usage, original and variant decodes, downloads, uploads, preparation time and disk growth. Compare cold, original-only, prepared, migrating, interrupted and concurrent-sync cases separately. Validate gesture identity, control delays and visible row identities. Use isolated synthetic data only; do not use Gomadango. Verify platform behavior independently on Apple and browser targets; host results alone do not establish parity.

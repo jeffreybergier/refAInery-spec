@@ -5,6 +5,11 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
+**Proposed — awaiting approval:** [Image synchronization and display](requirements/helm-images.sdoc)
+(RF-SYS-HELM-IMG-001–010). The UI promotes the same work that background
+sync schedules. These are review requirements and acceptance criteria, not
+an implementation or a claim of passing platform verification.
+
 **Approved:** [Navigation titles and content availability](requirements/helm-navigation.sdoc)
 (RF-SYS-HELM-NAV-001–006). Corresponding presentation requirements are recorded
 in RF-SW-HELM-001/008/010, RF-SYS-BUNK-SYNC-004, RF-SW-BUNK-UI,
