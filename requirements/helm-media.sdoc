@@ -45,7 +45,7 @@ VERIFICATION: Show REC only, device only, both, neither, unknown availability an
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-MEDIA-005
 TITLE: Browse retained metadata offline
-STATEMENT: HELM shall present synchronized playlists and media metadata offline, identify stale remote information and distinguish usable local copies from actions requiring connectivity.
+STATEMENT: HELM shall present synchronized playlists and media metadata offline without freshness labels under RF-SYS-HELM-NAV-006, report connection failures through global sync status and distinguish usable local copies from actions requiring connectivity.
 VERIFICATION: Disconnect after synchronization and then separately disconnect REC from NOC. Browse the retained list and confirm only complete local copies offer playback.
 
 [SYSTEM_REQUIREMENT]

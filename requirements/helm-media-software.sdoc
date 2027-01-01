@@ -41,7 +41,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-002
 TITLE: Browse automatically synchronized YouTube playlists
-STATEMENT: HELM shall render confirmed playlist kind, title, ordered occurrences, entry and REC-download counts, artwork or fallback, and distinguish empty, refreshing, stale and unconfirmed results. HELM shall show failure and next eligibility from published status without sending a refresh command. It shall retire queued legacy refreshes without replay or renumbering persisted actions.
+STATEMENT: HELM shall render confirmed playlist kind, title, ordered occurrences, entry and REC-download counts, artwork or fallback, and distinguish empty, refreshing and unconfirmed results without labeling retained playlists as stale. HELM shall show failure and next eligibility from published status without sending a refresh command. It shall retire queued legacy refreshes without replay or renumbering persisted actions.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-002
@@ -68,7 +68,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-MEDIA-HELM-005
 TITLE: Browse retained metadata offline
-STATEMENT: HELM shall validate and stage the entire bounded rec.catalog cursor walk in its credential-scoped store, atomically replace remote projection only at a terminal page and retain the previous projection on disconnect, expiry or invalid response. Offline/REC-unavailable remote rows shall be marked stale and local completed files shall stay independently usable.
+STATEMENT: HELM shall validate and stage the entire bounded rec.catalog cursor walk in its credential-scoped store, atomically replace remote projection only at a terminal page and retain the previous projection on disconnect, expiry or invalid response. On disconnect or REC failure keep available rows unchanged, report connectivity in Sync Status and keep completed local files independently usable.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-MEDIA-005

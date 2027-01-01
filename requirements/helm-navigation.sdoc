@@ -1,0 +1,55 @@
+[DOCUMENT]
+TITLE: HELM navigation titles and content availability — proposed for approval
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-001
+TITLE: Identify the item in each navigation bar
+STATEMENT: On iOS and NOC-hosted WebAssembly, retain uppercase module names at module roots and display names on collections. Each detail pane shall show its own selected item's title, including when opened by link, restored or renamed. Preserve user text, case and script. Ellipsize long titles without splitting a visible character or obscuring navigation, theme, playback or sync controls. Keep the full title accessible in the detail when truncated. Omit optional subtitles before sacrificing the title. While resolving a selection use a neutral loading or item label; never show raw keys or a previous selection's title. Clear private titles on removal, known denial or profile change.
+VERIFICATION: On both clients and themes compare list entry, direct link, Back, reload and replacement in narrow and multi-pane layouts. Rename an item, deliver a late response for its predecessor, revoke access and switch profiles. Check duplicate names, Japanese, combining marks, emoji, long and blank titles, full-title access and control hit targets.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-002
+TITLE: Name conversations, messages and sessions
+STATEMENT: Use the conversation list's display name and fallback rules for direct and group chats. Remove the separate always-visible chat name row. For individual mail and each selected thread member show its subject or (No subject). Put the known thread position, e.g. 2 of 5, below the subject, not in its place. Keep the complete subject in the scrolling document. For FLOOR use the session or assignment display title, falling back to Untitled Session. Avoid a second identical heading while preserving agent selection, expiration, status and management controls.
+VERIFICATION: Compare direct, unnamed and group chats with their rows. Open a single email and step between thread members with different and missing subjects. Check the subject and position update together. Open a FLOOR session and change agents; verify the correct session identity and continued access to controls and status.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-003
+TITLE: Name contacts and calendar events
+STATEMENT: Keep Contacts and Calendar on the collection screens. Show the contact display name, falling back in order to organization, primary email, phone and Unnamed Contact. For an occurrence show the event title or Untitled Event, with the selected occurrence's date as secondary text using the agenda's date rules. Do not substitute the calendar name, series start or the word Occurrence.
+VERIFICATION: Open contacts covering each fallback and two instances of one recurring event. Check matching titles and distinct dates. Compare timed and all-day events near midnight with their agenda rows, including an unnamed event.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-004
+TITLE: Name REC readers and media details
+STATEMENT: Show the article headline, episode title, playlist name or video title, including videos opened from playlists. Use Untitled Article, Untitled Episode, Untitled Playlist or Untitled Video only when the corresponding name is missing. Where available and space permits, show publication, podcast or channel as secondary text. Keep full headlines and episode titles in the reader.
+VERIFICATION: Open named and unnamed examples of all four kinds from lists and links. Compare a video opened directly and through a playlist. Check that the parent playlist keeps its name and a long reader headline remains readable in full.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-005
+TITLE: Identify inspected content without obscuring an action
+STATEMENT: Title an expanded chat message by sender and a received photo by sender or conversation, with time optional. For FLOOR event details use the activity description when available. For session statistics use the session title with Statistics as context. Retain meaningful type labels when identity is unknown. Keep actions such as Reply, Forward, Review Reply, Review Forward and Quote explicit; show the associated subject or conversation as secondary context when space allows. Preserve utility and confirmation titles.
+VERIFICATION: Inspect a message, a received photo, a FLOOR activity and session statistics. Check missing sender and activity data. Compose and review both a reply and a forward with long subjects; verify the action remains clear and dismissal restores the original pane title.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NAV-006
+TITLE: Show availability, not how HELM obtained the content
+STATEMENT: Present authorized available content the same way whether newly fetched or retained. Do not label HELM content as cached, stale, offline copy, not refreshed or equivalent anywhere, including headings, subtitles, banners, lists, empty states, readers and Sync Status. Keep general connectivity and last successful checks in the global sync indicator and Sync Status. Distinguish loading, confirmed empty, incomplete coverage, unavailable and denied results. When content or an action is unavailable explain the relevant cause locally, e.g. Unavailable while offline, without describing storage. Preserve send failures, pending work, explicit download locations, destructive-action warnings and usage or pricing facts such as model cache reads. Do not change replication, retention, authorization or write behavior.
+VERIFICATION: Compare identical synthetic content online, after disconnect, after an interrupted refresh and after offline restart on both clients across all four modules. Inspect the global indicator and Sync Status as well as content and empty states. Verify unchanged titles and no provenance labels. Contrast a confirmed empty collection with a missing body and uncovered date. Try a blocked download and failed send; confirm useful feedback, retained local playback and correct recovery after reconnect.

@@ -96,8 +96,8 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-BUNK-SYNC-004
 TITLE: Browse unseen replica content without network reads
-STATEMENT: After sync, disconnect and reopen each target under the same authorized profile. Browse unvisited cards/occurrences, hidden calendars and both window edges. Observe requests and distinguish covered empty, uncovered, first-load failure, interrupted refresh and stale/offline data. Reconnect and verify retained and removed selections.
-EVIDENCE: Partial. At narrow/wide WASM sizes and on ARMv7 iOS 6, the running client opened unseen contact and occurrence details after NOC disconnect and showed offline/stale state. Headless E2E reopened SQLite; host seams test more state distinctions. No target cold reopen, network-silence claim, both window edges, complete failure/state matrix or retained/deleted selection after reconnect.
+STATEMENT: After sync, disconnect and reopen each target under the same authorized profile. Browse unvisited cards/occurrences, hidden calendars and both window edges. Observe requests and distinguish covered empty, uncovered and first-load failure. Interrupt refresh and verify available content retains its normal presentation while global sync status reflects the failure. Reconnect and verify retained and removed selections.
+EVIDENCE: Partial. At narrow/wide WASM sizes and on ARMv7 iOS 6, the running client opened unseen contact and occurrence details after NOC disconnect and showed offline/stale state. That earlier run does not verify the proposed presentation change. Headless E2E reopened SQLite; host seams test more state distinctions. No target cold reopen, network-silence claim, both window edges, complete failure/state matrix or retained/deleted selection after reconnect.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-BUNK-SYNC-004

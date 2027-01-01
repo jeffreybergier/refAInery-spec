@@ -130,7 +130,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-BUNK-UI
 TITLE: Browse the replica in the shared HELM readers
-STATEMENT: HELM shall expose one BUNK selector entry and a fresh Contacts-then-Calendar menu. Use local SQLite for bounded, sectioned contact browsing and exact explicit field copying, and for the month grid, selected agenda and read-only occurrence details. Keep calendar choices local and apply them to dots and rows. Preserve independent detail identities, Back positions and safe routes without personal fields. Distinguish unavailable, uncovered, loading, empty and stale/offline states; clear private view data on known denial.
+STATEMENT: HELM shall expose one BUNK selector entry and a fresh Contacts-then-Calendar menu. Use local SQLite for bounded, sectioned contact browsing and exact explicit field copying, and for the month grid, selected agenda and read-only occurrence details. Keep calendar choices local and apply them to dots and rows. Preserve independent detail identities, Back positions and safe routes without personal fields. Distinguish unavailable, uncovered, loading and confirmed empty results without adding offline or freshness labels to available content; clear private view data on known denial.
 VERIFICATION: Use a large multilingual replica and mixed calendar fixture to drive the shared SDL controls, route callbacks, clipboard and stale/denied states; repeat the workflows on each supported client.
 RELATIONS:
 - TYPE: Parent
