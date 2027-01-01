@@ -129,12 +129,12 @@ for the CLI and service acceptance case with an isolated Matrix server.
 Live bridge verification remains separate.
 
 [HELM photo composition, Phase 2](requirements/helm-mess-image-compose.sdoc)
-proposes a leading photo button, platform pickers, private drafts and durable
-image sends using the Phase 1 API. The [six composer mockups](requirements/helm-mess-image-compose.svg)
-show the proposed 320-point layout in both themes. They are design references,
-not screenshots of an implemented client.
+keeps Read on the left and groups Photo and Stamps next to Send. Native
+pickers feed private drafts and the durable Phase 1 outbox. The
+[six composer mockups](requirements/helm-mess-image-compose.svg) show the
+320-point layout in both themes. They are not platform acceptance evidence.
 
-![Proposed HELM MESS photo controls](requirements/helm-mess-image-compose.svg)
+![HELM MESS photo controls](requirements/helm-mess-image-compose.svg)
 
 [`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
 `RF-SYS-077` into requirements for the private side of the ship: address books,

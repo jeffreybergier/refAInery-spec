@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1104 1044" width="1104" height="1044" role="img" aria-labelledby="title description">
-  <title id="title">HELM / MESS · Image composer proposal</title>
-  <desc id="description">Six 320-point layouts in After Hours and Cleanroom. A photo button leads the message field. Read, Stamps and Send keep their positions. Attaching a picture temporarily replaces the draft with a local preview and the photo button with Remove.</desc>
+  <title id="title">HELM / MESS · Image composer</title>
+  <desc id="description">Six 320-point layouts in After Hours and Cleanroom. Read leads the message field. Photo and Stamps are paired beside Send. Attaching a picture temporarily replaces the draft with a local preview and the photo button with Remove.</desc>
   <style>
     text { font-family: 'Noto Sans', sans-serif; fill: #152a42 }
     .label { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #45607c }
@@ -37,7 +37,7 @@
         <rect x="44.5" y="4.5" width="163" height="35" rx="8"/>
         <use xlink:href="#pair"/>
       </g>
-      <use xlink:href="#photo" x="22" y="22"/><use xlink:href="#check" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <use xlink:href="#check" x="22" y="22"/><use xlink:href="#photo" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
       <circle cx="298" cy="22" r="18" fill="#404057"/><use xlink:href="#plane" x="298" y="22" color="#bfbccc"/>
       <text x="55" y="27" class="field" style="fill:#bfbccc">Write a message</text>
     </g>
@@ -60,7 +60,7 @@
         <use xlink:href="#pair"/>
         <rect x="44.5" y="4.5" width="163" height="35" rx="8" fill="white"/>
       </g>
-      <use xlink:href="#check" x="228" y="22"/>
+      <use xlink:href="#check" x="22" y="22"/>
       <use xlink:href="#send" x="298" y="22"/>
     </g>
     <linearGradient id="sky" x2="0" y2="100%"><stop stop-color="#525e9b"/><stop offset=".58" stop-color="#fa9682"/><stop offset="1" stop-color="#ffcc85"/></linearGradient>
@@ -74,33 +74,33 @@
   </defs>
   <rect width="1104" height="1044" fill="#f1f3f7"/>
   <text x="56" y="42" class="label">HELM  /  MESS     •     PHASE 02</text>
-  <text x="1048" y="42" text-anchor="end" class="label">PROPOSAL     /     320 PT PANES</text>
+  <text x="1048" y="42" text-anchor="end" class="label">LAYOUT     /     320 PT PANES</text>
   <text x="54" y="92" class="title">Send a photo</text>
-  <text x="56" y="122" class="note">One new button on the left. Mark as Read, Stamps and Send keep their places on the right.</text>
+  <text x="56" y="122" class="note">Mark as Read stays on the left. Photo and Stamps share a control beside Send.</text>
   <path d="M56 145H1048M56 575H1048M56 863H1048" stroke="#cbd5e2"/>
   <g transform="translate(56 0)">
     <text x="0" y="180" class="num">01</text><text x="36" y="180" class="state">Choose an image</text>
     <text y="206" class="note">On the web the photo button opens the file chooser directly.</text>
     <g transform="translate(0 223) scale(1.5)"><use xlink:href="#chat"/>
-      <rect x="4.5" y="178.5" width="35" height="35" rx="6" stroke="#ffa378" stroke-width="1.6" fill="none"/>
+      <rect x="212.5" y="178.5" width="31" height="35" rx="6" stroke="#ffa378" stroke-width="1.6" fill="none"/>
     </g>
   </g>
   <g transform="translate(56 44)">
     <text y="566" class="num">03</text><text x="36" y="566" class="state">Writing a longer message</text>
-    <text y="592" class="note">The editor grows. The photo button stays at the top left.</text>
+    <text y="592" class="note">Read stays at the top left. Stamps and Photo move below Send.</text>
     <g transform="translate(0 615) scale(1.5)" class="day">
       <rect width="320" height="112" fill="#f5f9ff"/>
       <g fill="#eff5fd" stroke="#d4e1f0"><rect x="4.5" y="4.5" width="35" height="35" rx="6"/><rect x="280.5" y="44.5" width="35" height="63" rx="6"/><path d="M286 76h24"/></g>
       <rect x="44.5" y="4.5" width="231" height="103" rx="8" stroke="#005fe1" fill="white"/>
       <text class="field" x="55" y="27">The last ferry was heading</text><text class="field" x="55" y="47">back to the harbor.</text>
       <path stroke="#005fe1" stroke-width="1.5" d="M182 32v19"/>
-      <use xlink:href="#photo" x="22" y="22"/><use xlink:href="#send" x="298" y="22"/>
-      <use xlink:href="#smile" x="298" y="60"/><use xlink:href="#check" x="298" y="92"/>
+      <use xlink:href="#check" x="22" y="22"/><use xlink:href="#send" x="298" y="22"/>
+      <use xlink:href="#smile" x="298" y="60"/><use xlink:href="#photo" x="298" y="92"/>
     </g>
     <text y="855" class="num">05</text><text x="36" y="855" class="state">Text draft restored</text>
     <text y="882" class="note">Remove or queue the photo. The original text is still a draft.</text>
     <g transform="translate(0 904) scale(1.5)" class="day">
-      <use xlink:href="#dayBar"/><use xlink:href="#photo" x="22" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <use xlink:href="#dayBar"/><use xlink:href="#photo" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
       <text class="field" x="55" y="27">The last ferry was…</text>
     </g>
   </g>
@@ -125,19 +125,19 @@
       <rect x="69" y="6" width="239" height="56" rx="6" fill="#dceaff"/>
       <text x="80" y="28" font-size="13">I got a photo just before sunset.</text><text x="80" y="49" font-size="11" style="fill:#4f647c">12:19</text>
       <g transform="translate(0 68)">
-        <use xlink:href="#dayBar"/><use xlink:href="#remove" x="22" y="22"/><use xlink:href="#smile" x="260" y="22" opacity=".4"/>
+        <use xlink:href="#dayBar"/><use xlink:href="#remove" x="228" y="22"/><use xlink:href="#smile" x="260" y="22" opacity=".4"/>
         <use xlink:href="#sunset" x="50" y="9"/>
         <text x="83" y="21" font-size="13" font-weight="600">Photo</text><text x="83" y="34" font-size="10" style="fill:#4f647c">JPEG · 1.4 MiB</text>
       </g>
     </g>
     <text y="855" class="num">06</text><text x="36" y="855" class="state">Images not enabled</text>
-    <text y="882" class="note">Keep the current composer and the full width of the field.</text>
+    <text y="882" class="note">Hide Photo and return the extra space to the editor.</text>
     <g transform="translate(0 904) scale(1.5)" class="day">
       <rect width="320" height="44" fill="#f5f9ff"/>
-      <rect x="4.5" y="4.5" width="203" height="35" rx="8" fill="white" stroke="#d4e1f0"/>
-      <text class="field" x="15" y="27" style="fill:#4f647c">Write a message</text>
-      <use xlink:href="#pair" stroke="#d4e1f0" fill="#eff5fd"/>
-      <use xlink:href="#check" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <rect x="44.5" y="4.5" width="191" height="35" rx="8" fill="white" stroke="#d4e1f0"/>
+      <text class="field" x="55" y="27" style="fill:#4f647c">Write a message</text>
+      <g stroke="#d4e1f0" fill="#eff5fd"><rect x="4.5" y="4.5" width="35" height="35" rx="6"/><rect x="240.5" y="4.5" width="35" height="35" rx="6"/></g>
+      <use xlink:href="#check" x="22" y="22"/><use xlink:href="#smile" x="258" y="22"/>
       <circle cx="298" cy="22" r="18" fill="#d4e1f0"/><use xlink:href="#plane" x="298" y="22" color="#4f647c"/>
     </g>
   </g>
