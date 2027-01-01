@@ -1,0 +1,57 @@
+[DOCUMENT]
+TITLE: HELM image pipeline verification — partial evidence
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-IMG-001
+TITLE: Exercise authorized acquisition and cache-only prediction
+STATEMENT: Exercise the video worker against a synthetic transport. Require background preparation, no transfer on a predicted miss, and a successful subsequent foreground request. This does not exercise live provider authorization or every image consumer.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-IMG-001
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-IMG-002
+TITLE: Reject late publication and preserve source ownership
+STATEMENT: Save a derivative, check byte accounting, reject duplicate and replaced-source tickets and reuse an appropriate original without duplicating its body. Test chat thumbnail repair without changing the source grant. Interrupted on-device migration is a separate acceptance scenario.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-IMG-002
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-IMG-003
+TITLE: Exercise browser raster dispatch
+STATEMENT: Simulate browser bitmap and canvas capabilities. Distinguish unsupported, valid and corrupt input, check sizing and release bitmap resources. This does not establish pixel parity on a real browser or Apple hardware.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-IMG-003
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-IMG-004
+TITLE: Reject incomplete prepared benchmark evidence
+STATEMENT: Reject a prepared trace missing full variant coverage, derivative storage or reporting unprepared reads. Use matched heavy and prepared physical journeys to measure successful draws and frame timing separately. A valid trace is not a performance pass or evidence of live synchronization.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-IMG-004
+  ROLE: Verifies

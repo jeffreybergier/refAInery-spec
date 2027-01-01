@@ -185,6 +185,8 @@
       "source/tests/keyboard_motion_test.h",
       "source/tests/image_send_test.h",
       "source/tests/document_test.c",
+      "source/tests/assets_test.c",
+      "source/tests/test_rec_benchmark.py",
       "source/tests/noc_browser_test.mjs",
       "source/tests/noc_worker_test.c",
       "source/tests/test_document_store.c",

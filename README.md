@@ -5,10 +5,10 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
-**Proposed — awaiting approval:** [Image synchronization and display](requirements/helm-images.sdoc)
+**Approved:** [Image synchronization and display](requirements/helm-images.sdoc)
 (RF-SYS-HELM-IMG-001–010). The UI promotes the same work that background
-sync schedules. These are review requirements and acceptance criteria, not
-an implementation or a claim of passing platform verification.
+sync schedules. See the [software refinements](requirements/helm-image-software.sdoc).
+Approval and trace links do not establish platform verification.
 
 **Approved:** [Navigation titles and content availability](requirements/helm-navigation.sdoc)
 (RF-SYS-HELM-NAV-001–006). Corresponding presentation requirements are recorded

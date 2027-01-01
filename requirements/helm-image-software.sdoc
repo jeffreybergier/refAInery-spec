@@ -1,0 +1,75 @@
+[DOCUMENT]
+TITLE: HELM image pipeline software requirements
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-IMG-001
+TITLE: Schedule committed assets and promote by exact identity
+STATEMENT: Register eligible work from committed catalogs and hydrated documents, retaining retry and eviction markers. Identify an operation by profile, authorized source key and revision, separating full viewer and prepared display purposes without separate network acquisitions. Both background and visible work shall use the owning synchronization lane, its grant checks and the same preparation contract. A prediction is a local read only. A visible miss may raise urgency but shall not override access, backoff or retention. The UI shall not own acquisition or publish download buffers directly.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-001
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-002
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-003
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-IMG-002
+TITLE: Commit only current display variants and recover missing work
+STATEMENT: Bind prepared bytes to immutable source content, recipe and a non-reused preparation ticket. Accept a suitable source without copying it. For oversized inputs commit a bounded derivative and charge storage before reporting readiness. Preserve photo generations and private draft boundaries. Reject late completion after replacement, last-reference deletion or access loss. Backfill metadata in bounded batches, repair locally where possible and avoid blocking navigation on corpus size.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-004
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-008
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-009
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-IMG-003
+TITLE: Decode bounded native rasters behind one interface
+STATEMENT: Return owned straight-alpha RGBA pixels to the renderer. Enforce byte, dimension and allocation limits independently of codec choice. Use ImageIO on Apple platforms and asynchronous browser-native worker facilities where supported. Distinguish unavailable capability from invalid input. Preserve portable processing for unsupported capabilities. Keep selection and attachment policies outside the codec and private data out of shared received-asset storage.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-005
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-IMG-004
+TITLE: Bound display work and measure prepared reads separately
+STATEMENT: Prioritize visible content over bounded local predictions. Preserve the independent preview, picker, video and viewer budgets. Decode persistent thumbnails from committed storage and reject stale results before display. Measure prepared and original-only workloads separately with matched fixtures, controls and gestures. Report missing rows, successful image draws, redundant stationary uploads, original and derivative bytes and unprepared reads independently of frame gaps.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-006
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-IMG-010
+  ROLE: Refines
