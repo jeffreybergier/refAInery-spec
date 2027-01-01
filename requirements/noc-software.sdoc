@@ -104,7 +104,7 @@ RELATIONS:
 [SOFTWARE_REQUIREMENT]
 UID: RF-SW-NOC-010
 TITLE: Serve each client from its own saved cursor on one feed
-STATEMENT: NOC shall serve the shared client-visible state from one ordered change feed, giving a client without a cursor a snapshot plus the cursor of its last change, and a client with a resumable cursor only the changes after it in feed order with no gap across the transition to live delivery. On reconnect NOC shall honor the supplied saved cursor, including replay of a change received but not committed by the client. An expired cursor shall produce an explicit reset rather than a silent skip.
+STATEMENT: NOC shall serve the shared client-visible state from one ordered change feed, giving a client without a cursor a snapshot plus the cursor of its last change, and a client with a resumable cursor only the changes after it in feed order with no gap across the transition to live delivery. On reconnect NOC shall honor the supplied saved cursor, including replay of a change received but not committed by the client. An expired cursor shall produce an explicit reset rather than a silent skip. A one-shot poll shall return the same initial snapshot or replay and a ready cursor, then close the response without occupying a live subscriber slot.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-051
