@@ -5,11 +5,11 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
-**Proposed for approval:** [Navigation titles and content availability](requirements/helm-navigation.sdoc)
-(RF-SYS-HELM-NAV-001–006). The proposal includes corresponding presentation changes
+**Approved:** [Navigation titles and content availability](requirements/helm-navigation.sdoc)
+(RF-SYS-HELM-NAV-001–006). Corresponding presentation requirements are recorded
 in RF-SW-HELM-001/008/010, RF-SYS-BUNK-SYNC-004, RF-SW-BUNK-UI,
 RF-SYST-BUNK-SYNC-004, RF-SYS-HELM-MEDIA-005, RF-SW-MEDIA-HELM-002/005
-and RF-SW-REC-008. No implementation or platform verification is claimed.
+and RF-SW-REC-008. Approval does not establish platform verification.
 
 The [Markdown reading capability map](requirements/document-capability-map.md) links
 the common body format, HELM reader and module conversion requirements. The [wire
