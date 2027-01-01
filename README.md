@@ -32,6 +32,12 @@ HELM is served directly at `/`, with fragment navigation and no legacy
 application paths, redirects or fallback. Outstanding workflow and platform
 verification belongs to HELM.
 
+[HELM chat receipts](requirements/helm-chat-receipts.sdoc) distinguish the
+operator's Seen position from Matrix readers and confirmed FLOOR instructions.
+The focused browser cases are in `source/tests/system/smoke.test.mjs` and
+`source/tests/system/floor-operator.test.mjs`. The iOS `noc-sync-test` fixture
+checks cached positions, not visual parity.
+
 ## NOC system requirements
 
 [`requirements/noc-system.sdoc`](requirements/noc-system.sdoc) specifies the
