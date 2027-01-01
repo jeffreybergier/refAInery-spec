@@ -15,9 +15,11 @@ Read HTML-only and long messages and retrieve incoming files without leaving MES
 - List available attachment names, types, and sizes when supplied. A download must pass the existing NOC authorization boundary and address an exact account, mailbox, message, and part. Downloads are forced as files rather than rendered inline, are bounded, and expose no local paths. Report missing, unavailable, or oversized content without implying the message has no attachments.
 - Verify with disposable fixtures: a long Unicode body, mixed and HTML-only bodies, unsafe markup that neither executes nor requests remote resources in a browser, a successful download with exact bytes, unauthenticated denial, and wrong-message and oversized requests.
 
-## Proposed HELM extension
+## HELM attachment extensions
 
 [Preview incoming attachments — V1](SPEC-mail-attachment-preview.md) specifies local JPEG, PNG and literal text previews after an explicit authorized download. NOC continues to force file downloads.
+
+[Open other attachments with the system — V2](SPEC-mail-attachment-handoff.md) proposes platform handoff for formats outside the V1 viewers: default application on Mac, system preview or Open In on iOS, and browser download on the web.
 
 ## Boundaries
 
