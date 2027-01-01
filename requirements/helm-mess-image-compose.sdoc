@@ -1,0 +1,246 @@
+[DOCUMENT]
+TITLE: HELM MESS — compose one local image (Phase 2, proposed)
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+- TAG: SOFTWARE_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Refines
+  - TYPE: File
+    ROLE: Implementation
+- TAG: SOFTWARE_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+- TAG: SYSTEM_TEST
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+  - TYPE: File
+    ROLE: Test
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-007
+TITLE: Choose, review and send one photo in a MESS conversation
+STATEMENT: On iOS and NOC-hosted WebAssembly the user shall be able to choose one local still image, inspect or remove it, and explicitly queue it to the exact open MESS chat without losing a text draft. Selection and review stay local. Only Send commits a new outbound intent. The user can queue offline under a previously committed grant and follow the result across restart. Use the existing Phase 1 NOC service, not a direct upload to Matrix. This increment excludes captions, multiple selections, animation, camera capture, paste, drag and drop, general files, Mail, FLOOR and personal photo-library management. It neither enables server writes nor changes the Phase 1 CLI.
+VERIFICATION: Run RF-SYST-HELM-011 with disposable accounts and synthetic images separately on both clients. Save the platform, build, geometry, screenshot and operation counts for each run. Missing platform results are an open release gate, not a pass. The companion helm-mess-image-compose.svg illustrates proposed states, not test evidence.
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-027
+TITLE: Offer a photo action independently of stamps and read receipts
+STATEMENT: Shared HELM shall project the conversation's sendImage boolean from NOC per authenticated profile, provider/account and exact room. Only an explicit true enables attaching. Missing, false, malformed or superseded grants shall not be inferred from sendText, sendArtwork, artworkMode, pack availability, display name or another room. Preserve the last committed grant during a transport outage, but apply authoritative revocation. Without a grant or existing attachment omit the button and reclaim its space. An existing photo remains reviewable and removable within its authorized profile if only send permission is lost; disable Send and explain why. Never transfer an attachment or operation across profiles, accounts or rooms.
+VERIFICATION: Compare identical titles across LINE, Messages and generic Matrix rooms with and without packs, text-only and read-only rooms, an older catalog, offline reopening, permission loss and a profile change. Exercise Mark as Read independently. Neither reading nor attaching shall invoke the other action.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-060
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-028
+TITLE: Add one leading control without moving existing send and receipt targets
+STATEMENT: In an eligible MESS chat, place a rounded landscape-image button before the rounded field, then the joined Mark as Read and Stamps pair and the circular paper-plane Send. Keep the single 44-point compact bar, 4-point outer insets and gaps, 36-point photo and Send buttons, and 64 by 36 pair. At 320 points use x=4, 44, 212 and 280 respectively with a 164 by 36 field. Let the field absorb changes in pane width. Without Photo, retain the original 204-point field at 320. Use After Hours and Cleanroom tokens, upright glyphs, distinct enabled, focused, pressed and disabled states, and semantic control names including Attach photo, Remove photo, Review photo and Send photo. Support keyboard activation of the focused control. Do not add a second toolbar or hide Read or Stamps behind a menu.
+VERIFICATION: At 320, 375 and wide multi-pane sizes compare the compact, selected, disabled and stamp layouts with the companion mockups. Exercise mouse, keyboard and touch, including the boundary between every adjacent pair of controls. Verify disabled, hidden and overlapping transition targets cannot invoke a neighbor.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-029
+TITLE: Keep editor growth, hit testing and keyboard motion aligned
+STATEMENT: Determine wrapping at the current compact field width, not the expanded width. On focused multiline text or a newline, grow to the existing 112-point bar when space permits. Keep Photo at upper left and Send at upper right with Stamps above Read below Send. At 320 points the expanded field is 232 by 104 with Photo, 272 by 104 without. Constrain growth on short screens, scroll inside the editor and reverse on return to one line. Use the same current geometry for painting, native editing and hit testing throughout keyboard motion, resize and interruption. Preserve selection, input method composition and bottom pinning or the reader's anchor. Never submit preedit text, let a picker dismissal trigger an underlying control or keep redrawing at rest.
+VERIFICATION: Drive the shared keyboard-motion fixture across both wrap thresholds and layouts. Inspect intermediate hits and editor bounds, rapid focus changes, active composition, rotation, short screens and a keyboard interrupted by a picker. Check both pinned and scrolled-back conversations.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-030
+TITLE: Use native image sources with one shared picker lifecycle
+STATEMENT: Shared C shall own availability, action presentation, selection identity, errors and all send decisions. For one available source open the native chooser directly. For multiple sources show a pane-local Photo Library / Choose File / Cancel action sheet. On the web open a single-file image input during a valid user gesture, not a later render tick. On iOS use the photo library across the existing ARMv7 iOS 5 and ARM64 iOS 7 deployment floors and offer document import where available at runtime (iOS 8 or later). Provide the photo-library privacy explanation. Do not require a modern-only picker, raise deployment floors or build an HTML composer. Platform adapters shall return only the user-selected local data, cancellation or a safe error. A library-provided still without file bytes may be exported locally to a supported bounded representation before review.
+VERIFICATION: Test the real file dialog on WASM, photo selection on legacy iOS, and both sources on a newer iOS runtime. Cancel, deny access, background, reopen the same file and return late after navigating, replacing the pane or changing profile. Accept at most one completion for the originating live selection; discard stale results and release temporary handles. No chooser outcome by itself shall queue, upload, send or mark read.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-031
+TITLE: Prepare and review a bounded preview without uploading the image
+STATEMENT: Accept one JPEG, PNG or HEIC still of 1 byte to 8 MiB inclusive. Check actual file content and size, not just a name or chooser filter. Reject invalid, animated, unsupported and over-limit selections with actionable feedback. Keep reads, validation, thumbnail work, full-size downsampling and encoding off the render loop. Bound each decoded preview to the existing 4 MiB RGBA budget. Use the system decoder where needed. If a supported format cannot be previewed locally, show Preview unavailable, type and size and require explicit confirmation before queueing without a preview. Do not upload to obtain a preview. MESS remains authoritative for validation, orientation, stripping metadata and preparing the final 2,048-pixel rendition.
+VERIFICATION: Try a rotated photograph, transparent PNG, HEIC with and without local decoding, disguised file, animation, truncated input, extreme dimensions and the size boundary plus one byte. Check bounded work on ARMv7 and WASM, failure recovery, no upload on preview, and no automatic acceptance of an unpreviewable file.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-032
+TITLE: Keep the attachment separate from text and owned artwork
+STATEMENT: Show local preparation progress with Send disabled. Once attached, collapse to the compact bar and replace Photo with Remove (×). Replace the editor with a review target showing a 26-point thumbnail or explicit unavailable indicator, Photo, type and size. Tapping it opens a pane-scoped review with Done; closing it does not send. Disable Stamps, keep Read independently available, and direct the plane only to the photo. A selected standalone stamp instead retains its existing Clear and Send controls and disables Photo until cleared or queued. Never silently replace one attachment with another. Preserve the exact text, line breaks and inline emoji mapping under the photo. Restore them on removal or successful local queue commit without sending them. Do not bind editor Return or picker confirmation to photo submission. Suppress repeat activation while committing and consume the triggering release so it cannot send the restored draft.
+VERIFICATION: Attach over a multiline Unicode draft containing LINE emoji. Remove, attach again, review, double-tap Send and reopen the conversation. Verify exactly one image intent, unchanged draft and no text, stamp, caption or receipt side effect. Repeat with standalone stamp selected, cancellation, storage failure and permission loss during preparation.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-033
+TITLE: Persist private image drafts and transfer ownership atomically to the outbox
+STATEMENT: Keep at most one ready image draft per exact conversation and profile. Store a private immutable copy of the selected bytes, media description and preview identity, not a path, picker URL, external handle or received-media cache entry. Restore it after navigation, relaunch and browser reload. Limit combined draft and outbox image payloads to 32 MiB per profile, count shared bytes once, and refuse new data visibly at capacity without evicting unsent images or text. Regenerate previews independently of the payload budget. Use one shared SQLite ownership model. On explicit Send, commit the exact bytes, target and one Phase 1 operation ID to the durable outbox and consume only that photo draft atomically. Flush browser persistence before dispatch. A failed commit must leave the photo recoverable and block network submission. Keep image bytes out of list projections, logs, links, diagnostics and text or artwork fields.
+VERIFICATION: Reopen after removing or changing the original file. Test offline queueing, storage pressure, a full disk or IndexedDB quota error, interrupted commit and reload before the first POST. Confirm no request precedes durability and the restored state owns one draft or one operation, never both. Verify unrelated profiles, text drafts, stamps and received media are unaffected.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-065
+  ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-HELM-034
+TITLE: Dispatch and reconcile a photo with the Phase 1 operation contract
+STATEMENT: The shared worker shall revalidate the exact profile, room and current image grant before first dispatch or re-dispatch. Hold queued sends while offline or awaiting fresh authorization; surface a revoked or removed target without rerouting. Use only the authenticated NOC POST /api/mess/send-image contract of RF-SW-NOC-033 with id, operationId and canonical Base64 image. Support the full 8 MiB input and image-specific deadlines on both transports. Show one local photo bubble with queued, sending, unknown, failed or Matrix-accepted state. Keep the UI responsive and distinguish rejection from lost acknowledgement. On interruption or retry consult GET /api/mess/send-status first. Repeat the identical operation and bytes only after an authoritative not-found within the seven-day lifetime and a current grant. Never replay a known failure, pending or uncertain server receipt, expired intent or changed payload as a new operation. Allow status checks independently of new-send eligibility. Accept only the matching operation and room. Match accepted bubbles to authoritative history by exact event ID, never by filename, image similarity or time. Release full local bytes after acceptance, explicit safe discard or expiry; keep a bounded placeholder until reconciliation. Local cleanup must not cancel or delete a server event.
+VERIFICATION: Delay, reject and drop upload and event replies separately; include 413, 422, authorization failure, disconnect, expired ID and malformed or mismatched receipt. Check one upload and one event despite a lost acceptance reply, not a claim of bridge delivery. Check both history-before-receipt and receipt-before-history and confirm that another identical photo remains distinct.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-063
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-070
+  ROLE: Refines
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-001
+  ROLE: Refines
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-027
+TITLE: Exercise composer geometry and action routing
+STATEMENT: Extend the shared SDL render-loop and keyboard-motion checks with the six illustrated states, both themes, 320 and 375 points, wide panes and intermediate frames. Vary image, stamp and read eligibility separately. Assert exact paint, focus, tap ownership, no accidental send, no sustained repaint and no regressions to the original bar.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-027
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-028
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-029
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-030
+TITLE: Exercise chooser completion, review and draft isolation
+STATEMENT: Use deterministic picker completions and bounded image fixtures plus actual platform picker checks. Exercise cancellation, invalid data, no preview, repeated selection, stale callbacks, thumbnail pressure, review dismissal, duplicate taps and restoration of exact inline selections. Count zero image requests before explicit Send.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-030
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-031
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-032
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-033
+TITLE: Exercise durable storage, permissions and receipt recovery
+STATEMENT: Run shared store and worker fixtures with isolated native storage and browser persistence. Interrupt at every ownership and dispatch boundary. Compare original bytes, room, operation ID, request order, status and event counts across restart. Verify rejection, safe cleanup, maximum-size input, revoked grants, quota failures and expiry. Inspect diagnostic output for private data.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-033
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SW-HELM-034
+  ROLE: Verifies
+
+[SYSTEM_TEST]
+UID: RF-SYST-HELM-011
+TITLE: Prove the same photo workflow on iOS and browser HELM
+STATEMENT: Run connected HELM against isolated NOC, MESS and a loopback Matrix fixture using two similarly named rooms. On each target use a real picker to cancel, attach, review, remove and send over a saved draft. Include offline queue, restart, reconnection, lost acknowledgement, permission loss and duplicate taps. Verify no premature traffic, one correctly addressed image, intact text draft, exact history reconciliation and no duplicate after reload. Check text, read and owned artwork controls independently. Exercise legacy photo-only iOS and document-capable iOS. Record evidence separately; builds, mockups, CLI sends, a synthetic adapter and one platform's results cannot establish parity. No live contact may receive a test message.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-007
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-HELM-002
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: RF-SYS-061
+  ROLE: Verifies

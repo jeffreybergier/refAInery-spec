@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1104 1044" width="1104" height="1044" role="img" aria-labelledby="title description">
+  <title id="title">HELM / MESS · Image composer proposal</title>
+  <desc id="description">Six 320-point layouts in After Hours and Cleanroom. A photo button leads the message field. Read, Stamps and Send keep their positions. Attaching a picture temporarily replaces the draft with a local preview and the photo button with Remove.</desc>
+  <style>
+    text { font-family: 'Noto Sans', sans-serif; fill: #152a42 }
+    .label { font-size: 13px; font-weight: 700; letter-spacing: 1.8px; fill: #45607c }
+    .title { font-size: 36px; font-weight: 700; letter-spacing: -1px }
+    .state { font-size: 19px; font-weight: 700 }
+    .num { fill: #00685e; font-weight: 700; font-size: 16px }
+    .note { font-size: 15px; fill: #445d78 }
+    .field { font-size: 14px }
+    .chat { font-size: 13px; fill: #fff6ea }
+    .sub { font-size: 11px; fill: #bfbccc }
+    .action { font-size: 14px; text-anchor: middle; fill: #ffa378; font-weight: 600 }
+    .night { color: #fff6ea }
+    .day { color: #142a41 }
+  </style>
+  <defs>
+    <!-- Original line drawings in the shared composer's 36-point visual slots. -->
+    <g id="photo" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round">
+      <rect x="-9" y="-7.5" width="18" height="15" rx="2.4"/>
+      <circle cx="-4" cy="-3" r="1.6" fill="currentColor" stroke="none"/>
+      <path d="M-8 5l4-4 2 2 5-6 6 7"/>
+    </g>
+    <path id="check" d="M-7 0l4.6 5L7-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="smile" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+      <circle r="9"/><path d="M-3.8 2q3.8 5.5 7.6 0M-3-2.5v.3M3-2.5v.3"/>
+    </g>
+    <path id="plane" d="M-10-1L8-9 3 9-1 2zM-1 2l9-11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+    <path id="remove" d="M-6-6L6 6M6-6L-6 6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    <g id="send"><circle r="18" fill="#005fe1"/><use xlink:href="#plane" color="#f5f9ff"/></g>
+    <g id="pair"><rect x="212.5" y="4.5" width="63" height="35" rx="6"/><path d="M244 10v24"/></g>
+    <g id="nightBar" class="night">
+      <rect width="320" height="44" fill="#131324"/>
+      <g fill="#27273e" stroke="#404057">
+        <rect x="4.5" y="4.5" width="35" height="35" rx="6"/>
+        <rect x="44.5" y="4.5" width="163" height="35" rx="8"/>
+        <use xlink:href="#pair"/>
+      </g>
+      <use xlink:href="#photo" x="22" y="22"/><use xlink:href="#check" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <circle cx="298" cy="22" r="18" fill="#404057"/><use xlink:href="#plane" x="298" y="22" color="#bfbccc"/>
+      <text x="55" y="27" class="field" style="fill:#bfbccc">Write a message</text>
+    </g>
+    <g id="chat">
+      <rect width="320" height="218" fill="#19192c"/>
+      <text x="16" y="23" class="chat" font-weight="700">Boiler Room</text>
+      <rect x="12" y="36" width="246" height="66" rx="6" fill="#27273e"/>
+      <text x="23" y="54" class="chat" style="fill:#ffa378" font-weight="700">Sparks</text>
+      <text x="23" y="74" class="chat">How was the view from the pier?</text>
+      <text x="23" y="94" class="sub">12:18</text>
+      <rect x="80" y="108" width="228" height="60" rx="6" fill="#5d464e"/>
+      <text x="91" y="131" class="chat">I got a photo just before sunset.</text>
+      <text x="91" y="155" class="sub">12:19</text>
+      <use xlink:href="#nightBar" y="174"/>
+    </g>
+    <g id="dayBar" class="day">
+      <rect width="320" height="44" fill="#f5f9ff"/>
+      <g fill="#eff5fd" stroke="#d4e1f0">
+        <rect x="4.5" y="4.5" width="35" height="35" rx="6"/>
+        <use xlink:href="#pair"/>
+        <rect x="44.5" y="4.5" width="163" height="35" rx="8" fill="white"/>
+      </g>
+      <use xlink:href="#check" x="228" y="22"/>
+      <use xlink:href="#send" x="298" y="22"/>
+    </g>
+    <linearGradient id="sky" x2="0" y2="100%"><stop stop-color="#525e9b"/><stop offset=".58" stop-color="#fa9682"/><stop offset="1" stop-color="#ffcc85"/></linearGradient>
+    <clipPath id="crop"><rect width="26" height="26" rx="4"/></clipPath>
+    <g id="sunset" clip-path="url(#crop)">
+      <rect width="26" height="26" fill="url(#sky)"/><circle cx="17" cy="13" r="4" fill="#fff4c0"/>
+      <path d="M0 12L7 9 15 17 26 13V26H0" fill="#514165"/><path d="M0 17H26V26H0" fill="#356481"/>
+      <path d="M12 18h9m-7 2h5m-3 2h4" stroke="#ffc184" stroke-width="1.2"/>
+      <path d="M0 7L4 9 7 16 10 19 0 22" fill="#1b283d"/>
+    </g>
+  </defs>
+  <rect width="1104" height="1044" fill="#f1f3f7"/>
+  <text x="56" y="42" class="label">HELM  /  MESS     •     PHASE 02</text>
+  <text x="1048" y="42" text-anchor="end" class="label">PROPOSAL     /     320 PT PANES</text>
+  <text x="54" y="92" class="title">Send a photo</text>
+  <text x="56" y="122" class="note">One new button on the left. Mark as Read, Stamps and Send keep their places on the right.</text>
+  <path d="M56 145H1048M56 575H1048M56 863H1048" stroke="#cbd5e2"/>
+  <g transform="translate(56 0)">
+    <text x="0" y="180" class="num">01</text><text x="36" y="180" class="state">Choose an image</text>
+    <text y="206" class="note">On the web the photo button opens the file chooser directly.</text>
+    <g transform="translate(0 223) scale(1.5)"><use xlink:href="#chat"/>
+      <rect x="4.5" y="178.5" width="35" height="35" rx="6" stroke="#ffa378" stroke-width="1.6" fill="none"/>
+    </g>
+  </g>
+  <g transform="translate(56 44)">
+    <text y="566" class="num">03</text><text x="36" y="566" class="state">Writing a longer message</text>
+    <text y="592" class="note">The editor grows. The photo button stays at the top left.</text>
+    <g transform="translate(0 615) scale(1.5)" class="day">
+      <rect width="320" height="112" fill="#f5f9ff"/>
+      <g fill="#eff5fd" stroke="#d4e1f0"><rect x="4.5" y="4.5" width="35" height="35" rx="6"/><rect x="280.5" y="44.5" width="35" height="63" rx="6"/><path d="M286 76h24"/></g>
+      <rect x="44.5" y="4.5" width="231" height="103" rx="8" stroke="#005fe1" fill="white"/>
+      <text class="field" x="55" y="27">The last ferry was heading</text><text class="field" x="55" y="47">back to the harbor.</text>
+      <path stroke="#005fe1" stroke-width="1.5" d="M182 32v19"/>
+      <use xlink:href="#photo" x="22" y="22"/><use xlink:href="#send" x="298" y="22"/>
+      <use xlink:href="#smile" x="298" y="60"/><use xlink:href="#check" x="298" y="92"/>
+    </g>
+    <text y="855" class="num">05</text><text x="36" y="855" class="state">Text draft restored</text>
+    <text y="882" class="note">Remove or queue the photo. The original text is still a draft.</text>
+    <g transform="translate(0 904) scale(1.5)" class="day">
+      <use xlink:href="#dayBar"/><use xlink:href="#photo" x="22" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <text class="field" x="55" y="27">The last ferry was…</text>
+    </g>
+  </g>
+  <g transform="translate(568 0)">
+    <text y="180" class="num">02</text><text x="36" y="180" class="state">Pick a source on iOS</text>
+    <text y="206" class="note">With only one source, go straight to the photo library.</text>
+    <g transform="translate(0 223) scale(1.5)">
+      <use xlink:href="#chat"/>
+      <rect width="320" height="218" fill="#070716" opacity=".68"/>
+      <rect x="10" y="68" width="300" height="88" rx="4" fill="#27273e"/>
+      <path d="M10 112H310" stroke="#404057"/>
+      <text x="160" y="95" class="action">Photo Library</text><text x="160" y="139" class="action">Choose File</text>
+      <rect x="10" y="164" width="300" height="44" rx="4" fill="#27273e"/>
+      <text x="160" y="191" class="action">Cancel</text>
+    </g>
+  </g>
+  <g transform="translate(568 44)">
+    <text y="566" class="num">04</text><text x="36" y="566" class="state">Photo ready</text>
+    <text y="592" class="note">Tap the photo to review, × to remove, or the plane to send.</text>
+    <g transform="translate(0 615) scale(1.5)" class="day">
+      <rect width="320" height="68" fill="white"/>
+      <rect x="69" y="6" width="239" height="56" rx="6" fill="#dceaff"/>
+      <text x="80" y="28" font-size="13">I got a photo just before sunset.</text><text x="80" y="49" font-size="11" style="fill:#4f647c">12:19</text>
+      <g transform="translate(0 68)">
+        <use xlink:href="#dayBar"/><use xlink:href="#remove" x="22" y="22"/><use xlink:href="#smile" x="260" y="22" opacity=".4"/>
+        <use xlink:href="#sunset" x="50" y="9"/>
+        <text x="83" y="21" font-size="13" font-weight="600">Photo</text><text x="83" y="34" font-size="10" style="fill:#4f647c">JPEG · 1.4 MiB</text>
+      </g>
+    </g>
+    <text y="855" class="num">06</text><text x="36" y="855" class="state">Images not enabled</text>
+    <text y="882" class="note">Keep the current composer and the full width of the field.</text>
+    <g transform="translate(0 904) scale(1.5)" class="day">
+      <rect width="320" height="44" fill="#f5f9ff"/>
+      <rect x="4.5" y="4.5" width="203" height="35" rx="8" fill="white" stroke="#d4e1f0"/>
+      <text class="field" x="15" y="27" style="fill:#4f647c">Write a message</text>
+      <use xlink:href="#pair" stroke="#d4e1f0" fill="#eff5fd"/>
+      <use xlink:href="#check" x="228" y="22"/><use xlink:href="#smile" x="260" y="22"/>
+      <circle cx="298" cy="22" r="18" fill="#d4e1f0"/><use xlink:href="#plane" x="298" y="22" color="#4f647c"/>
+    </g>
+  </g>
+</svg>

@@ -126,7 +126,15 @@ MESS. It extends [text sending](requirements/mess-matrix-send.sdoc) without
 changing [owned artwork delivery](requirements/mess-matrix-artwork.sdoc).
 Run `node --test tests/mess-image.system.mjs` from the sibling NOC checkout
 for the CLI and service acceptance case with an isolated Matrix server.
-HELM pickers and live bridge verification are separate work.
+Live bridge verification remains separate.
+
+[HELM photo composition, Phase 2](requirements/helm-mess-image-compose.sdoc)
+proposes a leading photo button, platform pickers, private drafts and durable
+image sends using the Phase 1 API. The [six composer mockups](requirements/helm-mess-image-compose.svg)
+show the proposed 320-point layout in both themes. They are design references,
+not screenshots of an implemented client.
+
+![Proposed HELM MESS photo controls](requirements/helm-mess-image-compose.svg)
 
 [`requirements/bunk-system.sdoc`](requirements/bunk-system.sdoc) expands
 `RF-SYS-077` into requirements for the private side of the ship: address books,
