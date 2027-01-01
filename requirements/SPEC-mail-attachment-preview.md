@@ -1,5 +1,7 @@
 # HELM Mail delta: Preview incoming attachments — V1
 
+Historical baseline: [V3](SPEC-mail-attachment-handoff.md) replaces the file and pixel limits, unsupported-file behavior and related tests below.
+
 Status: proposed · Capability: [mail-incoming-content](SPEC-mail-incoming-content.md) · Refines [RF-SW-HELM-006](helm-software.sdoc) and [RF-SW-MAIL-005](mess-mail-daily.sdoc). Inherits [RF-SW-MESS-DOC-002](mess-documents.sdoc).
 
 ## Objective

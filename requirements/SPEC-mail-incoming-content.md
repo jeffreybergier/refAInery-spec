@@ -19,7 +19,7 @@ Read HTML-only and long messages and retrieve incoming files without leaving MES
 
 [Preview incoming attachments — V1](SPEC-mail-attachment-preview.md) specifies local JPEG, PNG and literal text previews after an explicit authorized download. NOC continues to force file downloads.
 
-[Open other attachments with the system — V2](SPEC-mail-attachment-handoff.md) proposes platform handoff for formats outside the V1 viewers: default application on Mac, system preview or Open In on iOS, and browser download on the web.
+[Attachment limits and system handoff — V3](SPEC-mail-attachment-handoff.md) supersedes V1 size limits. Transfer up to 25 MiB per part; use platform handoff beyond the built-in previews (5 MiB for photos, 512 KiB for text) and for other formats: default application on Mac, system preview or Open In on iOS, and browser download on the web.
 
 ## Boundaries
 
