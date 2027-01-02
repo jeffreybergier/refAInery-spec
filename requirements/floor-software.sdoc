@@ -1816,3 +1816,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-015
   ROLE: Refines
+
+[SOFTWARE_REQUIREMENT]
+UID: RF-SW-FLOOR-206
+TITLE: Gate durable intake on a disposable Pi worker handshake
+STATEMENT: Before inserting any new submission, run the real worker readiness handshake with the effective role-specific grants, session, and resolved model for the root and reachable delegates. Limit concurrent worker probes and bound the intake wait. Prompt nothing, use isolated temporary session storage, and dispose of the process and resources before returning. Return safe mismatch or probe-unavailable diagnostics; never return raw subprocess or provider output. Matching accepted command replays return the stored receipt before probing.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SYS-095
+  ROLE: Refines

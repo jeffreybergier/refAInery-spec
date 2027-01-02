@@ -2028,6 +2028,15 @@ RELATIONS:
   VALUE: RF-SW-FLOOR-205
   ROLE: Verifies
 
+[SOFTWARE_TEST]
+UID: RF-SWT-FLOOR-188
+TITLE: Verify prompt-free worker preflight and rejection before durable intake
+STATEMENT: Exercise real Pi against a loopback model fixture. A missing grant on the root, direct child or transitive child returns the agent and tool, leaving no durable request, run, receipt, or persistent Pi history and no completion call. Check unrelated roots, a fixed retry, and an accepted replay after drift. Stall a worker and check bounded rejection and process and temporary-directory cleanup. Verify the NOC relay preserves the rejection across a slow probe without returning a success receipt.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-FLOOR-206
+  ROLE: Verifies
+
 [SYSTEM_TEST]
 UID: RF-SYST-046
 TITLE: Verify two independent Gufo workers and a grounded root answer in HELM

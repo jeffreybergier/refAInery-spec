@@ -335,3 +335,11 @@ CATEGORY: Functional (history retention)
 STATEMENT: FLOOR shall automatically purge an eligible unit only when expiringSince is non-NULL, at least 10 days have elapsed since that mark and no activity is newer than the mark. Both intervals use elapsed wall time, including downtime. Never purge active work. Remove the native Pi transcripts and the corresponding FLOOR history, not just their list entries. All HELM replicas shall remove that history through NOC on their next successful synchronization. Expiration shall not affect unrelated history or recreate a goal on retry.
 VERIFICATION: Restart after 60 days with unmarked, previously marked, reactivated and protected fixtures. Only the unchanged, unprotected, already due unit may be purged. Rebuild the index, retry an old submission and reconnect an offline replica. Check native files, coordinator state and client stores, not just visibility.
 EVIDENCE: Planned. RF-SYST-047 and RF-SYST-HELM-010 cover authoritative removal and replica convergence.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-095
+TITLE: Reject a goal whose worker configuration cannot start
+CATEGORY: Functional (intake)
+STATEMENT: Before accepting new work on any intake surface, FLOOR shall verify the Pi startup contract for the selected root and every transitively reachable delegate. A mismatch or unavailable probe shall reject the whole submission before writing a durable request, run, or success receipt, with a safe diagnostic. Unreachable profiles shall not impede intake. Probes shall be bounded and shall not prompt a model or leave persistent session history. An unchanged retry of an accepted operation shall not repeat preflight; actual workers shall still validate startup.
+VERIFICATION: Submit with an invalid root, direct delegate or transitive delegate and verify rejection without inference or durable state. Submit through an independent root and replay its acceptance after configuration drift. Stall a startup probe and verify timeout, cleanup and no acceptance.
+EVIDENCE: RF-SWT-FLOOR-188 covers the real Pi handshake against disposable state and a loopback provider.
