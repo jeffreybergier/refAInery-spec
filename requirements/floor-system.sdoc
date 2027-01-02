@@ -325,7 +325,7 @@ UID: RF-SYS-093
 TITLE: Warn before expiring inactive Pi sessions and managed goals
 CATEGORY: Functional (history retention)
 STATEMENT: FLOOR shall evaluate history at startup and periodically without requiring a connected client. Treat each ordinary Pi session independently and each managed goal with all its agent sessions as one unit. After at least 20 days without activity, mark an unprotected, inactive unit Expiring by setting its previously NULL expiringSince to the observation time, never a backdated deadline. Newer activity through Pi, FLOOR or HELM shall clear the mark for the entire unit. Keep Forever shall clear the mark and exempt the unit until protection is removed. Reading or synchronizing history shall not extend its life.
-VERIFICATION: With a controlled clock, observe an ordinary session and a blocked multilevel goal just before and at day 20. Resume the former directly in Pi and reply to a child of the latter through HELM. Verify both marks clear, including the lead and siblings. Protect and unprotect an old goal and verify no old mark is restored.
+VERIFICATION: With a controlled clock, observe an ordinary session and a blocked multilevel goal just before and at day 20. Resume the former directly in Pi and reply to the eligible lead of the latter through HELM. Verify both marks clear, including the lead and all descendants. Protect and unprotect an old goal and verify no old mark is restored.
 EVIDENCE: Planned. RF-SYST-047 specifies the restart and activity cases.
 
 [SYSTEM_REQUIREMENT]

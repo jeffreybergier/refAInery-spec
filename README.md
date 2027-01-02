@@ -5,6 +5,8 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
+**Proposed for review: managed FLOOR transcripts.** [HELM behavior](requirements/helm-system.sdoc) (RF-SYS-HELM-003/004 and RF-SYS-090), [controls and links](requirements/helm-software.sdoc) (018, 021–023, 025, 036) and [FLOOR authority](requirements/floor-software.sdoc) (023, 197). Review the [HELM](requirements/helm-verification.sdoc) and [FLOOR](requirements/floor-verification.sdoc) scenarios as acceptance criteria, not evidence of implementation.
+
 **Proposed for review:** [Synchronization and local notifications](requirements/notification-capability-map.md).
 Start with the proposed defaults and platform parity exceptions. The linked
 system requirements and verification scenarios are not approval or test evidence.

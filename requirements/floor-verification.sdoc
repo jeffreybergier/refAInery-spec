@@ -75,7 +75,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-006
 TITLE: Compare all cumulative transcript tiers and error projection
-STATEMENT: Fetch the same saved transcript at each detail tier, including mixed records and a saved failure. Compare the expected card kinds and payloads, then enable the failure override at the lowest tier and assert failure cards appear without unrelated hidden content.
+STATEMENT: Fetch the same saved transcript at each detail tier, including mixed records and a saved failure. Planned: compare managed failure cards with errors omitted, off and on at every tier, in both orders and across page boundaries. Only on shall show them, without unrelated hidden content. Check unchanged terminal outcome, explanation, statistics and ordinary Pi behavior.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-023
@@ -1941,7 +1941,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-FLOOR-181
 TITLE: A managed reply continues the same request, run and transcript
-STATEMENT: In tests/host-pi.mjs send a literal managed reply through NOC and assert the managed tool loadout and previous result reach the provider, the request and run identities and transcript set remain unchanged, and the new report appears in that transcript. Hold the provider response and assert a different reply conflicts, reusing its operation identifier with changed text conflicts, and the exact operation replays acceptance without a second turn. Restart FLOOR mid-reply and assert recovery sees the literal message exactly once and uses the original run. Reply to a completed child over standalone FLOOR and assert the child's own restricted tool grant and transcript are used without waking its former parent or adding a session.
+STATEMENT: In tests/host-pi.mjs send a literal managed reply through NOC and assert the managed tool loadout and previous result reach the provider, the request and run identities and transcript set remain unchanged, and the new report appears in that transcript. Hold the provider response and assert a different reply conflicts, reusing its operation identifier with changed text conflicts, and the exact operation replays acceptance without a second turn. Restart FLOOR mid-reply and assert recovery sees the literal message exactly once and uses the original run. Planned: check capability advertisement and reject new completed or cancelled delegate replies via standalone FLOOR and NOC, including a stale client and nested delegate. Verify no request reopen, provider turn, transcript mutation or retention change. Verify an eligible active delegate still accepts addressed steering and a settled lead can still receive an authorized reply.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-FLOOR-197
