@@ -1,0 +1,61 @@
+[DOCUMENT]
+TITLE: Proposed — FLOOR local goal and session notifications
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-001
+TITLE: Use authoritative goal outcomes
+STATEMENT: FLOOR through NOC shall make eligible terminal outcomes distinguishable by request and execution identity even when the active queue no longer contains the goal. HELM shall never infer success from disappearance, timeout of a read or a missing session.
+VERIFICATION: Finish a short goal between client reads, remove another before execution and interrupt a queue read. Verify only confirmed outcomes qualify after reconnect.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-002
+TITLE: Announce terminal goals once
+STATEMENT: After opt-in, HELM shall notify for completed, failed, interrupted and timed-out goals by default. Submission, queueing, starting and cancellation requests shall not notify. Confirmed cancellation shall be optional and off by default. A distinct new execution may notify again.
+VERIFICATION: Replay queue and session projections for the same outcome, then run a new execution and exercise each terminal state with cancellation disabled and enabled.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-003
+TITLE: Keep the job destination stable
+STATEMENT: Goal alerts shall target the durable request URL even when a run, transcript or several agent sessions exist. A change in queue representation shall not change this destination.
+VERIFICATION: Open an alert after the job leaves the queue and again after its run completes. Compare the request selection with its original job URL.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-004
+TITLE: Identify completed session turns
+STATEMENT: For enabled independent sessions HELM shall notify once per completed agent response or terminal turn failure, including interruption or timeout, from authoritative session and turn identity. Additional completed follow-ups in the same session shall qualify separately.
+VERIFICATION: Complete two turns between reads, fail a third and replay the same transcript from a different tier. Expect three outcomes with distinct stable identities.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-005
+TITLE: Exclude intermediate activity
+STATEMENT: HELM shall ignore streamed fragments, tool calls, intermediate messages, title changes, usage updates, unread changes alone, branch reindexing and historical transcript hydration as session completions.
+VERIFICATION: Stream a long tool-assisted response, update statistics, switch branches and backfill history. Expect only the confirmed terminal response.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-006
+TITLE: Avoid duplicate managed outcomes
+STATEMENT: HELM shall suppress managed child session alerts by default and avoid reporting the same root outcome as both a goal and a session. Allow explicit per-session opt-in for separate child outcomes. Apply this policy independently of observation order.
+VERIFICATION: Complete a root goal and eight children. Deliver root and goal data in both orders and across restart. Expect one goal alert by default and only explicitly enabled additional child outcomes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-FLOOR-007
+TITLE: Select the actual source response
+STATEMENT: Session notifications shall target the canonical source transcript entry when its stable tier and card coordinates are available, otherwise the durable session. An aggregate timeline position shall never substitute for a source coordinate.
+VERIFICATION: Click after pagination, grouping and tier changes. Compare selection to the original source response, including a session-only fallback and an expired entry.

@@ -1,0 +1,55 @@
+[DOCUMENT]
+TITLE: Proposed — REC local episode and playlist notifications
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-001
+TITLE: Announce new podcast episodes
+STATEMENT: After an enabled subscription baseline, HELM shall notify once per newly discovered eligible episode using stable REC episode identity and the canonical podcast item route. All subscribed feeds shall initially participate after section opt-in unless muted.
+VERIFICATION: Add a feed containing 500 episodes, then collect two new episodes. Replay through a folder and the combined collection and verify only two targets.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-002
+TITLE: Ignore podcast maintenance
+STATEMENT: HELM shall not announce historical imports, feed reordering, title or artwork edits, playback changes, caching, deletion or reappearance of previously known episodes as new releases.
+VERIFICATION: Replace the catalog, change an enclosure reference for a known episode, download it and update progress. Verify no extra alert.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-003
+TITLE: Announce selected playlist additions
+STATEMENT: HELM shall notify for a newly added occurrence in an enabled YouTube playlist, including Watch Later or Liked when selected. Default to no selected playlists. Distinguish separate genuine occurrences by source identity under RF-SYS-REC-005, not video title or list position.
+VERIFICATION: Enable one populated playlist, insert a video twice as distinct entries and add it to a disabled list. Check two intents and exact occurrences.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-004
+TITLE: Preserve media context
+STATEMENT: YouTube playlist alerts shall preserve the media scope, playlist and occurrence in the canonical route. Standalone video alerts, if supported, shall use the shared scoped video route. A click shall not initiate playback, download or provider mutation.
+VERIFICATION: Reorder a list after submission and select an alert with the same video in two playlists. Verify the original occurrence, no playback and safe handling after removal.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-005
+TITLE: Ignore media maintenance
+STATEMENT: HELM shall not interpret new video metadata, sorting, availability recovery, catalog rebuilds, playback history, downloads or artwork changes as playlist additions. A partial or failed refresh shall not establish removal or a fresh baseline.
+VERIFICATION: Fail a collection partway, retry with the same membership and altered metadata, then append one entry. Expect exactly one new alert.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-REC-006
+TITLE: Respect collection boundaries
+STATEMENT: REC eligibility shall follow successful normal collection, not imply a notification at publication time or require expedited provider access. A playlist addition shall not be described as a channel upload. News, channel monitoring and download outcomes are outside V1.
+VERIFICATION: Advance the client clock through unchanged reads and a later successful provider scan. Check that no extra provider fetch is forced and wording describes the actual addition.

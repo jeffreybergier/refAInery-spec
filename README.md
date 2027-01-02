@@ -5,6 +5,10 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
+**Proposed for review:** [Synchronization and local notifications](requirements/notification-capability-map.md).
+Start with the proposed defaults and platform parity exceptions. The linked
+system requirements and verification scenarios are not approval or test evidence.
+
 **Approved:** [Image synchronization and display](requirements/helm-images.sdoc)
 (RF-SYS-HELM-IMG-001–010). The UI promotes the same work that background
 sync schedules. See the [software refinements](requirements/helm-image-software.sdoc).

@@ -1,0 +1,67 @@
+[DOCUMENT]
+TITLE: Proposed — NOC coarse change hints
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-001
+TITLE: Offer one optional change stream
+STATEMENT: NOC shall offer an authenticated server-sent event stream at GET /api/changes for HELM section invalidation only. Existing sync, event and polling clients shall continue working without it. The stream shall not be a notification delivery service.
+VERIFICATION: Connect old and new clients together. Disable the endpoint and verify normal client replication and local notification discovery through fallback.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-002
+TITLE: Limit hints to section names
+STATEMENT: A changed event shall carry only a section name in its data object: floor.sessions, floor.goals, mess.matrix, mess.mail, bunk.contacts, bunk.calendar, rec.news, rec.podcasts, rec.youtube, rec.media or all. No object IDs, payloads, counts, changesets, revisions, notification text or credentials. Transport keepalives shall convey no changes.
+VERIFICATION: Capture events for distinct objects including private messages and compare field sets and values. Verify two changes in one section are indistinguishable and a heartbeat causes no sync.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-003
+TITLE: Signal committed changes
+STATEMENT: NOC shall invalidate affected sections after authoritative publication for FLOOR session and queue changes and MESS Matrix changes, including changes from other clients. Extend the same behavior to mail, BUNK and REC where independent detection is available. HELM shall treat sources without confirmed hint coverage as uncovered. It may combine redundant hints or use all for uncertain scope. A failed or rolled-back mutation shall not be announced as a committed result.
+VERIFICATION: Perform successful, rejected and rolled-back operations from a second client and change a provider independently. Check visibility on the next successful read and no dependence on a particular hint count.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-004
+TITLE: Use hints only to request synchronization
+STATEMENT: HELM shall never update a replica, advance a data cursor, create or cancel an alert, mark content read or execute an operation on the strength of a hint alone. Unknown or malformed events shall not become requests to arbitrary paths.
+VERIFICATION: Inject bogus section names, duplicate and reordered hints, and extra fields. Hold normal reads offline and verify no data or notification change from the stream.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-005
+TITLE: Recover without replay
+STATEMENT: Neither peer shall require a durable hint history, gap-free transport or a last-event token. Loss of continuity shall trigger ordinary reconciliation from the client's committed state. A successful SSE connection shall not count as successful section synchronization.
+VERIFICATION: Drop hints during server restart and between initial read and subscription. Reconnect two clients with different cursors, fail one read and compare recovered state to fresh snapshots.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-006
+TITLE: Enforce the existing authorization boundary
+STATEMENT: NOC shall apply RF-SYS-071/072 and the active HELM cache scope to change subscriptions. Restrict hints to authorized sections, prevent caching, close revoked subscriptions and never put credentials in URLs. HELM shall discard callbacks from previous profiles.
+VERIFICATION: Exercise protected and dedicated local listeners, invalid credentials, denied sections, scope mismatch, profile switch and live revocation. Inspect event contents and request URLs.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-007
+TITLE: Bound the cost of live viewers
+STATEMENT: NOC shall bound concurrent streams and queued output, coalesce or disconnect slow consumers, and release viewer-driven work on disconnect under RF-SYS-034/035. A hint stream observing FLOOR counts toward the session stream limit. No durable per-viewer work shall survive disconnect.
+VERIFICATION: Mix existing streams and hint consumers up to the 64-stream limit, reject excess with 503, stall one reader and close all viewers. Confirm bounded resources and no further viewer-driven scans.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-CHANGES-008
+TITLE: Preserve the distinction between discovery and replication
+STATEMENT: Upstream detection shall remain server-owned under RF-SYS-HELM-001. Neither a subscription nor a section hint shall trigger a provider fetch per client or change provider budgets. Polling fallback shall reconcile published NOC state, not bypass provider collection policies.
+VERIFICATION: Compare collection schedules with zero, one and several hint consumers. Interrupt the module connection while SSE stays connected and verify polling or later reconciliation recovers committed changes without a provider request storm.

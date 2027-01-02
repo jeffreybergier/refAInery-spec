@@ -1,0 +1,61 @@
+[DOCUMENT]
+TITLE: Proposed — BUNK local calendar reminders
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-001
+TITLE: Replicate actionable alarm facts
+STATEMENT: NOC shall expose structured occurrence-specific alarm facts sufficient to identify each alarm and determine its absolute due instant, including action, trigger and applicable time basis. HELM shall not parse display labels. Missing capability on an older peer shall not be interpreted as confirmed alarm deletion.
+VERIFICATION: Compare identical alarms under different display languages, an older peer and an explicit empty alarm list. Verify only authoritative removal cancels existing work.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-002
+TITLE: Honor provider reminders only
+STATEMENT: When enabled, HELM shall schedule each valid future display alarm for eligible calendar occurrences, including at initial sync. Do not invent reminders for events without alarms, execute provider actions or send mail for non-display alarms. Unsupported alarms shall not suppress supported siblings.
+VERIFICATION: Sync events with zero, one and several alarms, mixed actions and one malformed trigger. Compare pending identities, times and absence of external effects.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-003
+TITLE: Resolve the actual occurrence
+STATEMENT: NOC shall resolve absolute triggers and positive or negative start- and end-relative triggers against the expanded occurrence, including overrides and applicable time zones. All-day civil dates use the applicable calendar zone or display zone if floating; end-relative triggers use the exclusive end.
+VERIFICATION: Compare timed, all-day, floating and multi-day fixtures across daylight-saving changes. Include an overridden start and end, and an absolute trigger unaffected by a display-zone change.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-004
+TITLE: Keep instances and alarms distinct
+STATEMENT: HELM shall distinguish calendar, occurrence and individual alarm identities across revisions. A moved instance shall replace obsolete scheduling, not affect the rest of its series, and link to the actual occurrence under /bunk/occurrences.
+VERIFICATION: Move one recurring instance with two alarms, reorder the alarms and cancel one. Verify the remaining deadline, sibling instances and detail selection.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-005
+TITLE: Follow complete coverage
+STATEMENT: HELM shall reconcile alarms against the last completely published authorized BUNK window under RF-SYS-BUNK-SYNC-002/003. Cancel affected work on confirmed removal, cancellation or retirement from coverage. Interrupted window or zone replacement shall not clear the old schedule.
+VERIFICATION: Interrupt pagination, roll the window, complete an empty delta, change zone and sync a cancellation without a start. Inspect the schedule at each publication.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-006
+TITLE: Keep calendar controls independent
+STATEMENT: After opt-in, explicit display alarms shall be enabled by default independently of agenda visibility. Per-calendar notification preferences shall not change agenda visibility, edit PIM records or add actions to the read-only occurrence detail.
+VERIFICATION: Hide a calendar with reminders enabled and mute a visible calendar. Compare agenda, reminders and provider traffic, including after restart.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-BUNK-007
+TITLE: Expire missed alarms promptly
+STATEMENT: HELM shall not backfill past triggers discovered on first sync. For an already pending but unsubmitted alarm, permit late submission for less than five minutes after the trigger, never after confirmed cancellation. Do not repeat an alarm already handed to the OS for that deadline.
+VERIFICATION: Resume offline four and five minutes late with registered and unregistered alarms. Compare with a freshly imported past occurrence and a cancelled series.

@@ -1,0 +1,61 @@
+[DOCUMENT]
+TITLE: Proposed — HELM notification preferences
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-001
+TITLE: Require explicit local opt-in
+STATEMENT: Notifications shall start off for each new installation profile. HELM shall request platform permission only following an explicit user action, explain blocked or unsupported states and allow continued use without consent.
+VERIFICATION: Install, sync, decline, restart, grant externally and return. Confirm no unsolicited prompt, delivery without opt-in or repeated denial prompts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-002
+TITLE: Provide shared settings
+STATEMENT: HELM shall offer one shared Notifications screen with a master switch, independent Calendar, Matrix, Email, Podcasts, YouTube, Goals and Sessions choices, current platform availability and a user-initiated local test. Preferences shall persist independently of the replica across restart.
+VERIFICATION: Exercise controls on native and web clients, reload and replace a replica. Verify a test is identified as such and creates no source event or remote operation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-003
+TITLE: Control individual sources
+STATEMENT: HELM shall allow independent overrides for calendars, conversations, mail accounts and mailboxes, podcast feeds, YouTube playlists, goals and sessions. Master and section disablement shall override narrower choices; otherwise the most specific explicit choice wins. Disabled accounts shall exclude all their mailboxes.
+VERIFICATION: Set opposite choices on sibling sources and conflicting parent and child choices. Restart and verify the effective result, including a muted child of an enabled parent.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-004
+TITLE: Apply changes to outstanding work
+STATEMENT: Disabling a source shall withdraw its pending requests, not merely prevent new inserts. Re-enabling shall restore eligible future alarms without delivering a backlog. Changing a notification preference shall not modify provider data or reading state.
+VERIFICATION: Mute a calendar after native registration, resume after one deadline and enable again. Check future requests, past suppression and unchanged provider and read state.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-005
+TITLE: Control private previews
+STATEMENT: HELM shall default to generic text without personal details and allow explicit opt-in to content previews. Apply changes to pending requests. Do not expose credentials, raw identifiers or routing metadata as display text, including on the lock screen.
+VERIFICATION: Use private multilingual titles and messages, inspect native and web presentation, switch previews off after scheduling and verify replacement. Check missing-title fallbacks.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-006
+TITLE: Suppress redundant visible activity
+STATEMENT: HELM shall suppress immediate alerts for content already visibly presented to the user in the active, focused view at decision time. Merely selecting a room, hiding the tab or viewing an older page shall not imply visibility. Calendar alarms remain independent.
+VERIFICATION: Compare the same arrival in a visible live pane, scrolled history, an inactive window and a hidden tab. Verify suppression does not send a receipt or replay on leaving the view.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-UI-007
+TITLE: Control badge and sound separately
+STATEMENT: HELM shall expose separate sound and application badge choices where supported, initially off. When enabled, the badge shall count distinct currently unread eligible messages and mail placements from confirmed state, not future alarms or attempts. Disablement or logout shall clear the owned badge.
+VERIFICATION: Change unread state independently of notifications, retry an alert, add alarms, mute and sign out. Verify counts, silent presentation where supported and explicit capability limits.

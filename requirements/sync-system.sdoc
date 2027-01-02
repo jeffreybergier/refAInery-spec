@@ -1,0 +1,67 @@
+[DOCUMENT]
+TITLE: Proposed — HELM section synchronization
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-001
+TITLE: Use one synchronization policy
+STATEMENT: HELM shall use the same shared synchronization decisions on native and NOC-hosted web clients for startup, foreground return, invalidation, periodic reconciliation, retry and internal refresh requests. Only authorized NOC reads may establish remote facts. Do not add a manual refresh control or initiate upstream provider checks. Notification enablement shall not control ordinary replication.
+VERIFICATION: Replay the same requests with permissions denied and then allowed on native and web. Compare published identities, cursors and follow-up work, allowing transport timing differences.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-002
+TITLE: Reconcile without visiting each screen
+STATEMENT: HELM shall reconcile every eligible section on launch, foreground return and change-stream connection or reconnection, regardless of navigation. Overlapping requests may share a pass that covers them. Use existing incremental state when valid; do not fetch every body or transcript just to discover arrivals.
+VERIFICATION: Launch on Home with saved cursors, background across changes in unopened sections and resume. Verify convergence, ordinary lazy detail reads and no forced full reset.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-003
+TITLE: Preserve independent data contracts
+STATEMENT: HELM shall map section requests to their authoritative synchronization operations. Sections sharing a feed may refresh together; a change shall not require unrelated full refreshes. Preserve separate media, catalog, history and document progress and existing provider collection policies.
+VERIFICATION: Invalidate goals and sessions together, then only mail. Compare requests and resume positions. Confirm that reading YouTube does not initiate a provider refresh.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-004
+TITLE: Coalesce without losing a late change
+STATEMENT: HELM shall bound outstanding refresh work per scope independently of hint count. A change arriving during a read shall remain due for reconciliation unless that read demonstrably covers it. An older result shall not overwrite a newer committed state.
+VERIFICATION: Send 100 hints before a pass and another change after its snapshot but before completion. Confirm bounded work, final convergence and rejection of a delayed obsolete response.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-005
+TITLE: Publish complete authoritative state
+STATEMENT: HELM shall preserve RF-SYS-051 cursor semantics. Commit each authoritative revision with its resume position. Retain the previous complete view during staged replacement. Never infer deletion or notification cancellation from incomplete coverage, transport failure or a missing optional field.
+VERIFICATION: Interrupt a replacement after each page and before final publication. Restart and compare rows, pending alarms and resume state against uninterrupted sync, including an authoritative empty result.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-006
+TITLE: Distinguish arrival from historical data
+STATEMENT: Shared sync shall distinguish initial discovery, authoritative live changes, replay, reset, coverage expansion and historical backfill. Where current rows cannot distinguish eligible arrivals or outcomes, normal authorized sync shall supply sufficient stable facts, including changes between observations within retained coverage, without embedding them in hints.
+VERIFICATION: Compare a historical insert, edit, two new events between reads and replay after reconnect. Force a retention gap; verify explicit reconciliation, not invented transitions.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-007
+TITLE: Keep progress independent
+STATEMENT: An unavailable section, a slow change stream or repeated invalidations shall not starve unrelated eligible reads, local deadlines, foreground work or queued writes. Preserve reading positions, drafts, existing health reporting and operation identities across recovery.
+VERIFICATION: Hold one provider offline, flood another with hints, send an operation and navigate while an alarm becomes due. Check other progress, retained state and no duplicate writes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-SYNC-008
+TITLE: Reduce idle polling safely
+STATEMENT: While receiving healthy invalidations HELM shall replace frequent unchanged discovery polls for covered sections with less frequent bounded safety reconciliation. Uncovered sources and failed or unsupported streams shall retain bounded periodic discovery. Retry with backoff; neither loop continuously nor wait indefinitely for a hint.
+VERIFICATION: With a controlled clock compare healthy, silent, failed and absent stream cases over several reconciliation intervals. Drop the sole hint, change an uncovered source and verify both are discovered without user action.

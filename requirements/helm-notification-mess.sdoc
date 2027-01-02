@@ -1,0 +1,67 @@
+[DOCUMENT]
+TITLE: Proposed — MESS local chat and mail notifications
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-001
+TITLE: Discover incoming events in unopened rooms
+STATEMENT: Authorized MESS synchronization shall identify individual new incoming Matrix events, including thread replies and bridged LINE and Messages traffic, independently of navigation or full transcript retrieval. Account for multiple arrivals between reads and distinguish gaps from complete coverage.
+VERIFICATION: Receive three messages in an unopened room, a limited timeline and a second room. Recover available missing facts and compare event identities without opening a conversation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-002
+TITLE: Filter and deduplicate chat activity
+STATEMENT: After opt-in all eligible incoming messages shall qualify unless muted or suppressed. Deduplicate by room and event across All Chats, bridge views, threads and sync replay. Exclude self-sends, outgoing echoes, edits as new messages, reactions, receipts, typing and membership changes.
+VERIFICATION: Replay mixed events and a bridged group reply across several views. Verify one intent per genuine incoming event, no activity from self and no outgoing receipt.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-003
+TITLE: Honor chat revisions and access
+STATEMENT: HELM shall update pending previews on confirmed edits, withdraw pending alerts for redactions and lost room access, and preserve existing Seen and Read semantics under RF-SYS-HELM-CHAT-001/002. A receipt alone shall not generate an alert.
+VERIFICATION: Edit and redact before submission, change only a receipt and revoke room access. Verify pending state and absence of fabricated reading markers.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-004
+TITLE: Select a message or reply
+STATEMENT: Chat alerts shall target the exact room event or thread reply with its room, root and reply identities, never merely the latest visible chat or thread.
+VERIFICATION: Click after further replies arrive and history is evicted. Verify shared navigation resolves the original selection or reports it unavailable.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-005
+TITLE: Discover new mail from envelopes
+STATEMENT: HELM shall qualify newly arrived incoming mail from authoritative envelope changes in enabled accounts and mailboxes. Default to Inbox only. Neither unread-count changes nor body availability shall establish arrival. Sources without reliable arrival coverage shall not fabricate notifications.
+VERIFICATION: Receive two envelopes while marking two older ones read. Delay body fetch, expose a remote account with no arrival coverage and check exact eligible counts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-006
+TITLE: Separate mail identity from placement
+STATEMENT: HELM shall deduplicate the same incoming message within an account across moves, copy placements, reindexing, changed page boundaries, rotating content references and hydration. Distinct deliveries shall not collapse on subject or Internet Message-ID alone.
+VERIFICATION: Move a message, regenerate its references, fetch historical pages and receive two different deliveries sharing a subject and Message-ID. Compare identities and alerts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-007
+TITLE: Reconcile complete mail scope
+STATEMENT: HELM shall not infer mail arrivals or removals from incomplete mailbox replacement, historical archive expansion or failed scans. On confirmed withdrawal of a pending target, update to an authoritative eligible placement of the same message or withdraw the request.
+VERIFICATION: Interrupt a catalog replacement, resume and move the pending message to an excluded mailbox. Confirm no alert from old pages and no disclosure of excluded mail.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-MESS-008
+TITLE: Open the exact mail placement
+STATEMENT: Mail requests shall contain the canonical account, mailbox and placement identity, independent of the Inbox shortcut or thread display. A delivered link to a removed placement shall not search by subject or open a different message.
+VERIFICATION: Click distinct placements with identical subjects, then move a delivered target. Verify exact selection followed by safe unavailability.

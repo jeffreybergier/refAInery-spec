@@ -1,0 +1,85 @@
+[DOCUMENT]
+TITLE: Proposed — HELM local notification lifecycle
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-001
+TITLE: Deliver locally per installation
+STATEMENT: HELM shall decide and submit notifications locally for the active profile. No remote push registration, APNs, Web Push, NOC delivery queue or cross-device arbitration shall be required or used. Different installations may each alert for the same event.
+VERIFICATION: Use two installations with different preferences and inspect network activity. Close both before a new remote event; verify no alert for that event until an eligible sync executes.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-002
+TITLE: Decide from authoritative changes
+STATEMENT: Shared HELM rules shall evaluate validated changes at publication, independently of how sync was requested. View construction, scrolling, history hydration, cache eviction and database row replacement shall never themselves generate resource notifications.
+VERIFICATION: Apply one fixture by startup reconciliation, poll and hint-driven read from equivalent baselines. Reopen, scroll and evict detail data; compare resulting intents.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-003
+TITLE: Establish a quiet baseline
+STATEMENT: The first complete observation per newly enabled source shall establish its baseline without announcing existing items. Re-enabling, importing a new collection or rebuilding a lost baseline shall not replay its backlog. Future calendar alarms shall still be reconciled.
+VERIFICATION: Enable a populated account with 10,000 messages and future alarms. Add a podcast feed, disable and re-enable the account. Expect only future alarms until a genuine new arrival.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-004
+TITLE: Recover recent events without storms
+STATEMENT: After a known baseline, HELM shall admit previously unseen, provably new events within their freshness window, including across reconnect or reset. Backfill, coverage expansion and ambiguous snapshot differences shall not qualify. Use authoritative arrival or transition time, never local cache insertion time.
+VERIFICATION: Disconnect across fresh and stale arrivals, then reset the cursor with both and an old archive page present. Check only demonstrably fresh arrivals qualify once.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-005
+TITLE: Persist a single notification schedule
+STATEMENT: HELM shall store immediate and future intents in profile-scoped SQLite, including stable identity, source and occurrence or transition identity, canonical destination, presentation data, due instant, expiry policy and reconciliation state. Immediate means due now, not bypassing persistence.
+VERIFICATION: Interrupt after publication before submission, reopen offline and recover both types with unchanged destinations and deadlines. Inspect profile separation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-006
+TITLE: Commit decisions with their source
+STATEMENT: Publication shall durably commit the notification decision or sufficient recoverable information to reproduce it with the source change and resume position. No platform submission before durable publication. Separate stores and web persistence shall preserve this invariant across crashes.
+VERIFICATION: Inject failure before and after cursor commit, between independent stores and before browser persistence completes. Recover without phantom submissions, missing decisions or duplicate intents.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-007
+TITLE: Deduplicate by logical identity
+STATEMENT: HELM shall maintain at most one current intent per profile and logical event, not per transport, presentation, sync page or attempt. Distinguish separate genuine occurrences, messages and runs. Retain replay protection through the relevant replay window.
+VERIFICATION: Deliver the same event by overlapping reads, restart and replay after cleanup. Repeat with two identical-looking but distinct arrivals and verify one intent for each.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-008
+TITLE: Revise or withdraw pending alerts
+STATEMENT: A confirmed change to a pending event shall update its due time, text and target as applicable, or withdraw it when deleted, denied or ineligible. An obsolete revision or delayed submission result shall not restore superseded work.
+VERIFICATION: Move an event twice, then delete it during registration. Return completion callbacks in reverse order and verify no old request remains after reconciliation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-009
+TITLE: Bound late delivery
+STATEMENT: HELM shall expire immediate messages one hour after arrival for Matrix, twelve hours for mail and twenty-four hours for REC and FLOOR. At or after expiry, do not submit. Expire calendar reminders under the calendar rules. A retry shall not renew freshness.
+VERIFICATION: Move a controlled clock just before, to and beyond each cutoff; reconnect after a week. Verify no stale burst and no expiry extension by restart.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-010
+TITLE: Protect profile boundaries
+STATEMENT: On logout, profile replacement or known loss of authority HELM shall stop affected delivery, invalidate activation, withdraw owned pending requests and remove accessible delivered content where supported. Apply existing purge rules to private payloads. Never disclose another profile's details or select a replacement profile automatically.
+VERIFICATION: Schedule and display alerts, revoke a single scope and then switch to a profile with colliding object IDs. Inspect local storage, native requests and old click behavior. Distinguish transient offline operation from known denial.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-011
+TITLE: Bound retained data
+STATEMENT: HELM shall retire terminal notification content and exhausted attempts without unbounded growth, losing active schedules or allowing old events to alert again. Cleanup shall not delete source records or make a still-valid delivered destination depend on a retained SQLite row.
+VERIFICATION: Simulate repeated sync, submission, expiry and cleanup over many retention periods. Replay a snapshot and activate a retained platform alert after local cleanup.

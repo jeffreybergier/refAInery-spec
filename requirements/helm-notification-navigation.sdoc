@@ -1,0 +1,61 @@
+[DOCUMENT]
+TITLE: Proposed — HELM resource notification destinations
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-001
+TITLE: Require the canonical route
+STATEMENT: Every resource notification shall store its canonical origin-independent HELM route explicitly at creation using the shared RF-SYS-HELM-003 formatting rules. No credential, server address, arbitrary external URL, display content or local row coordinate shall define a destination.
+VERIFICATION: Round-trip all seven source families through the shared parser and formatter with reserved and Unicode identifiers. Reject malformed, command and external targets.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-002
+TITLE: Choose the intended selection
+STATEMENT: HELM shall target the most specific durable resource identified by the event. When a stable entry identity does not exist use its specified durable parent; never guess an object. A grouped notification, if provided, shall name the corresponding collection.
+VERIFICATION: Compare individual and collection links with ordinary navigation. Rename, reorder and evict resources. Verify no fallback to a nearby item or transient page index.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-003
+TITLE: Carry the route beyond SQLite
+STATEMENT: HELM shall include the route, notification identity and opaque profile binding in each platform request, preserving them across scheduling and replacement. Resolving a click shall not require a retained intent or cached detail. Routing metadata shall not grant access.
+VERIFICATION: Inspect immediate and scheduled payloads, replace a target, prune the original row and activate a still-valid alert. Confirm resolution under current authority only.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-004
+TITLE: Focus the existing browser client
+STATEMENT: A browser click shall focus the matching live HELM client and navigate through normal shared selection and history, preserving the single-writer lock. An already selected target shall come into view without duplicate navigation. Do not discard drafts or execute commands.
+VERIFICATION: Click twice from a different tab with a draft open; verify one cache owner, correct focus, address, selection, Back and Forward behavior and no automatic mutation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-005
+TITLE: Open the canonical browser address
+STATEMENT: If the browser delivers a click with no matching open client, HELM shall open the same deployment at / with the canonical fragment, for example /#/floor/jobs/abc. Revalidate profile and authorization before displaying protected content. No new application path or remote push subscription shall be needed.
+VERIFICATION: Close the tab after presentation on a browser retaining click events. Activate, authenticate where required and reload. Verify the selected job and that no fragment is sent to NOC in the shell request.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-006
+TITLE: Fail closed on stale or foreign links
+STATEMENT: Invalid, denied, deleted, moved or wrong-profile destinations shall use the safe unavailable behavior of RF-SYS-HELM-003 without leaking previews, switching accounts or substituting a similar item. Activation shall not itself send a receipt, start playback or invoke a write.
+VERIFICATION: Move a mail placement, remove a calendar occurrence, expire a session and switch accounts before clicking. Check unavailable states and NOC traffic.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-LINK-007
+TITLE: Separate Apple metadata from navigation
+STATEMENT: Apple requests shall carry the same durable destinations in V1. HELM handling of Apple notification taps, cold-launch navigation and external scheme registration is deferred; retaining metadata shall not require those handlers.
+VERIFICATION: Compare Apple request payloads with browser destinations before and after rescheduling. Record native tap navigation as deferred, not passed.

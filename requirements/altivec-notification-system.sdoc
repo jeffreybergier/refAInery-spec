@@ -1,0 +1,85 @@
+[DOCUMENT]
+TITLE: Proposed — AltivecIntelligence reusable local notification center
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-001
+TITLE: Offer a reusable request model
+STATEMENT: AILocalNotificationCenter shall expose a consistent local notification model based on UserNotifications concepts: identified requests, content, optional time trigger, authorization, capabilities and responses. Consumers shall not need backend-specific classes or HELM dependencies.
+VERIFICATION: Build a minimal unrelated consumer and HELM against the same public interface. Verify no dependency on SDL, NOC, application databases, domain rules or HELM identifiers.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-002
+TITLE: Preserve supported builds
+STATEMENT: AltivecIntelligence shall retain existing legacy SDK, architecture, deployment and Objective-C ownership conventions. Use modern UserNotifications where build and runtime support it, legacy UIKit or AppKit facilities where appropriate, and an unsupported result otherwise. Missing symbols shall not prevent launch.
+VERIFICATION: Build legacy and modern library variants and exercise available, absent and partially available backends. Verify no mandatory modern framework, blocks or ARC requirement for legacy clients.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-003
+TITLE: Represent permissions accurately
+STATEMENT: The center shall provide explicit authorization requests and distinguish supported, unknown, denied and granted settings where observable. Capability reporting shall separate immediate posting, scheduling, inspection, removal, badge and activation support. Inspection shall not prompt.
+VERIFICATION: Use granted, denied, unobservable and unsupported environments. Compare capability reports with actual backend operations and check for unintended prompts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-004
+TITLE: Accept immediate and timed requests
+STATEMENT: An identified request without a trigger shall request immediate presentation; a future trigger shall request scheduling at its specified instant. Preserve title, body, sound, badge and supported application metadata. Reject invalid requests without modifying existing schedules.
+VERIFICATION: Submit immediate and future requests with Unicode text and nested property-list metadata. Repeat with invalid identifiers, trigger values and unsupported metadata and inspect pending state.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-005
+TITLE: Replace by identifier
+STATEMENT: Resubmitting an owned pending identifier shall replace its pending request without creating two active deadlines or disturbing another identifier. Report replacement failures so clients can reconcile the actual result.
+VERIFICATION: Schedule A and B, change A twice and force a failed replacement. Inspect actual identities and reported outcomes after restart.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-006
+TITLE: Inspect and cancel pending requests
+STATEMENT: The center shall allow callers to enumerate pending identifiers, triggers and associated content where supported, cancel selected identifiers idempotently and explicitly remove all pending requests. Expose known scheduling capacity or report it unknown.
+VERIFICATION: List after relaunch, cancel an absent identifier and one of two pending requests, then explicitly clear all. Check capacity reporting against a bounded backend.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-007
+TITLE: Separate pending and delivered state
+STATEMENT: The scheduling interface shall distinguish pending cancellation, delivered-alert removal and badge changes. Where supported allow delivered inspection and selective removal. Never emulate a selective operation by silently clearing unrelated state.
+VERIFICATION: Remove delivered A while B is scheduled, reset the badge, then cancel B. Compare pending and delivered sets and verify unsupported operations return a capability result.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-008
+TITLE: Preserve scheduled work on activation
+STATEMENT: The scheduling interface shall permit foreground presentation policy independent of registration. Foregrounding, cold launch and badge reset shall not implicitly discard pending work. Existing convenience consumers shall retain their documented lifecycle behavior unless they opt into the new policy.
+VERIFICATION: Exercise foreground, background and cold launch with future requests. Run existing ENIL and Retro-DLP compatibility cases separately from the scheduling policy.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-009
+TITLE: Return activation metadata
+STATEMENT: Where supported the center shall convey request identity and opaque application metadata for notification responses, including a launch response arriving before the consumer is ready. It shall not interpret routes or navigate. Do not emit the same response twice during one launch handoff.
+VERIFICATION: Use an unrelated application's keys and a HELM route. Simulate warm activation, cold launch and late delegate installation; compare values and callback counts.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-010
+TITLE: Report handoff honestly
+STATEMENT: The center shall distinguish accepted submission, invalid request, unsupported feature, permission rejection and backend failure to the extent observable. Acceptance shall not imply visible delivery. Document callback threading and ownership, respecting main-thread platform requirements.
+VERIFICATION: Drive synchronous and asynchronous outcomes, release caller-owned input and verify stable copied data, correct callback context and one completion per request.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-AI-NOTIFY-011
+TITLE: Remain distributable upstream
+STATEMENT: The extension shall be buildable, testable and distributable as part of AltivecIntelligence's standard container and library outputs, without a HELM-only fork, bundled private copy or application signing changes. Preserve existing public entry points.
+VERIFICATION: Build isolated updated container artifacts, link a legacy consumer and a scheduling consumer against the distributed headers and binaries, and verify exported symbols and existing compatibility checks before publication.

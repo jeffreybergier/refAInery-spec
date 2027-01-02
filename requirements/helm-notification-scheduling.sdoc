@@ -1,0 +1,67 @@
+[DOCUMENT]
+TITLE: Proposed — HELM scheduling and recovery
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-001
+TITLE: Run independently of network and display
+STATEMENT: While allowed to execute, HELM shall reconsider work on the next deadline or an earlier schedule change without waiting for a frame, open screen, network reply or successful sync. Idle scheduling shall not require continuous polling.
+VERIFICATION: Stop rendering and block NOC. Insert an earlier alarm, then cancel the previous earliest one. Advance time and verify only the eligible deadline fires.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-002
+TITLE: Recheck eligibility at handoff
+STATEMENT: Before submitting any request HELM shall recheck the active profile, authorization, preferences, current revision and expiry. Never present early; advance registration is allowed only with a future trigger. Changes after registration shall initiate reconciliation when observed.
+VERIFICATION: Race a mute, a time change and a source update with submission. Compare pending requests before and after reconciliation and check no immediate presentation for future work.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-003
+TITLE: Schedule ahead on Apple systems
+STATEMENT: Where supported, HELM shall register upcoming alarms with the OS while running so they can fire without HELM or NOC. A registered alarm reflects the last reconciled state; changes unknown to the device cannot be promised while suspended.
+VERIFICATION: Register an alarm, disconnect NOC, terminate HELM and check native presentation on a capable device with permission. Contrast an event created only on the server after shutdown.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-004
+TITLE: Respect native scheduling capacity
+STATEMENT: HELM shall register the earliest eligible distinct requests that fit the available native capacity, with deterministic ties, leaving excess in SQLite. Reprioritize after edits and replenish whenever execution resumes or slots are known to be available. Do not evict unrelated requests.
+VERIFICATION: Offer 100 alarms to a backend with 64 available slots and an excluded request. Insert an earlier one, free slots and resume. Compare identities and deadlines to the ordered eligible set.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-005
+TITLE: Reconcile actual and desired schedules
+STATEMENT: At startup, resume, authorization or preference change, and after an interrupted submission, HELM shall compare its owned native requests with desired pending work. Repair missing future requests, replace mismatches and cancel obsolete requests without clearing valid ones.
+VERIFICATION: Seed missing, orphaned, stale, matching and unrelated native requests. Run reconciliation twice; verify the second pass introduces no differences.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-006
+TITLE: Handle civil time changes
+STATEMENT: HELM shall compare absolute deadlines as instants and recalculate affected civil-time alarms when the applicable zone or calendar facts change. Clock jumps and repeated local times shall not duplicate a logical alarm.
+VERIFICATION: Cross midnight, both daylight-saving transitions and a zone change. Move the wall clock backward after submission and forward over expiry. Check fixed instants and civil alarms separately.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-007
+TITLE: Distinguish submission from presentation
+STATEMENT: HELM shall distinguish pending, registered, submitted, suppressed, expired, withdrawn and failed outcomes. OS acceptance is not proof of presentation. After uncertain handoff, reconcile by stable identity where possible and do not blindly resubmit a possibly presented due request.
+VERIFICATION: Crash around OS acceptance, remove a delivered alert externally and resume after a registered deadline. Confirm no duplicate on disappearance and no fabricated delivery confirmation.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-SCHEDULE-008
+TITLE: Bound retries
+STATEMENT: HELM shall retry confirmed transient rejection with bounded backoff only while eligible. Permission denial, unsupported capability, cancellation and expiry shall terminate automatic attempts until circumstances change. Ordinary sync shall remain usable.
+VERIFICATION: Simulate temporary failure followed by success, persistent rejection, denial and expiry. Check attempt spacing, cancellation and continued replica updates.

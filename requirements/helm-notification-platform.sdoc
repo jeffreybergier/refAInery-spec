@@ -1,0 +1,55 @@
+[DOCUMENT]
+TITLE: Proposed — HELM local delivery capabilities
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SYSTEM_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-001
+TITLE: Keep policy in HELM
+STATEMENT: Shared HELM shall own notification identity, eligibility, wording, privacy, deadlines, routes and reconciliation. Platform code shall translate permissions, lifecycle, presentation, scheduling and activation only. Synthetic previews shall not register real resource alerts.
+VERIFICATION: Replay identical synthetic events through recording adapters and compare intents. Inspect disconnected previews for live requests and ensure transport adapters do not interpret module data.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-002
+TITLE: Use the reusable Apple center
+STATEMENT: HELM shall use AltivecIntelligence for Apple notification capabilities, keeping application policy outside that library and preserving the existing iOS and Mac deployment floors, installed identity and signing model. No remote push entitlement shall be needed.
+VERIFICATION: Build the supported slices against the updated library and test immediate and future submission without remote credentials. Compare installed identity and minimum OS targets.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-003
+TITLE: Treat old Macs as unsupported
+STATEMENT: On Macs without NSUserNotificationCenter or a supported successor, including OS X before 10.8, HELM shall skip native delivery without emulation, repeated errors, false success or impairment of sync and browsing. On capable Macs use the available backend.
+VERIFICATION: Launch a legacy slice with absent symbols, a capable legacy-center Mac and a modern Mac. Check status, registration and continued navigation separately.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-004
+TITLE: Respect execution limits
+STATEMENT: On iOS and Mac, future registered requests may fire independently. New remote facts shall require an actual local sync. HELM shall not depend on perpetual background execution or keepalives for correctness.
+VERIFICATION: Suspend before a new message and after native alarm registration. Compare what the OS can present with what becomes eligible only on resume.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-005
+TITLE: Deliver locally on the web
+STATEMENT: Where permitted, the browser shall present local notifications while HELM can execute, retaining click handling after tab closure where supported. No timely firing is promised while suspended or closed. Reconcile missed deadlines on return; do not require an always-running page or external push service.
+VERIFICATION: Run visible, hidden, suspended and closed cases with fake time, reopen before and after expiry and inspect network and subscription state. Confirm no duplicate from a second tab.
+
+[SYSTEM_REQUIREMENT]
+UID: RF-SYS-HELM-NOTIFY-PLATFORM-006
+TITLE: Report actual capabilities
+STATEMENT: HELM shall distinguish unsupported, unknown, denied and available functionality without assuming that inability to inspect system preferences means consent or denial. An unavailable feature shall not disrupt synchronization or other delivery functions.
+VERIFICATION: Simulate restricted browser contexts, unknown Mac settings, revoked permission and unavailable badge APIs. Compare settings, allowed operations and retry behavior.
