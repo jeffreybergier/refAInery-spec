@@ -5,6 +5,8 @@ checkout for FLOOR (the factory floor).
 
 ## HELM application UI
 
+**Proposed for review: managed FLOOR Statistics.** This revises Stats access in the approved transcript design below. Review [lead-only access and All Agents scope](requirements/helm-system.sdoc) (RF-SYS-HELM-004/005), [title](requirements/helm-navigation.sdoc), [content, shared tabs and number formatting](requirements/helm-software.sdoc) (010, 021, 023, 024, 037–038) and [acceptance scenarios](requirements/helm-verification.sdoc) (RF-SYST-HELM-009, RF-SWT-HELM-013/014/037/038). No change to ordinary Pi or FLOOR data APIs.
+
 **Approved: managed FLOOR transcripts.** [HELM behavior](requirements/helm-system.sdoc) (RF-SYS-HELM-003/004 and RF-SYS-090), [controls and links](requirements/helm-software.sdoc) (018, 021–023, 025, 036) and [FLOOR authority](requirements/floor-software.sdoc) (023, 197). Review the [HELM](requirements/helm-verification.sdoc) and [FLOOR](requirements/floor-verification.sdoc) scenarios as acceptance criteria, not evidence of implementation.
 
 **Proposed for review:** [Synchronization and local notifications](requirements/notification-capability-map.md).

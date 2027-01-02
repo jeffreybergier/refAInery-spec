@@ -228,7 +228,7 @@ RELATIONS:
 [SYSTEM_TEST]
 UID: RF-SYST-HELM-009
 TITLE: Follow a large managed job on native and browser HELM
-STATEMENT: Planned. With equivalent isolated NOC grants and fixtures on iOS and WASM, exercise all four tiers and participant choices at compact and pane widths in both themes. Verify lead-only launch, no picker or combined view, four standard lead controls and only tier and View on delegates. Check toolbar placement with the keyboard, without a composer and after settlement. Verify lead-only goal read when only a grandchild is unread, all members read after confirmation and the button disabled thereafter. Check action eligibility, cancellation confirmation, live branch and automatic usage despite saved overrides. Verify reversible protection from both roles including rejection and delayed confirmation. At Goal, check that a large job has no delegation or return rows, retains operator instructions and the final report, and shows one Agent Activity card between them even before children load. Verify delegation styling without a badge or link, one line of counts when space permits and wrapping on narrow screens. Verify no selector counts or duplicate summaries. Check absent, interrupted and changing outcomes. Tap the summary in both orders and check Chat lands on the first delegation without changing participant, branch or stack depth. Collapse to Goal again. Check no summary for jobs without delegations. Follow delegation and return cards two levels deep in both sort orders. Assert direct stack pushes without a modal, assignment versus report landing on initially unloaded pages, unchanged tier and exact Back restoration after updates. Check text, badges, full reader, fixed timeline and Stats through scroll reversals, seeking and modal inspection. Check drafts and synthetic commands against exact recipient and operation identity; reject historical, stale and unauthorized writes. Record platform-specific evidence and gaps separately.
+STATEMENT: Planned. With equivalent isolated NOC grants and fixtures on iOS and WASM, exercise all four tiers and participant choices at compact and pane widths in both themes. Verify lead-only launch, no picker or combined view, four standard lead controls and only tier and View on delegates. Check toolbar placement with the keyboard, without a composer and after settlement. Verify lead-only goal read when only a grandchild is unread, all members read after confirmation and the button disabled thereafter. Check action eligibility, cancellation confirmation, live branch and automatic usage despite saved overrides. Verify reversible protection from both roles including rejection and delayed confirmation. At Goal, check that a large job has no delegation or return rows, retains operator instructions and the final report, and shows one Agent Activity card between them even before children load. Verify delegation styling without a badge or link, one line of counts when space permits and wrapping on narrow screens. Verify no selector counts or duplicate summaries. Check absent, interrupted and changing outcomes. Tap the summary in both orders and check Chat lands on the first delegation without changing participant, branch or stack depth. Collapse to Goal again. Check no summary for jobs without delegations. Follow delegation and return cards two levels deep in both sort orders. Assert direct stack pushes without a modal, assignment versus report landing on initially unloaded pages, unchanged tier and exact Back restoration after updates. Check text, badges, full reader, fixed timeline and lead-only Stats through scroll reversals, seeking and modal inspection. Open child and grandchild links cold and via navigation. Check full-width seeking at both ends and no Stats action by touch or keyboard. Return to the lead and verify Statistics / All Agents across all tabs, with no scope controls or per-response requests. Check an ordinary Pi session retains session statistics and authorized response inspection. Check drafts and synthetic commands against exact recipient and operation identity; reject historical, stale and unauthorized writes. Record platform-specific evidence and gaps separately.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SYS-HELM-004
@@ -258,7 +258,7 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-013
 TITLE: Measure virtualized FLOOR reading and timeline interaction
-STATEMENT: Planned. Replay an anonymized workload of at least 89 agents and 24,933 events with duplicates in time, long documents and sparse intervals. Assert bin counts, current marker, both endpoints, empty and single-event behavior, anchor retention, absence of disclosure, fixed controls on reverse motion and Stats reachability. Compare work at larger history sizes; count measured rows, storage work, JSON parses and texture misses. On Kuromame measure at least three valid launches per comparison, including both scroll directions, cold and warm paths, maximum gaps, blank or stale frames and control stalls. Reject mismatched journeys.
+STATEMENT: Planned. Replay an anonymized workload of at least 89 agents and 24,933 events with duplicates in time, long documents and sparse intervals. Assert bin counts, current marker, both endpoints, empty and single-event behavior, anchor retention, absence of disclosure, fixed controls on reverse motion and Stats reachability only on the lead. Compare work at larger history sizes; count measured rows, storage work, JSON parses and texture misses. On Kuromame measure at least three valid launches per comparison, including both scroll directions, cold and warm paths, maximum gaps, blank or stale frames and control stalls. Reject mismatched journeys.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-023
@@ -267,13 +267,31 @@ RELATIONS:
 [SOFTWARE_TEST]
 UID: RF-SWT-HELM-014
 TITLE: Reconcile complete job statistics and ranking navigation
-STATEMENT: Planned. Use more than 32 agents and spans and more than 48 groups, including unknown attribution, tied metrics, recorded zeros, missing sessions, undated activity and incomplete, unavailable and stale prices. Check all tab totals, coverage notes, model and response detail, interval inspection, both tool orders and six agent orders. Select the last row at Chat and Thinking, reopen and dismiss from a child, and check that stale results never replace the current job or change the transcript tier.
+STATEMENT: Planned. Use more than 32 agents and spans and more than 48 groups, including unknown attribution, tied metrics, recorded zeros, missing sessions, undated activity and incomplete, unavailable and stale prices. Reconcile every tab against the complete authorized job, including a grandchild absent from cached transcript pages. Check inline usage and pricing coverage, model breakdowns, interval inspection, both tool orders, five agent rankings and Timeline. Verify no secondary usage screens. Select the last available delegate at Chat and Thinking, check ancestry and return to the lead to reopen and dismiss. Verify position, focus and draft restoration. Check unavailable destinations, a lead alone, missing rollup and obsolete scope preferences. Stale results must never replace the current job or change the transcript tier.
 RELATIONS:
 - TYPE: Parent
   VALUE: RF-SW-HELM-010
   ROLE: Verifies
 - TYPE: Parent
   VALUE: RF-SW-HELM-024
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-037
+TITLE: Exercise shared Statistics tabs and menu selection
+STATEMENT: Planned. On iOS and WASM at compact and wide widths in both themes verify equal tab widths, selection underline, readable labels and standard hit targets. Tap inactive Tools then active Tools; only the second tap opens the checked menu. Repeat for Agents. Verify no menu on Overview or Usage, no sorting toolbar, correct defaults, checkmarks, divider, cancellation and independent choices after switching tabs. Verify headings and row order for every choice including ties, unknowns and overlapping Timeline spans.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-037
+  ROLE: Verifies
+
+[SOFTWARE_TEST]
+UID: RF-SWT-HELM-038
+TITLE: Compare formatted Statistics values and underlying precision
+STATEMENT: Planned. Check all four tabs on iOS and WASM with narrow and wide layouts. Expect 1,234,567 tokens, $123.45, $0.0032, 87.4% and 2h 14m 32s for 8,072 seconds. Distinguish $0.00, a tiny positive cost and unavailable (—). Check aligned columns, unclipped large values, unchanged badge 002 and correct ranking and totals when distinct inputs format identically.
+RELATIONS:
+- TYPE: Parent
+  VALUE: RF-SW-HELM-038
   ROLE: Verifies
 
 [SOFTWARE_TEST]

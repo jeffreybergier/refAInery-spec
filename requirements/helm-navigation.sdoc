@@ -45,8 +45,8 @@ VERIFICATION: Open named and unnamed examples of all four kinds from lists and l
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-NAV-005
 TITLE: Identify inspected content without obscuring an action
-STATEMENT: Title an expanded chat message by sender and a received photo by sender or conversation, with time optional. For FLOOR event details use the activity description when available. For session statistics use the session title with Statistics as context. Retain meaningful type labels when identity is unknown. Keep actions such as Reply, Forward, Review Reply, Review Forward and Quote explicit; show the associated subject or conversation as secondary context when space allows. Preserve utility and confirmation titles.
-VERIFICATION: Inspect a message, a received photo, a FLOOR activity and session statistics. Check missing sender and activity data. Compose and review both a reply and a forward with long subjects; verify the action remains clear and dismissal restores the original pane title.
+STATEMENT: Title an expanded chat message by sender and a received photo by sender or conversation, with time optional. For FLOOR event details use the activity description when available. For managed FLOOR statistics use Statistics as the title and All Agents as a persistent, noninteractive subtitle. For ordinary Pi statistics use the session title with Statistics as context. Retain meaningful type labels when identity is unknown. Keep actions such as Reply, Forward, Review Reply, Review Forward and Quote explicit; show the associated subject or conversation as secondary context when space allows. Preserve utility and confirmation titles.
+VERIFICATION: Inspect a message, a received photo, a FLOOR activity and both managed and ordinary session statistics. Check the managed subtitle remains visible on every tab without a disclosure indicator. Check missing sender and activity data. Compose and review both a reply and a forward with long subjects; verify the action remains clear and dismissal restores the original pane title.
 
 [SYSTEM_REQUIREMENT]
 UID: RF-SYS-HELM-NAV-006
